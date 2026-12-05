@@ -49,11 +49,22 @@ const List<ZibaApp> kZibaApps = [
   ZibaApp('deadlight', 'Deadlight', 'Zombie survival', '6780618209',
       'com.deadlight.zibaentertainment', Icons.dark_mode_rounded,
       Color(0xFFB83232), ZibaGroup.games),
+  ZibaApp('mandate', 'MANDATE', 'Superhero career RPG', '6824881027',
+      'com.zibaentertainment.mandate', Icons.bolt_rounded, Color(0xFFE63946),
+      ZibaGroup.games),
+  ZibaApp('highseat', 'HIGHSEAT', 'Medieval kingdom strategy', '6826783358',
+      'com.zibaentertainment.highseat', Icons.castle_rounded,
+      Color(0xFFB08A3E), ZibaGroup.games),
+  ZibaApp('ninegates', 'Nine Gates', 'Wuxia kung fu RPG', '6824881326',
+      'com.zibaentertainment.ninegates', Icons.sports_martial_arts_rounded,
+      Color(0xFFA8261E), ZibaGroup.games),
+  // Marked Deck is live on Google Play only (no App Store listing yet), so
+  // the empty appleId keeps it off iPhones until it ships there.
+  ZibaApp('markeddeck', 'Marked Deck', 'Blackjack roguelike', '',
+      'com.zibaentertainment.markeddeck', Icons.style_rounded,
+      Color(0xFFFF3B5C), ZibaGroup.games),
   ZibaApp('klacksort', 'Klack Sort', 'Color-sort puzzle', '6786612509',
       'com.zibagames.klack_sort', Icons.view_week_rounded, Color(0xFF8B6BEA),
-      ZibaGroup.games),
-  ZibaApp('klack', 'Klack', 'Neon bounce arcade', '6785994807',
-      'com.klack.klack', Icons.blur_on_rounded, Color(0xFFF5C518),
       ZibaGroup.games),
   // Wellness / self-help
   // ZiBa Habits (formerly "Streaks"; renamed after a trademark claim). The
@@ -67,6 +78,9 @@ const List<ZibaApp> kZibaApps = [
   ZibaApp('medmate', 'MedMate', 'Pill reminder', '6781812196',
       'com.zibaentertainment.medmate', Icons.medication_rounded,
       Color(0xFF2563EB), ZibaGroup.wellness),
+  ZibaApp('heroworkout', 'Hero Workout', 'Daily workout routine', '6789347025',
+      'com.zibaentertainment.hero_workout', Icons.fitness_center_rounded,
+      Color(0xFFFF7A45), ZibaGroup.wellness),
   ZibaApp('wordwaves', 'Word Waves', 'Learn languages', '6743080817',
       'com.wordwave.app', Icons.translate_rounded, Color(0xFF3AA0FF),
       ZibaGroup.wellness),
@@ -82,7 +96,7 @@ List<ZibaApp> zibaAppsFor(
     for (final a in kZibaApps)
       if (a.id != selfId &&
           (group == null || a.group == group) &&
-          (!ios || a.appleId.isNotEmpty))
+          (ios ? a.appleId.isNotEmpty : a.androidId.isNotEmpty))
         a,
   ];
 }

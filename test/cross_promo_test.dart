@@ -24,11 +24,12 @@ void main() {
       expect(kZibaApps.map((a) => a.id).toList(), [
         'lafamiglia',
         'deadlight',
+        'mandate', 'highseat', 'ninegates', 'markeddeck',
         'klacksort',
-        'klack',
         'streaks',
         'platesimple',
         'medmate',
+        'heroworkout',
         'wordwaves',
       ]);
       final lf = kZibaApps.firstWhere((a) => a.id == 'lafamiglia');
