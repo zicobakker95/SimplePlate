@@ -2276,6 +2276,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How PlateSimple handles your data'**
   String get privacyPolicySubtitle;
+
+  /// Shown with a Retry button when a food search or barcode lookup fails because the food database could not be reached (offline or timed out).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the food database. Check your connection and try again.'**
+  String get foodSearchUnreachable;
 }
 
 class _AppLocalizationsDelegate

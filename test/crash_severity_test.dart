@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show ClientException;
+import 'package:simple_plate/services/openfoodfacts_service.dart';
 import 'package:simple_plate/utils/crash_severity.dart';
 
 void main() {
@@ -25,6 +27,15 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  test('the 2.1.0 search timeout and package:http failures are non-fatal', () {
+    expect(
+      isRecoverableError(OpenFoodFactsException(
+          'Request timed out. Check your connection and try again.')),
+      isTrue,
+    );
+    expect(isRecoverableError(ClientException('connection failed')), isTrue);
   });
 
   group('NOT recoverable — the default must stay "tell me"', () {

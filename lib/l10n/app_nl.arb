@@ -366,5 +366,6 @@
   "adNotReadyPremiumHint": "Met Premium is dit altijd vrij, zonder advertenties.",
   "shareFailed": "Delen lukte niet. Probeer het opnieuw.",
   "reminderPermissionDenied": "Meldingen voor PlateSimple staan uit. Zet ze aan in Instellingen om herinneringen te krijgen.",
-  "privacyPolicySubtitle": "Hoe PlateSimple met je gegevens omgaat"
+  "privacyPolicySubtitle": "Hoe PlateSimple met je gegevens omgaat",
+  "foodSearchUnreachable": "De voedseldatabase is niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
 }

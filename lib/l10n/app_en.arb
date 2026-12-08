@@ -624,5 +624,9 @@
   "privacyPolicySubtitle": "How PlateSimple handles your data",
   "@privacyPolicySubtitle": {
     "description": "Subtitle of the Privacy Policy row in settings."
+  },
+  "foodSearchUnreachable": "Couldn't reach the food database. Check your connection and try again.",
+  "@foodSearchUnreachable": {
+    "description": "Shown with a Retry button when a food search or barcode lookup fails because the food database could not be reached (offline or timed out)."
   }
 }

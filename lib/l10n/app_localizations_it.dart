@@ -1228,4 +1228,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyPolicySubtitle => 'Come PlateSimple tratta i tuoi dati';
+
+  @override
+  String get foodSearchUnreachable =>
+      'Impossibile raggiungere il database degli alimenti. Controlla la connessione e riprova.';
 }

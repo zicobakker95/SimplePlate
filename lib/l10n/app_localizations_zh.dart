@@ -1221,6 +1221,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPolicySubtitle => 'How PlateSimple handles your data';
+
+  @override
+  String get foodSearchUnreachable => '无法连接食品数据库。请检查网络连接后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2396,4 +2399,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get privacyPolicySubtitle => 'PlateSimple 如何處理你的資料';
+
+  @override
+  String get foodSearchUnreachable => '無法連線至食品資料庫。請檢查網路連線後再試一次。';
 }
