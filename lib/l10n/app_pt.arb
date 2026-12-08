@@ -366,5 +366,6 @@
   "adNotReadyPremiumHint": "Com o Premium isso fica liberado de vez, sem anúncios.",
   "shareFailed": "Não foi possível compartilhar. Tente novamente.",
   "reminderPermissionDenied": "As notificações do PlateSimple estão desativadas. Ative-as nas Configurações para receber lembretes.",
-  "privacyPolicySubtitle": "Como o PlateSimple trata seus dados"
+  "privacyPolicySubtitle": "Como o PlateSimple trata seus dados",
+  "foodSearchUnreachable": "Não foi possível acessar o banco de dados de alimentos. Verifique sua conexão e tente novamente."
 }

@@ -359,5 +359,6 @@
   "adNotReadyPremiumHint": "Premium bunu reklamsız olarak kalıcı şekilde açar.",
   "shareFailed": "Şu anda paylaşılamadı. Lütfen tekrar dene.",
   "reminderPermissionDenied": "PlateSimple için bildirimler kapalı. Hatırlatma almak için Ayarlar'dan aç.",
-  "privacyPolicySubtitle": "PlateSimple verilerini nasıl işler"
+  "privacyPolicySubtitle": "PlateSimple verilerini nasıl işler",
+  "foodSearchUnreachable": "Gıda veritabanına ulaşılamadı. Bağlantını kontrol edip tekrar dene."
 }

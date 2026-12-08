@@ -366,5 +366,6 @@
   "adNotReadyPremiumHint": "Mit Premium ist das dauerhaft freigeschaltet, ganz ohne Werbung.",
   "shareFailed": "Teilen hat gerade nicht geklappt. Versuche es noch einmal.",
   "reminderPermissionDenied": "Benachrichtigungen für PlateSimple sind aus. Aktiviere sie in den Einstellungen, um Erinnerungen zu bekommen.",
-  "privacyPolicySubtitle": "Wie PlateSimple mit deinen Daten umgeht"
+  "privacyPolicySubtitle": "Wie PlateSimple mit deinen Daten umgeht",
+  "foodSearchUnreachable": "Die Lebensmitteldatenbank ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
 }

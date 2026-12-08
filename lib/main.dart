@@ -39,7 +39,15 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FlutterError.onError = (details) {
+      // Framework-caught errors (e.g. a failed network image) honour the same
+      // recoverable-is-non-fatal rule as the async handler below.
+      if (isRecoverableError(details.exception)) {
+        FirebaseCrashlytics.instance.recordFlutterError(details);
+      } else {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      }
+    };
     PlatformDispatcher.instance.onError = (error, stack) {
       // Errors the app recovers from on its own — a dropped Open Food Facts
       // lookup, a Remote Config refresh that failed — are still reported, but

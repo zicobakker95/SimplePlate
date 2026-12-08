@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart'
     show PlatformException, MissingPluginException;
+import 'package:http/http.dart' show ClientException;
+
+import '../services/openfoodfacts_service.dart' show OpenFoodFactsException;
 
 /// Whether [error] is something the app recovers from on its own, and so must
 /// not be reported to Crashlytics as a fatal crash.
@@ -25,6 +28,12 @@ bool isRecoverableError(Object error) {
   if (error is SocketException) return true;
   if (error is TimeoutException) return true;
   if (error is HttpException) return true;
+  // package:http wraps socket/TLS failures in its own ClientException, and
+  // Open Food Facts failures (timeout, offline, bad status) arrive as an
+  // OpenFoodFactsException. 2.1.0 recorded 18 fatals from one user's
+  // "Request timed out" because neither was listed.
+  if (error is ClientException) return true;
+  if (error is OpenFoodFactsException) return true;
   // A plugin missing on a given device degrades one feature; it never stops
   // the app running.
   if (error is MissingPluginException) return true;

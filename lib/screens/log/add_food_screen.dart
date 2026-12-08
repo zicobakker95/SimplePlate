@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +11,6 @@ import '../../services/ad_config.dart';
 import '../../services/ad_service.dart';
 import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
-import '../../services/openfoodfacts_service.dart';
 import '../../ui/kit.dart';
 import '../../widgets/ad_banner.dart';
 import '../../widgets/quick_add_sheet.dart';
@@ -26,7 +25,11 @@ class AddFoodScreen extends StatefulWidget {
     super.key,
     this.defaultMeal = MealType.breakfast,
     this.pickMode = false,
+    @visibleForTesting this.searchService,
   });
+
+  /// Test seam; defaults to [FoodSearchService.instance].
+  final FoodSearchService? searchService;
 
   final MealType defaultMeal;
 
@@ -110,7 +113,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       _fromCache = false;
       _offline = false;
     });
-    _sub = FoodSearchService.instance
+    _sub = (widget.searchService ?? FoodSearchService.instance)
         .search(q, locale: locale)
         .listen(
           (result) {
@@ -129,7 +132,11 @@ class _AddFoodScreenState extends State<AddFoodScreen>
             setState(() {
               _loading = false;
               _results = [];
-              _error = e is OpenFoodFactsException ? e.message : '$e';
+              // Whatever went wrong (timeout, offline, bad HTTP status), the
+              // user gets one friendly, translated message and a Retry. The
+              // raw text stays out of the UI (it was English-only).
+              debugPrint('Food search failed: $e');
+              _error = context.l10n.foodSearchUnreachable;
             });
           },
           onDone: () {
@@ -199,11 +206,15 @@ class _AddFoodScreenState extends State<AddFoodScreen>
         return;
       }
       _handleItem(item);
-    } on OpenFoodFactsException catch (e) {
+    } catch (e) {
+      // Network failures are expected here (OpenFoodFactsException, timeouts,
+      // sockets). Anything else is still shown as the friendly message rather
+      // than escaping as an unhandled async error.
+      debugPrint('Barcode lookup failed: $e');
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '$e';
+        _error = context.l10n.foodSearchUnreachable;
       });
     }
   }
@@ -297,7 +308,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       body: TabBarView(
         controller: _tabs,
         children: [
-          // ── Search tab ──────────────────────────────────────────────────
+          // â”€â”€ Search tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           Column(
             children: [
               Padding(
@@ -329,7 +340,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                       ),
                     ),
                     // Scanning is available everywhere, including when picking
-                    // a recipe ingredient (pickMode) — a scanned item is
+                    // a recipe ingredient (pickMode) â€” a scanned item is
                     // returned to the recipe builder just like a searched one.
                     PtIconButton(
                       icon: Icons.qr_code_scanner_rounded,
@@ -345,7 +356,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
             ],
           ),
 
-          // ── Recent & Favourites / My Foods tab ──────────────────────────
+          // â”€â”€ Recent & Favourites / My Foods tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           ListView(
             padding: const EdgeInsets.only(bottom: 24).capped(context),
             children: [
@@ -371,7 +382,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                   items: store.customFoods,
                   onTap: _handleItem,
                 ),
-              // Favourites & recents are shown in both modes — when building
+              // Favourites & recents are shown in both modes â€” when building
               // a recipe you can pull ingredients straight from saved foods.
               if (store.favourites.isNotEmpty)
                 _FoodGroup(
@@ -392,7 +403,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
             ],
           ),
 
-          // ── Recipes tab (normal mode only) ──────────────────────────────
+          // â”€â”€ Recipes tab (normal mode only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           if (!widget.pickMode) _RecipesTab(defaultMeal: widget.defaultMeal),
         ],
       ),
@@ -403,7 +414,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
   ///
   /// Before typing: the foods logged most recently, because the next meal is
   /// usually a repeat. While typing: the user's own matching foods, then the
-  /// live list — with a cached list standing in while a slow mirror answers,
+  /// live list â€” with a cached list standing in while a slow mirror answers,
   /// a retry when nothing answers, and two ways to log a food that was never
   /// going to be found. There is no state that renders as an empty list.
   Widget _searchBody(FoodStore store, AppLocalizations l10n) {
@@ -648,7 +659,7 @@ class _NotThereFooter extends StatelessWidget {
   }
 }
 
-// ── Recipes tab ─────────────────────────────────────────────────────────────
+// â”€â”€ Recipes tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _RecipesTab extends StatelessWidget {
   const _RecipesTab({required this.defaultMeal});
@@ -711,7 +722,7 @@ class _RecipeTile extends StatelessWidget {
             color: p.honeySoft,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Text('🍲', style: TextStyle(fontSize: 22)),
+          child: const Text('ðŸ²', style: TextStyle(fontSize: 22)),
         ),
         title: recipe.name,
         titleStyle: PtText.tile(
@@ -809,7 +820,7 @@ class _RecipeTile extends StatelessWidget {
   }
 }
 
-// ── Food tile ────────────────────────────────────────────────────────────────
+// â”€â”€ Food tile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _FoodTile extends StatelessWidget {
   const _FoodTile({required this.item, required this.onTap});
@@ -831,7 +842,7 @@ class _FoodTile extends StatelessWidget {
       title: item.name,
       titleMaxLines: 1,
       subtitle: item.brand.isNotEmpty
-          ? '${item.brand}  ·  ${item.caloriesPer100.round()} kcal/100g'
+          ? '${item.brand}  Â·  ${item.caloriesPer100.round()} kcal/100g'
           : '${item.caloriesPer100.round()} kcal / 100 g',
       subtitleMaxLines: 1,
       trailing: Consumer<FoodStore>(

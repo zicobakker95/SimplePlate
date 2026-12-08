@@ -1228,4 +1228,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPolicySubtitle => 'Como o PlateSimple trata seus dados';
+
+  @override
+  String get foodSearchUnreachable =>
+      'Não foi possível acessar o banco de dados de alimentos. Verifique sua conexão e tente novamente.';
 }

@@ -366,5 +366,6 @@
   "adNotReadyPremiumHint": "Con Premium lo tienes siempre, sin anuncios.",
   "shareFailed": "No se pudo compartir. Inténtalo de nuevo.",
   "reminderPermissionDenied": "Las notificaciones de PlateSimple están desactivadas. Actívalas en Ajustes para recibir recordatorios.",
-  "privacyPolicySubtitle": "Cómo trata PlateSimple tus datos"
+  "privacyPolicySubtitle": "Cómo trata PlateSimple tus datos",
+  "foodSearchUnreachable": "No se pudo conectar con la base de datos de alimentos. Revisa tu conexión e inténtalo de nuevo."
 }

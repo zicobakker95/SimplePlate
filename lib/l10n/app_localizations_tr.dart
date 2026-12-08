@@ -1222,4 +1222,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyPolicySubtitle => 'PlateSimple verilerini nasıl işler';
+
+  @override
+  String get foodSearchUnreachable =>
+      'Gıda veritabanına ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
 }

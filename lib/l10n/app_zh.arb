@@ -1,3 +1,4 @@
 {
-  "@@locale": "zh"
+  "@@locale": "zh",
+  "foodSearchUnreachable": "无法连接食品数据库。请检查网络连接后重试。"
 }

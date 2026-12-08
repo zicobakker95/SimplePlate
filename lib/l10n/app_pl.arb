@@ -359,5 +359,6 @@
   "adNotReadyPremiumHint": "Premium odblokowuje to na stałe, bez reklam.",
   "shareFailed": "Nie udało się teraz udostępnić. Spróbuj ponownie.",
   "reminderPermissionDenied": "Powiadomienia dla PlateSimple są wyłączone. Włącz je w Ustawieniach, aby otrzymywać przypomnienia.",
-  "privacyPolicySubtitle": "Jak PlateSimple traktuje Twoje dane"
+  "privacyPolicySubtitle": "Jak PlateSimple traktuje Twoje dane",
+  "foodSearchUnreachable": "Nie udało się połączyć z bazą produktów. Sprawdź połączenie i spróbuj ponownie."
 }
