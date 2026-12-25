@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:csv/csv.dart';
@@ -9,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/food_entry.dart';
 import '../models/weight_entry.dart';
 import '../models/activity_entry.dart';
+import 'backup.dart';
 
 class ExportService {
   /// Where the share sheet should point from: the global rect of the widget
@@ -72,27 +72,25 @@ class ExportService {
     ));
   }
 
-  static Future<void> exportJson({
-    required List<FoodEntry> entries,
-    required List<WeightEntry> weightLog,
-    required List<ActivityEntry> activities,
+  /// Shares [backup] as one file, to save or to send to another phone.
+  ///
+  /// No text next to it: "Save to Files" on iPhone would write that as a
+  /// second file.
+  static Future<void> shareBackup(
+    Backup backup, {
+    required String subject,
     Rect? sharePositionOrigin,
   }) async {
-    final data = {
-      'exported_at': DateTime.now().toIso8601String(),
-      'food_entries': entries.map((e) => e.toJson()).toList(),
-      'weight_log': weightLog.map((w) => w.toJson()).toList(),
-      'activities': activities.map((a) => a.toJson()).toList(),
-    };
-
+    final day = (backup.createdAt ?? DateTime.now())
+        .toIso8601String()
+        .substring(0, 10);
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/platesimple_export.json');
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));
+    final file = File('${dir.path}/platesimple_backup_$day.json');
+    await file.writeAsString(backup.encode());
 
     await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path)],
-      subject: 'PlateSimple JSON export',
-      text: 'Your full PlateSimple data export.',
+      files: [XFile(file.path, mimeType: 'application/json')],
+      subject: subject,
       sharePositionOrigin: sharePositionOrigin,
     ));
   }

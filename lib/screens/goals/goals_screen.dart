@@ -19,6 +19,7 @@ import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
 import '../../utils/weight_math.dart';
 import '../../widgets/health_sync_setting.dart';
+import '../../widgets/restore_sheet.dart';
 import '../../widgets/weight_card.dart';
 import '../../services/consent_gate.dart';
 
@@ -87,18 +88,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
     if (_initialised) return;
     _initialised = true;
 
-    // Load reminder prefs
     final store = _store = context.read<FoodStore>();
-    _reminderEnabled = store.reminderEnabled;
-    _reminderTime = TimeOfDay(
-      hour: store.reminderHour,
-      minute: store.reminderMinute,
-    );
-
-    // Load water prefs
-    _waterEnabled = store.waterEnabled;
-    _waterGoalCtrl.text = store.waterGoal.toString();
-
+    _loadSettings();
     _fillFields(store.goals);
     store.addListener(_showNewGoals);
 
@@ -119,6 +110,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
     ]) {
       c.addListener(() => setState(() {}));
     }
+  }
+
+  void _loadSettings() {
+    _reminderEnabled = _store.reminderEnabled;
+    _reminderTime = TimeOfDay(
+      hour: _store.reminderHour,
+      minute: _store.reminderMinute,
+    );
+    _waterEnabled = _store.waterEnabled;
+    _waterGoalCtrl.text = _store.waterGoal.toString();
   }
 
   /// Puts [g] in the fields, except those of [keep]: the mode somebody just
@@ -800,7 +801,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             ),
           ),
 
-          // ── Data export ─────────────────────────────────────────────────
+          // ── Backup and export ───────────────────────────────────────────
           PtSectionHeader(
             l10n.dataExportTitle,
             subtitle: l10n.dataExportSubtitle,
@@ -810,6 +811,55 @@ class _GoalsScreenState extends State<GoalsScreen> {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
+                  Builder(
+                    builder: (tileContext) => PtTile(
+                      key: const Key('settings_backup'),
+                      leading: IconBadge(
+                        Icons.save_alt_rounded,
+                        color: p.primary,
+                        size: 40,
+                      ),
+                      title: l10n.backupCreate,
+                      titleStyle: PtText.tile(
+                        color: p.text,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                      subtitle: l10n.backupCreateSub,
+                      subtitleMaxLines: 6,
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: p.textMuted,
+                      ),
+                      onTap: () => _export(
+                        tileContext,
+                        (origin) => ExportService.shareBackup(
+                          store.backup(),
+                          subject: l10n.backupSubject,
+                          sharePositionOrigin: origin,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const PtDivider(indent: 70),
+                  PtTile(
+                    key: const Key('settings_restore'),
+                    leading: IconBadge(
+                      Icons.settings_backup_restore_rounded,
+                      color: p.carbs,
+                      size: 40,
+                    ),
+                    title: l10n.backupRestore,
+                    titleStyle: PtText.tile(
+                      color: p.text,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                    subtitle: l10n.backupRestoreSub,
+                    subtitleMaxLines: 6,
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: p.textMuted,
+                    ),
+                    onTap: _restore,
+                  ),
+                  const PtDivider(indent: 70),
                   Builder(
                     builder: (tileContext) => PtTile(
                       leading: IconBadge(
@@ -826,49 +876,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         Icons.chevron_right_rounded,
                         color: p.textMuted,
                       ),
-                      onTap: () {
-                        final store = context.read<FoodStore>();
-                        _export(
-                          tileContext,
-                          (origin) => ExportService.exportCsv(
-                            entries: store.allEntries,
-                            weightLog: store.weightLog.toList(),
-                            activities: store.activities.toList(),
-                            sharePositionOrigin: origin,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const PtDivider(indent: 70),
-                  Builder(
-                    builder: (tileContext) => PtTile(
-                      leading: IconBadge(
-                        Icons.data_object_rounded,
-                        color: p.carbs,
-                        size: 40,
+                      onTap: () => _export(
+                        tileContext,
+                        (origin) => ExportService.exportCsv(
+                          entries: store.allEntries,
+                          weightLog: store.weightLog,
+                          activities: store.activities,
+                          sharePositionOrigin: origin,
+                        ),
                       ),
-                      title: l10n.exportJson,
-                      titleStyle: PtText.tile(
-                        color: p.text,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                      subtitle: l10n.exportJsonSub,
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: p.textMuted,
-                      ),
-                      onTap: () {
-                        final store = context.read<FoodStore>();
-                        _export(
-                          tileContext,
-                          (origin) => ExportService.exportJson(
-                            entries: store.allEntries,
-                            weightLog: store.weightLog.toList(),
-                            activities: store.activities.toList(),
-                            sharePositionOrigin: origin,
-                          ),
-                        );
-                      },
                     ),
                   ),
                 ],
@@ -959,14 +975,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
     if (!mounted) return;
 
     if (enabled) {
-      final l10n = context.l10n;
-      await NotificationService.instance.scheduleDaily(
+      await NotificationService.instance.scheduleReminder(
+        context.l10n,
         hour: _reminderTime.hour,
         minute: _reminderTime.minute,
-        title: l10n.notifTitle,
-        body: l10n.notifBody,
-        channelName: l10n.notifChannelName,
-        channelDescription: l10n.notifChannelDesc,
       );
     } else {
       await NotificationService.instance.cancelReminder();
@@ -991,6 +1003,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
         ),
       );
+  }
+
+  Future<void> _restore() async {
+    final restored = await restoreBackup(context);
+    if (restored == null || !mounted) return;
+    setState(_loadSettings);
+    final wanted = restored.settings?.reminder?.enabled ?? false;
+    if (wanted && !_reminderEnabled) _showNotificationsOffHint();
   }
 
   /// Runs an export, anchored to the tapped row for the iPad popover, and
@@ -1024,14 +1044,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
       minute: picked.minute,
     );
     if (_reminderEnabled && mounted) {
-      final l10n = context.l10n;
-      await NotificationService.instance.scheduleDaily(
+      await NotificationService.instance.scheduleReminder(
+        context.l10n,
         hour: picked.hour,
         minute: picked.minute,
-        title: l10n.notifTitle,
-        body: l10n.notifBody,
-        channelName: l10n.notifChannelName,
-        channelDescription: l10n.notifChannelDesc,
       );
     }
   }

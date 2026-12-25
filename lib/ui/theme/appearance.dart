@@ -19,4 +19,7 @@ class AppearanceController extends ValueNotifier<ThemeMode> {
     value = mode;
     await _storage.setThemeMode(mode.name);
   }
+
+  /// Shows what is stored now, after a restored backup changed it.
+  void reload() => value = _parse(_storage.themeMode);
 }

@@ -249,23 +249,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rateAppSub => 'Een review helpt anderen PlateSimple te vinden';
 
   @override
-  String get dataExportTitle => 'Gegevens exporteren';
+  String get dataExportTitle => 'Back-up en export';
 
   @override
   String get dataExportSubtitle =>
-      'Exporteer je voedingslog, gewicht en activiteiten.';
+      'Je gegevens blijven op dit apparaat. Bewaar een kopie op een veilige plek.';
 
   @override
   String get exportCsv => 'Exporteren als CSV';
 
   @override
   String get exportCsvSub => 'Compatibel met spreadsheets';
-
-  @override
-  String get exportJson => 'Exporteren als JSON';
-
-  @override
-  String get exportJsonSub => 'Volledige back-up';
 
   @override
   String get aboutTitle => 'Over PlateSimple';
@@ -1289,4 +1283,77 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept.';
+
+  @override
+  String get backupCreate => 'Back-up van alles maken';
+
+  @override
+  String get backupCreateSub =>
+      'Eén bestand met je dagboek, voedingsmiddelen, recepten en instellingen';
+
+  @override
+  String get backupSubject => 'Back-up van PlateSimple';
+
+  @override
+  String get backupRestore => 'Back-up terugzetten';
+
+  @override
+  String get backupRestoreSub => 'Kies een bestand dat je eerder hebt bewaard';
+
+  @override
+  String get restoreTitle => 'Deze back-up terugzetten?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Gemaakt op $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'Wat nieuw is, komt erbij. Wat al op dit apparaat staat, blijft zoals het is.';
+
+  @override
+  String get restoreDiary => 'Dagboekregels';
+
+  @override
+  String get restoreHere => 'Al op dit apparaat';
+
+  @override
+  String get restoreSettings => 'Doelen en instellingen';
+
+  @override
+  String get restoreSettingsSub =>
+      'Vervangt je doelen, eenheden, herinnering en weergave';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items zijn onleesbaar en worden overgeslagen.',
+      one: '1 item is onleesbaar en wordt overgeslagen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Alles uit deze back-up staat al op dit apparaat.';
+
+  @override
+  String get restoreButton => 'Terugzetten';
+
+  @override
+  String get restoreDone => 'Back-up teruggezet';
+
+  @override
+  String get restoreNotABackup =>
+      'Dit bestand is geen back-up van PlateSimple.';
+
+  @override
+  String get restoreTooNew =>
+      'Deze back-up komt uit een nieuwere versie van PlateSimple. Werk de app eerst bij.';
+
+  @override
+  String get restoreFavourites => 'Favorieten';
 }

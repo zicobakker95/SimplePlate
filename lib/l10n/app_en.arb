@@ -118,12 +118,10 @@
   "@rateAppSub": {
     "description": "Subtitle of the Rate PlateSimple row in settings."
   },
-  "dataExportTitle": "Data export",
-  "dataExportSubtitle": "Export your food log, weight, and activity data.",
+  "dataExportTitle": "Backup and export",
+  "dataExportSubtitle": "Your data stays on this device. Keep a copy somewhere safe.",
   "exportCsv": "Export as CSV",
   "exportCsvSub": "Spreadsheet-compatible format",
-  "exportJson": "Export as JSON",
-  "exportJsonSub": "Full data backup",
   "aboutTitle": "About PlateSimple",
   "moreFromZiba": "More from ZiBa",
   "appVersion": "Version {version}",
@@ -661,5 +659,26 @@
     }
   },
   "productWithoutCalories": "This product has no calories in the database. Copy them from the pack.",
-  "recipeWithoutWeight": "The ingredients of this recipe have no weight yet. Edit the recipe first."
+  "recipeWithoutWeight": "The ingredients of this recipe have no weight yet. Edit the recipe first.",
+  "backupCreate": "Back up everything",
+  "backupCreateSub": "One file with your diary, foods, recipes and settings",
+  "backupSubject": "PlateSimple backup",
+  "backupRestore": "Restore a backup",
+  "backupRestoreSub": "Choose a file you saved earlier",
+  "restoreTitle": "Restore this backup?",
+  "restoreMadeOn": "Made on {date}",
+  "@restoreMadeOn": {"placeholders": {"date": {"type": "String"}}},
+  "restoreNote": "New items are added. What is already on this device stays as it is.",
+  "restoreDiary": "Diary entries",
+  "restoreHere": "Already on this device",
+  "restoreSettings": "Goals and settings",
+  "restoreSettingsSub": "Replaces your goals, units, reminder and appearance",
+  "restoreUnreadable": "{count, plural, =1{1 item can't be read and is left out.} other{{count} items can't be read and are left out.}}",
+  "@restoreUnreadable": {"placeholders": {"count": {"type": "int"}}},
+  "restoreAllHere": "Everything in this backup is already on this device.",
+  "restoreButton": "Restore",
+  "restoreDone": "Backup restored",
+  "restoreNotABackup": "This file isn't a PlateSimple backup.",
+  "restoreTooNew": "This backup was made by a newer version of PlateSimple. Update the app first.",
+  "restoreFavourites": "Favourites"
 }

@@ -564,13 +564,13 @@ abstract class AppLocalizations {
   /// No description provided for @dataExportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Data export'**
+  /// **'Backup and export'**
   String get dataExportTitle;
 
   /// No description provided for @dataExportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Export your food log, weight, and activity data.'**
+  /// **'Your data stays on this device. Keep a copy somewhere safe.'**
   String get dataExportSubtitle;
 
   /// No description provided for @exportCsv.
@@ -584,18 +584,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spreadsheet-compatible format'**
   String get exportCsvSub;
-
-  /// No description provided for @exportJson.
-  ///
-  /// In en, this message translates to:
-  /// **'Export as JSON'**
-  String get exportJson;
-
-  /// No description provided for @exportJsonSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Full data backup'**
-  String get exportJsonSub;
 
   /// No description provided for @aboutTitle.
   ///
@@ -2366,6 +2354,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The ingredients of this recipe have no weight yet. Edit the recipe first.'**
   String get recipeWithoutWeight;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up everything'**
+  String get backupCreate;
+
+  /// No description provided for @backupCreateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One file with your diary, foods, recipes and settings'**
+  String get backupCreateSub;
+
+  /// No description provided for @backupSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'PlateSimple backup'**
+  String get backupSubject;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file you saved earlier'**
+  String get backupRestoreSub;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on {date}'**
+  String restoreMadeOn(String date);
+
+  /// No description provided for @restoreNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New items are added. What is already on this device stays as it is.'**
+  String get restoreNote;
+
+  /// No description provided for @restoreDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary entries'**
+  String get restoreDiary;
+
+  /// No description provided for @restoreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on this device'**
+  String get restoreHere;
+
+  /// No description provided for @restoreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and settings'**
+  String get restoreSettings;
+
+  /// No description provided for @restoreSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces your goals, units, reminder and appearance'**
+  String get restoreSettingsSub;
+
+  /// No description provided for @restoreUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item can\'t be read and is left out.} other{{count} items can\'t be read and are left out.}}'**
+  String restoreUnreadable(int count);
+
+  /// No description provided for @restoreAllHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this backup is already on this device.'**
+  String get restoreAllHere;
+
+  /// No description provided for @restoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreButton;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get restoreDone;
+
+  /// No description provided for @restoreNotABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a PlateSimple backup.'**
+  String get restoreNotABackup;
+
+  /// No description provided for @restoreTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of PlateSimple. Update the app first.'**
+  String get restoreTooNew;
+
+  /// No description provided for @restoreFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get restoreFavourites;
 }
 
 class _AppLocalizationsDelegate

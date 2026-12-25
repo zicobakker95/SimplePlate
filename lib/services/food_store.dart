@@ -15,6 +15,7 @@ import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../utils/weight_math.dart';
 import 'analytics_service.dart';
+import 'backup.dart';
 import 'health_sync_service.dart';
 import 'storage_service.dart';
 import 'widget_service.dart';
@@ -625,6 +626,95 @@ class FoodStore extends ChangeNotifier {
   bool get onboardingDone => _storage.onboardingDone;
   Future<void> markOnboardingDone() => _storage.setOnboardingDone(true);
 
+  // --- Backup ---
+
+  /// Everything on this phone, for a file to keep.
+  Backup backup() => Backup(
+        createdAt: DateTime.now(),
+        entries: _allEntries,
+        weightLog: _weightLog,
+        activities: _activities,
+        favourites: _favourites,
+        recents: _recents,
+        customFoods: _customFoods,
+        recipes: _recipes,
+        streak: _streak,
+        lastLogged: _lastLoggedDate,
+        waterDay: _waterDay,
+        waterGlasses: _waterGlasses,
+        settings: BackupSettings(
+          goals: _goals,
+          profile: _userProfile,
+          weightUnit: _weightUnit.name,
+          themeMode: _storage.themeMode,
+          water: (enabled: waterEnabled, goal: waterGoal),
+          reminder: (
+            enabled: reminderEnabled,
+            hour: reminderHour,
+            minute: reminderMinute,
+          ),
+        ),
+      );
+
+  /// Adds what [backup] has and this phone does not. What is already here
+  /// stays as it is, so a second time changes nothing. Settings in the
+  /// backup replace those of the phone; without them the phone keeps its own.
+  ///
+  /// The caller plans the reminder and shows the new theme. Health gets
+  /// nothing: the phone that logged these days has already sent them.
+  Future<void> restore(Backup backup) async {
+    final added = backup.newFor(this.backup());
+
+    _allEntries = [..._allEntries, ...added.entries];
+    _weightLog = [..._weightLog, ...added.weightLog];
+    _activities = [..._activities, ...added.activities];
+    _favourites = [..._favourites, ...added.favourites];
+    _recents = [..._recents, ...added.recents].take(maxRecents).toList();
+    _customFoods = [..._customFoods, ...added.customFoods];
+    _recipes = [..._recipes, ...added.recipes];
+    await _storage.saveEntries(_allEntries);
+    await _storage.saveWeightLog(_weightLog);
+    await _storage.saveActivities(_activities);
+    await _storage.saveFavourites(_favourites);
+    await _storage.saveRecents(_recents);
+    await _storage.saveCustomFoods(_customFoods);
+    await _storage.saveRecipes(_recipes);
+
+    final today = _dayKey(DateTime.now());
+    if (backup.waterDay == today && backup.waterGlasses > waterGlasses) {
+      _waterDay = today;
+      _waterGlasses = backup.waterGlasses;
+      await _storage.setWater(today, _waterGlasses);
+    }
+    await _mergeStreak(backup.streak, backup.lastLogged);
+    if (backup.settings case final settings?) await _useSettings(settings);
+
+    _pushWidgetTotals();
+    notifyListeners();
+  }
+
+  Future<void> _useSettings(BackupSettings s) async {
+    if (s.goals case final goals?) {
+      _goals = goals;
+      await _storage.saveGoals(goals);
+    }
+    if (s.profile case final profile?) {
+      _userProfile = profile;
+      await _storage.saveUserProfile(profile);
+    }
+    if (s.weightUnit case final unit?) {
+      _weightUnit = WeightUnit.parse(unit);
+      await _storage.setWeightUnit(unit);
+    }
+    if (s.themeMode case final mode?) await _storage.setThemeMode(mode);
+    if (s.water case final water?) {
+      await _storage.setWaterSettings(water.enabled, water.goal);
+    }
+    if (s.reminder case final r?) {
+      await _storage.setReminder(r.enabled, r.hour, r.minute);
+    }
+  }
+
   // --- Review prompt ---
 
   /// Stands in for the store review call in tests. Resolves true when the
@@ -727,6 +817,32 @@ class FoodStore extends ChangeNotifier {
       kept++;
     }
     await _setStreak(kept, _dayKey(last));
+  }
+
+  /// The streak after days came in from a backup: that of the phone, that of
+  /// the backup or the run of days that are now in the diary, whichever is
+  /// the most recent, and then the longest.
+  Future<void> _mergeStreak(int count, String? last) async {
+    final today = _dayKey(DateTime.now());
+    final logged = {for (final e in _allEntries) _dayKey(e.loggedAt)};
+    final past = logged.where((d) => d.compareTo(today) <= 0);
+
+    var run = 0;
+    String? end;
+    if (past.isNotEmpty) {
+      end = past.reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+      for (var d = DateTime.parse(end);
+          logged.contains(_dayKey(d));
+          d = _dayBefore(d)) {
+        run++;
+      }
+    }
+
+    for (final (c, l) in [(count, last), (run, end)]) {
+      if (c <= 0 || l == null || l.compareTo(today) > 0) continue;
+      final newer = l.compareTo(_lastLoggedDate ?? '');
+      if (newer > 0 || newer == 0 && c > _streak) await _setStreak(c, l);
+    }
   }
 
   Future<void> _setStreak(int count, String last) async {

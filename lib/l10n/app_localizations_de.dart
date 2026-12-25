@@ -251,23 +251,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Bewertung hilft anderen, PlateSimple zu finden';
 
   @override
-  String get dataExportTitle => 'Datenexport';
+  String get dataExportTitle => 'Sicherung und Export';
 
   @override
   String get dataExportSubtitle =>
-      'Exportiere dein Ernährungsprotokoll, Gewicht und deine Aktivitäten.';
+      'Deine Daten bleiben auf diesem Gerät. Bewahre eine Kopie an einem sicheren Ort auf.';
 
   @override
   String get exportCsv => 'Als CSV exportieren';
 
   @override
   String get exportCsvSub => 'Tabellenkalkulations-kompatibel';
-
-  @override
-  String get exportJson => 'Als JSON exportieren';
-
-  @override
-  String get exportJsonSub => 'Vollständige Sicherung';
 
   @override
   String get aboutTitle => 'Über PlateSimple';
@@ -1291,4 +1285,77 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'Die Zutaten dieses Rezepts haben noch kein Gewicht. Bearbeite zuerst das Rezept.';
+
+  @override
+  String get backupCreate => 'Alles sichern';
+
+  @override
+  String get backupCreateSub =>
+      'Eine Datei mit Tagebuch, Lebensmitteln, Rezepten und Einstellungen';
+
+  @override
+  String get backupSubject => 'PlateSimple-Sicherung';
+
+  @override
+  String get backupRestore => 'Sicherung wiederherstellen';
+
+  @override
+  String get backupRestoreSub => 'Wähle eine früher gespeicherte Datei';
+
+  @override
+  String get restoreTitle => 'Diese Sicherung wiederherstellen?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Erstellt am $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'Neues kommt dazu. Was schon auf diesem Gerät ist, bleibt, wie es ist.';
+
+  @override
+  String get restoreDiary => 'Tagebucheinträge';
+
+  @override
+  String get restoreHere => 'Schon auf diesem Gerät';
+
+  @override
+  String get restoreSettings => 'Ziele und Einstellungen';
+
+  @override
+  String get restoreSettingsSub =>
+      'Ersetzt Ziele, Einheiten, Erinnerung und Darstellung';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge sind nicht lesbar und werden ausgelassen.',
+      one: '1 Eintrag ist nicht lesbar und wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Alles aus dieser Sicherung ist schon auf diesem Gerät.';
+
+  @override
+  String get restoreButton => 'Wiederherstellen';
+
+  @override
+  String get restoreDone => 'Sicherung wiederhergestellt';
+
+  @override
+  String get restoreNotABackup =>
+      'Diese Datei ist keine Sicherung von PlateSimple.';
+
+  @override
+  String get restoreTooNew =>
+      'Diese Sicherung stammt aus einer neueren Version von PlateSimple. Aktualisiere zuerst die App.';
+
+  @override
+  String get restoreFavourites => 'Favoriten';
 }

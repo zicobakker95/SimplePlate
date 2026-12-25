@@ -248,23 +248,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rateAppSub => 'A review helps others find PlateSimple';
 
   @override
-  String get dataExportTitle => 'Data export';
+  String get dataExportTitle => 'Backup and export';
 
   @override
   String get dataExportSubtitle =>
-      'Export your food log, weight, and activity data.';
+      'Your data stays on this device. Keep a copy somewhere safe.';
 
   @override
   String get exportCsv => 'Export as CSV';
 
   @override
   String get exportCsvSub => 'Spreadsheet-compatible format';
-
-  @override
-  String get exportJson => 'Export as JSON';
-
-  @override
-  String get exportJsonSub => 'Full data backup';
 
   @override
   String get aboutTitle => 'About PlateSimple';
@@ -1281,6 +1275,78 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'The ingredients of this recipe have no weight yet. Edit the recipe first.';
+
+  @override
+  String get backupCreate => 'Back up everything';
+
+  @override
+  String get backupCreateSub =>
+      'One file with your diary, foods, recipes and settings';
+
+  @override
+  String get backupSubject => 'PlateSimple backup';
+
+  @override
+  String get backupRestore => 'Restore a backup';
+
+  @override
+  String get backupRestoreSub => 'Choose a file you saved earlier';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Made on $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'New items are added. What is already on this device stays as it is.';
+
+  @override
+  String get restoreDiary => 'Diary entries';
+
+  @override
+  String get restoreHere => 'Already on this device';
+
+  @override
+  String get restoreSettings => 'Goals and settings';
+
+  @override
+  String get restoreSettingsSub =>
+      'Replaces your goals, units, reminder and appearance';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items can\'t be read and are left out.',
+      one: '1 item can\'t be read and is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Everything in this backup is already on this device.';
+
+  @override
+  String get restoreButton => 'Restore';
+
+  @override
+  String get restoreDone => 'Backup restored';
+
+  @override
+  String get restoreNotABackup => 'This file isn\'t a PlateSimple backup.';
+
+  @override
+  String get restoreTooNew =>
+      'This backup was made by a newer version of PlateSimple. Update the app first.';
+
+  @override
+  String get restoreFavourites => 'Favourites';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1520,22 +1586,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get rateAppSub => '一則評價能幫助更多人找到 PlateSimple';
 
   @override
-  String get dataExportTitle => '匯出資料';
+  String get dataExportTitle => '備份與匯出';
 
   @override
-  String get dataExportSubtitle => '匯出你的飲食紀錄、體重與運動資料。';
+  String get dataExportSubtitle => '你的資料都留在這台裝置上，請在安全的地方保留一份備份。';
 
   @override
   String get exportCsv => '匯出為 CSV';
 
   @override
   String get exportCsvSub => '可用試算表開啟的格式';
-
-  @override
-  String get exportJson => '匯出為 JSON';
-
-  @override
-  String get exportJsonSub => '完整資料備份';
 
   @override
   String get aboutTitle => '關於 PlateSimple';
@@ -2511,4 +2571,70 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recipeWithoutWeight => '這份食譜的食材還沒有重量，請先編輯食譜。';
+
+  @override
+  String get backupCreate => '備份全部資料';
+
+  @override
+  String get backupCreateSub => '將日記、食物、食譜和設定存成一個檔案';
+
+  @override
+  String get backupSubject => 'PlateSimple 備份';
+
+  @override
+  String get backupRestore => '還原備份';
+
+  @override
+  String get backupRestoreSub => '選擇先前儲存的檔案';
+
+  @override
+  String get restoreTitle => '要還原這份備份嗎？';
+
+  @override
+  String restoreMadeOn(String date) {
+    return '建立於 $date';
+  }
+
+  @override
+  String get restoreNote => '只會加入新的項目，這台裝置上已有的資料保持不變。';
+
+  @override
+  String get restoreDiary => '飲食紀錄';
+
+  @override
+  String get restoreHere => '這台裝置上已經有了';
+
+  @override
+  String get restoreSettings => '目標與設定';
+
+  @override
+  String get restoreSettingsSub => '取代你的目標、單位、提醒和外觀';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 個項目無法讀取，將會略過。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere => '這份備份的內容都已經在這台裝置上了。';
+
+  @override
+  String get restoreButton => '還原';
+
+  @override
+  String get restoreDone => '已還原備份';
+
+  @override
+  String get restoreNotABackup => '這個檔案不是 PlateSimple 的備份。';
+
+  @override
+  String get restoreTooNew => '這份備份來自較新版本的 PlateSimple，請先更新 App。';
+
+  @override
+  String get restoreFavourites => '我的最愛';
 }

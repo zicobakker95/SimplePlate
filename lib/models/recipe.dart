@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'food_item.dart';
 
 class RecipeIngredient {
@@ -87,7 +89,8 @@ class Recipe {
         id: j['id'] as String,
         name: j['name'] as String,
         description: j['description'] as String? ?? '',
-        servings: (j['servings'] as num).toInt(),
+        // Never 0: everything per serving divides by it.
+        servings: math.max(1, (j['servings'] as num).toInt()),
         ingredients: (j['ingredients'] as List<dynamic>)
             .map((i) =>
                 RecipeIngredient.fromJson(i as Map<String, dynamic>))
