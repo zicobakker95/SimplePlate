@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../platform_caps.dart';
 import '../ui/kit.dart';
+
+/// Asks for a time: with the clock on a phone, by typing it on a Mac.
+Future<TimeOfDay?> pickTime(BuildContext context, TimeOfDay from) =>
+    showTimePicker(
+      context: context,
+      initialTime: from,
+      initialEntryMode: PlatformCaps.desktop
+          ? TimePickerEntryMode.input
+          : TimePickerEntryMode.dial,
+    );
 
 /// A row with a time that opens a time picker.
 class TimeTile extends StatelessWidget {

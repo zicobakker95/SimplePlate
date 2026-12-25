@@ -54,10 +54,7 @@ Future<DateTime?> pickFastEnd(
   required ValueChanged<String> onProblem,
 }) async {
   final notYet = context.l10n.fastNotYet;
-  final picked = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.now(),
-  );
+  final picked = await pickTime(context, TimeOfDay.now());
   if (picked == null) return null;
   final at = Fast.nextTime(picked.hour, picked.minute, running.start);
   if (!at.isAfter(DateTime.now())) return at;
@@ -110,9 +107,9 @@ class _FastingSheetState extends State<_FastingSheet> {
     final store = context.read<FoodStore>();
     final overlap = context.l10n.fastOverlap;
     final running = store.runningFast?.start;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(running ?? DateTime.now()),
+    final picked = await pickTime(
+      context,
+      TimeOfDay.fromDateTime(running ?? DateTime.now()),
     );
     if (picked == null) return;
     final now = DateTime.now();

@@ -75,6 +75,15 @@ Future<Backup?> restoreBackup(BuildContext context) async {
   return chosen;
 }
 
+/// Whether [restored] had reminders that [store] could not switch on, because
+/// notifications are not allowed here.
+bool remindersRefused(Backup restored, FoodStore store) {
+  final wanted = restored.settings;
+  final meals = store.mealReminders?.on ?? const [];
+  return (wanted?.reminder?.enabled ?? false) && !store.reminderEnabled ||
+      (wanted?.mealReminders?.on.isNotEmpty ?? false) && meals.isEmpty;
+}
+
 Future<String?> _pickFile() async {
   final file = await openFile(
     acceptedTypeGroups: const [

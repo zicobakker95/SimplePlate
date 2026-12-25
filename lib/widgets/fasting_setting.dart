@@ -125,12 +125,12 @@ class _FastingSettingState extends State<FastingSetting> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.reminderPermissionDenied,
+                        l10n.notificationsOff,
                         style: PtText.small(color: p.dangerInk),
                       ),
                       const SizedBox(height: 10),
                       PtButton(
-                        label: l10n.openSettings,
+                        label: l10n.openNotifications,
                         icon: Icons.settings_rounded,
                         tone: PtButtonTone.soft,
                         onPressed: openNotificationSettings,
