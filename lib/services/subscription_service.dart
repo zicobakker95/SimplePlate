@@ -9,8 +9,10 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
-import 'analytics_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../platform_caps.dart';
+import 'analytics_service.dart';
 
 /// Manages monthly/yearly premium subscriptions via in_app_purchase.
 class SubscriptionService extends ChangeNotifier {
@@ -20,18 +22,17 @@ class SubscriptionService extends ChangeNotifier {
   // ── Product IDs (must match exactly in each store) ─────────────────────────
   // iOS products are registered in App Store Connect under the fully-qualified
   // com.zibaentertainment.simple_plate.* namespace; Android (Play Console) keeps
-  // the short ids. Resolve per platform so queryProductDetails matches.
+  // the short ids. Resolve per platform so queryProductDetails matches. The Mac
+  // sells the iOS products (universal purchase).
   static const _kMonthlyAndroid = 'simple_plate.premium_monthly';
   static const _kYearlyAndroid = 'simple_plate.premium_yearly';
   static const _kMonthlyIOS = 'com.zibaentertainment.simple_plate.premium_monthly';
   static const _kYearlyIOS = 'com.zibaentertainment.simple_plate.premium_yearly';
 
-  static final kMonthlyId = defaultTargetPlatform == TargetPlatform.iOS
-      ? _kMonthlyIOS
-      : _kMonthlyAndroid;
-  static final kYearlyId = defaultTargetPlatform == TargetPlatform.iOS
-      ? _kYearlyIOS
-      : _kYearlyAndroid;
+  static final kMonthlyId =
+      PlatformCaps.appleStore ? _kMonthlyIOS : _kMonthlyAndroid;
+  static final kYearlyId =
+      PlatformCaps.appleStore ? _kYearlyIOS : _kYearlyAndroid;
 
   static const _kCacheKey = 'sp.premium.active';
 

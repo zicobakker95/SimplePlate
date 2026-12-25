@@ -1,6 +1,8 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform_caps.dart';
+
 /// Thin wrapper over Firebase Analytics for marketing / user-acquisition
 /// event logging.
 ///
@@ -21,10 +23,12 @@ class AnalyticsService {
   FirebaseAnalytics? _cached;
   bool _tried = false;
 
-  /// The Firebase handle, or null when Firebase is unavailable.
+  /// The Firebase handle, or null when Firebase is unavailable, as it is on
+  /// the Mac.
   FirebaseAnalytics? get _fa {
     if (_tried) return _cached;
     _tried = true;
+    if (!PlatformCaps.firebase) return null;
     try {
       _cached = FirebaseAnalytics.instance;
     } catch (e) {

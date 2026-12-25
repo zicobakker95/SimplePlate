@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
+import '../platform_caps.dart';
+
 /// A body-weight sample read from Apple Health / Health Connect.
 class HealthWeight {
   const HealthWeight({required this.kg, required this.at});
@@ -72,12 +74,14 @@ class HealthService {
 
   bool _authorised = false;
 
-  bool get isAuthorised => _authorised;
+  /// Never true on a Mac, where a restored backup can still say sync is on.
+  bool get isAuthorised => PlatformCaps.health && _authorised;
 
   /// Re-checks a grant from an earlier launch without showing a prompt.
   /// Called at startup when the user has sync switched on, so writes resume
   /// silently. Returns the new [isAuthorised].
   Future<bool> restoreAuthorisation() async {
+    if (!PlatformCaps.health) return false;
     try {
       await _health.configure();
       if (_android) return _authorised = await _hasAny();
@@ -112,6 +116,7 @@ class HealthService {
   }
 
   Future<bool> requestPermissions() async {
+    if (!PlatformCaps.health) return false;
     try {
       await _health.configure();
       // One request for reading and writing together. Two back-to-back

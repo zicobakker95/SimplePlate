@@ -1,4 +1,3 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -18,6 +17,7 @@ import '../../ui/kit.dart';
 import '../../ui/theme/appearance.dart';
 import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
+import '../../utils/system_settings.dart';
 import '../../utils/weight_math.dart';
 import '../../widgets/backup_sheet.dart';
 import '../../widgets/fasting_setting.dart';
@@ -1006,9 +1006,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
             label: l10n.openSettings,
-            onPressed: () => AppSettings.openAppSettings(
-              type: AppSettingsType.notification,
-            ),
+            onPressed: openNotificationSettings,
           ),
         ),
       );

@@ -8,10 +8,10 @@ import '../../services/analytics_service.dart';
 import '../../ui/kit.dart';
 
 /// The paywall's Terms of Use link. Google Play wants the app's own terms;
-/// on iOS, Apple's standard EULA is the licence the App Store applies.
+/// on iOS and the Mac, Apple's standard EULA is the licence the App Store applies.
 @visibleForTesting
 String termsOfUseUrlFor(TargetPlatform platform) =>
-    platform == TargetPlatform.iOS
+    platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
         ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
         : 'https://zibaentertainment.com/terms-of-use-platesimple.html';
 

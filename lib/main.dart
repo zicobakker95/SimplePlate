@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'l10n/l10n.dart';
+import 'platform_caps.dart';
 import 'screens/home/home_shell.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'services/ad_config.dart';
@@ -34,28 +35,9 @@ Future<void> main() async {
   // Firebase: analytics (UA/marketing) + crash reporting. Wrapped so a
   // Firebase init failure never prevents the app from launching — a missing
   // or bad config should cost us reporting, not the whole app.
+  // The Mac edition has none and skips it.
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    FlutterError.onError = (details) {
-      // Framework-caught errors (e.g. a failed network image) honour the same
-      // recoverable-is-non-fatal rule as the async handler below.
-      if (isRecoverableError(details.exception)) {
-        FirebaseCrashlytics.instance.recordFlutterError(details);
-      } else {
-        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-      }
-    };
-    PlatformDispatcher.instance.onError = (error, stack) {
-      // Errors the app recovers from on its own — a dropped Open Food Facts
-      // lookup, a Remote Config refresh that failed — are still reported, but
-      // never as fatal. Recording them fatal is what took Deadlight's
-      // crash-free users to 89.9%; see crash_severity.dart.
-      FirebaseCrashlytics.instance
-          .recordError(error, stack, fatal: !isRecoverableError(error));
-      return true;
-    };
+    if (PlatformCaps.firebase) await _startFirebase();
   } catch (e) {
     debugPrint('Firebase init failed: $e');
   }
@@ -68,18 +50,44 @@ Future<void> main() async {
   // Health sync (Premium) re-checks its grant in the background so the first
   // food logged today is written without a prompt. Never awaited: a slow
   // Health Connect must not hold the first frame.
-  if (storage.healthSyncEnabled) {
+  if (PlatformCaps.health && storage.healthSyncEnabled) {
     unawaited(_startupStep('health sync', HealthSyncService.instance.restore));
   }
   // Ad frequency comes from Remote Config so it can be tuned and A/B tested
   // without a build. Fire-and-forget: it activates whatever was fetched last
   // launch and refreshes in the background, falling back to the shipped
   // defaults until one arrives. Startup never waits on the network.
-  unawaited(_startupStep('ad config', AdConfig.instance.init));
-  await _startupStep('ads', AdService.instance.initialize);
+  if (PlatformCaps.ads) {
+    unawaited(_startupStep('ad config', AdConfig.instance.init));
+    await _startupStep('ads', AdService.instance.initialize);
+  }
   // Subscriptions are initialized in parallel; don't await to keep startup fast
   unawaited(_startupStep('subscriptions', SubscriptionService.instance.initialize));
   runApp(SimplePlateApp(storage: storage));
+}
+
+Future<void> _startFirebase() async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FlutterError.onError = (details) {
+    // Framework-caught errors (e.g. a failed network image) honour the same
+    // recoverable-is-non-fatal rule as the async handler below.
+    if (isRecoverableError(details.exception)) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+    } else {
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    // Errors the app recovers from on its own — a dropped Open Food Facts
+    // lookup, a Remote Config refresh that failed — are still reported, but
+    // never as fatal. Recording them fatal is what took Deadlight's
+    // crash-free users to 89.9%; see crash_severity.dart.
+    FirebaseCrashlytics.instance
+        .recordError(error, stack, fatal: !isRecoverableError(error));
+    return true;
+  };
 }
 
 /// Runs one optional start-up step. A failure is reported (non-fatal) and
@@ -94,6 +102,7 @@ Future<void> _startupStep(
     await step().timeout(timeout);
   } catch (e, st) {
     debugPrint('Startup step "$name" failed: $e');
+    if (!PlatformCaps.firebase) return;
     try {
       await FirebaseCrashlytics.instance
           .recordError(e, st, reason: 'startup: $name', fatal: false);

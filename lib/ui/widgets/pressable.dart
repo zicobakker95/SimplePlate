@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../platform_caps.dart';
 import '../theme/plate_theme.dart';
 
 /// Tap feedback used everywhere: the child squishes while pressed and
@@ -60,7 +60,7 @@ class _PressableState extends State<Pressable> {
         onTapDown: _active
             ? (_) {
                 _set(true);
-                if (widget.haptic) HapticFeedback.selectionClick();
+                if (widget.haptic) Haptics.selection();
               }
             : null,
         onTapUp: _active ? (_) => _set(false) : null,

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../platform_caps.dart';
 import 'ad_config.dart';
 import 'subscription_service.dart';
 import 'consent_gate.dart';
@@ -123,10 +124,14 @@ class AdService extends ChangeNotifier {
 
   /// Ads are only requested once consent allows it (MobileAds is started
   /// from the consent callback), and never for Premium.
-  bool get _mayLoad => _started && !SubscriptionService.instance.isPremium;
+  bool get _mayLoad =>
+      PlatformCaps.ads &&
+      _started &&
+      !SubscriptionService.instance.isPremium;
 
   // ── Init ───────────────────────────────────────────────────────────────────
   Future<void> initialize() async {
+    if (!PlatformCaps.ads) return;
     // Load unlock state up front so the UI can ask synchronously rather than
     // flashing a locked card while a Future resolves.
     final prefs = await SharedPreferences.getInstance();

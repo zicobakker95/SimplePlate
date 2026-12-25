@@ -1,4 +1,3 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +7,7 @@ import '../models/meal_reminders.dart';
 import '../services/food_store.dart';
 import '../services/notification_service.dart';
 import '../ui/kit.dart';
+import '../utils/system_settings.dart';
 import 'time_tile.dart';
 
 /// Opens the sheet with a switch and a time for every meal.
@@ -140,8 +140,7 @@ class _MealRemindersState extends State<_MealReminders> {
             label: l10n.openSettings,
             icon: Icons.settings_rounded,
             tone: PtButtonTone.soft,
-            onPressed: () =>
-                AppSettings.openAppSettings(type: AppSettingsType.notification),
+            onPressed: openNotificationSettings,
           ),
         ] else
           Text(l10n.mealRemindersNote, style: PtText.small(color: p.textMuted)),
