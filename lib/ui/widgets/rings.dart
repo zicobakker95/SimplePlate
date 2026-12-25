@@ -178,7 +178,7 @@ class MacroRing extends StatelessWidget {
       height: size,
       child: CustomPaint(
         painter: _RingPainter(t, stroke, color, track ?? p.sunken),
-        child: Center(child: child),
+        child: _InsideRing(stroke: stroke, child: child),
       ),
     );
     final v = value.clamp(0.0, 1.0);
@@ -188,6 +188,24 @@ class MacroRing extends StatelessWidget {
       duration: Pt.fill,
       curve: Pt.ease,
       builder: (context, t, _) => paint(t),
+    );
+  }
+}
+
+/// Keeps what is written in a ring off its stroke: large text shrinks to the
+/// hole instead of running over the colours.
+class _InsideRing extends StatelessWidget {
+  const _InsideRing({required this.stroke, required this.child});
+  final double stroke;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = this.child;
+    if (child == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.all(stroke + 2),
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
     );
   }
 }
@@ -298,7 +316,7 @@ class MacroSplitRing extends StatelessWidget {
           [p.protein, p.carbs, p.fat],
           p.sunken,
         ),
-        child: Center(child: child),
+        child: _InsideRing(stroke: size * 0.16, child: child),
       ),
     );
   }

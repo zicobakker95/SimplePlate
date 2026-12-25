@@ -163,9 +163,11 @@ class _NavButton extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         pressedScale: 0.9,
-        child: SizedBox(
-          height: 56,
+        child: ConstrainedBox(
+          // Grows with large text instead of cutting the label off.
+          constraints: const BoxConstraints(minHeight: 56),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(

@@ -139,7 +139,7 @@ class _WeightCardState extends State<WeightCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          WholeWords(
                             l10n.bodyWeight,
                             style: PtText.tile(
                               color: p.text,
