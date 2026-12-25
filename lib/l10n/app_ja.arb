@@ -509,5 +509,11 @@
   "reportFoods": "よく記録する食品",
   "reportNote": "今日はまだ終わっていないため、含まれません。食品の記録がない日も除いています。",
   "reportEmptyTitle": "日数がまだ足りません",
-  "reportEmptyBody": "レポートには、今日を除いて3日分以上の食品の記録が必要です。"
+  "reportEmptyBody": "レポートには、今日を除いて3日分以上の食品の記録が必要です。",
+  "pasteIngredients": "材料を貼り付ける",
+  "pasteIngredientsBody": "1行に材料を1つずつ入れてください。食品を探してグラムに換算します。保存する前に確認してください。",
+  "pasteIngredientsExample": "薄力粉 200g\n卵 2個\nオリーブオイル 大さじ1",
+  "chooseFood": "食品を選ぶ",
+  "recipeOpenTitle": "食品が未選択の材料が{n}件あります",
+  "recipeOpenBody": "今保存すると、レシピには含まれません。"
 }

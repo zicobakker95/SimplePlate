@@ -1694,4 +1694,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reportEmptyBody => 'レポートには、今日を除いて3日分以上の食品の記録が必要です。';
+
+  @override
+  String get pasteIngredients => '材料を貼り付ける';
+
+  @override
+  String get pasteIngredientsBody =>
+      '1行に材料を1つずつ入れてください。食品を探してグラムに換算します。保存する前に確認してください。';
+
+  @override
+  String get pasteIngredientsExample => '薄力粉 200g\n卵 2個\nオリーブオイル 大さじ1';
+
+  @override
+  String get chooseFood => '食品を選ぶ';
+
+  @override
+  String recipeOpenTitle(int n) {
+    return '食品が未選択の材料が$n件あります';
+  }
+
+  @override
+  String get recipeOpenBody => '今保存すると、レシピには含まれません。';
 }

@@ -501,5 +501,11 @@
   "reportFoods": "Najczęściej zapisywane",
   "reportNote": "Dzisiejszy dzień jeszcze trwa, więc się nie liczy. Dni bez wpisów są pominięte.",
   "reportEmptyTitle": "Jeszcze za mało dni",
-  "reportEmptyBody": "Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj."
+  "reportEmptyBody": "Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj.",
+  "pasteIngredients": "Wklej składniki",
+  "pasteIngredientsBody": "Jeden składnik w wierszu. Aplikacja znajdzie produkty i przeliczy je na gramy. Sprawdź je przed zapisaniem.",
+  "pasteIngredientsExample": "200 g mąki\n2 jajka\n1 łyżka oliwy",
+  "chooseFood": "Wybierz produkt",
+  "recipeOpenTitle": "{n, plural, =1{1 składnik bez produktu} few{{n} składniki bez produktu} many{{n} składników bez produktu} other{{n} składnika bez produktu}}",
+  "recipeOpenBody": "Składniki bez produktu nie wliczają się do przepisu."
 }

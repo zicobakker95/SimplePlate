@@ -1805,4 +1805,34 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj.';
+
+  @override
+  String get pasteIngredients => 'Wklej składniki';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Jeden składnik w wierszu. Aplikacja znajdzie produkty i przeliczy je na gramy. Sprawdź je przed zapisaniem.';
+
+  @override
+  String get pasteIngredientsExample => '200 g mąki\n2 jajka\n1 łyżka oliwy';
+
+  @override
+  String get chooseFood => 'Wybierz produkt';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n składnika bez produktu',
+      many: '$n składników bez produktu',
+      few: '$n składniki bez produktu',
+      one: '1 składnik bez produktu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Składniki bez produktu nie wliczają się do przepisu.';
 }

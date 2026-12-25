@@ -509,5 +509,11 @@
   "reportFoods": "Am häufigsten erfasst",
   "reportNote": "Heute ist noch nicht vorbei und zählt deshalb nicht mit. Tage ohne Einträge bleiben außen vor.",
   "reportEmptyTitle": "Noch zu wenige Tage",
-  "reportEmptyBody": "Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt."
+  "reportEmptyBody": "Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt.",
+  "pasteIngredients": "Zutaten einfügen",
+  "pasteIngredientsBody": "Eine Zutat pro Zeile. Die App sucht die Lebensmittel und rechnet in Gramm um. Schau vor dem Speichern kurz drüber.",
+  "pasteIngredientsExample": "200 g Mehl\n2 Eier\n1 EL Olivenöl",
+  "chooseFood": "Lebensmittel wählen",
+  "recipeOpenTitle": "{n, plural, =1{1 Zutat ohne Lebensmittel} other{{n} Zutaten ohne Lebensmittel}}",
+  "recipeOpenBody": "Zutaten ohne Lebensmittel zählen im Rezept nicht mit."
 }

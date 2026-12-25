@@ -6,7 +6,10 @@ import 'package:simple_plate/services/basic_foods.dart';
 import 'package:simple_plate/services/basic_foods_data.dart';
 
 /// Alcohol has calories of its own.
-const _alcohol = {'beer', 'red-wine', 'white-wine', 'spirits'};
+const _alcohol = {
+  'beer', 'red-wine', 'white-wine', 'spirits', 'vinegar', 'mirin', //
+  'rice-wine', 'vanilla-extract',
+};
 
 List<String> _keys(String query, String language, {int limit = 5}) => [
   for (final f in BasicFoods.search(query, language, limit: limit))

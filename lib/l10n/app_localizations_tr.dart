@@ -1421,7 +1421,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adaptiveGoalSub =>
-      'Öğünlerinden ve tartılarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.';
+      'Öğünlerinden ve kilo kayıtlarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.';
 
   @override
   String adaptiveMeals(int count, int needed) {
@@ -1760,4 +1760,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir.';
+
+  @override
+  String get pasteIngredients => 'Malzemeleri yapıştır';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Her satıra bir malzeme. Uygulama yiyecekleri bulur ve gramları hesaplar. Kaydetmeden önce kontrol et.';
+
+  @override
+  String get pasteIngredientsExample =>
+      '200 g un\n2 yumurta\n1 yemek kaşığı zeytinyağı';
+
+  @override
+  String get chooseFood => 'Yiyecek seç';
+
+  @override
+  String recipeOpenTitle(int n) {
+    return 'Yiyeceği seçilmemiş $n malzeme var';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Yiyeceği seçilmemiş malzemeler tarife eklenmez.';
 }

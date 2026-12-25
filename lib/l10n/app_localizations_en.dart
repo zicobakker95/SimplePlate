@@ -1768,4 +1768,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'A report needs at least 3 days with food in your diary, not counting today.';
+
+  @override
+  String get pasteIngredients => 'Paste ingredients';
+
+  @override
+  String get pasteIngredientsBody =>
+      'One ingredient per line. The app finds the foods and works out the grams, so check them before you save.';
+
+  @override
+  String get pasteIngredientsExample => '200 g flour\n2 eggs\n1 tbsp olive oil';
+
+  @override
+  String get chooseFood => 'Choose food';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingredients without a food',
+      one: '1 ingredient without a food',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Ingredients without a food don\'t count in the recipe.';
 }

@@ -1779,4 +1779,32 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld.';
+
+  @override
+  String get pasteIngredients => 'Ingrediënten plakken';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Eén ingrediënt per regel. De app zoekt de producten en rekent ze om naar grammen. Kijk ze na voor je opslaat.';
+
+  @override
+  String get pasteIngredientsExample => '200 g bloem\n2 eieren\n1 el olijfolie';
+
+  @override
+  String get chooseFood => 'Product kiezen';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingrediënten zonder product',
+      one: '1 ingrediënt zonder product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Ingrediënten zonder product tellen niet mee in het recept.';
 }
