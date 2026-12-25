@@ -42,6 +42,7 @@ class _HomeShellState extends State<HomeShell> {
   late final VoidCallback _stopWidgetTaps;
   late final VoidCallback _stopReminderTaps;
   Route<void>? _fromOutside;
+  (MealType, DateTime?)? _opened;
 
   /// What the reminders are planned from, and in which language.
   late final FoodStore _store;
@@ -82,15 +83,24 @@ class _HomeShellState extends State<HomeShell> {
 
   void _openLog(MealType meal, {DateTime? day}) {
     if (!mounted) return;
-    // Still open from the last tap, maybe with a half-filled form on top.
-    if (_fromOutside?.isActive ?? false) return;
     final today = day == null || isSameDay(day, DateTime.now());
-    Navigator.of(context).push(
-      _fromOutside = MaterialPageRoute(
-        builder: (_) =>
-            AddFoodScreen(defaultMeal: meal, day: today ? null : day),
-      ),
+    final target = (meal, today ? null : DateUtils.dateOnly(day));
+    final last = _fromOutside;
+    final navigator = Navigator.of(context);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => AddFoodScreen(defaultMeal: meal, day: today ? null : day),
     );
+    if (last != null && last.isCurrent) {
+      // Left open after the last tap, maybe for another meal or day.
+      navigator.pushReplacement(route);
+    } else if (last != null && last.isActive && target == _opened) {
+      // A food is open on top of it, maybe half filled in.
+      return;
+    } else {
+      navigator.push(route);
+    }
+    _fromOutside = route;
+    _opened = target;
   }
 
   void _checkDay() {
