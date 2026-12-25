@@ -551,9 +551,8 @@ class FoodStore extends ChangeNotifier {
     final running = runningFast;
     final past = pastFasts;
     if (past.isNotEmpty && past.first.end!.isAfter(at)) return false;
-    _eatenIgnored.clear();
     await _saveFasts([
-      running?.copyWith(start: at) ??
+      running?.copyWith(start: at, notEaten: const []) ??
           Fast(start: at, goalHours: fasting.goalHours),
       ...past,
     ]);
@@ -596,9 +595,6 @@ class FoodStore extends ChangeNotifier {
   static List<Fast> _newestFirst(Iterable<Fast> fasts) =>
       fasts.toList()..sort((a, b) => b.start.compareTo(a.start));
 
-  /// Entries somebody said were not eaten during the fast.
-  final _eatenIgnored = <String>{};
-
   /// When something was eaten during the fast that is going on, going by the
   /// diary. The first hour doesn't count: that is dinner, logged a little
   /// later. Coffee and tea without anything in it don't count either.
@@ -612,7 +608,7 @@ class FoodStore extends ChangeNotifier {
       if (e.loggedAt.isBefore(from) ||
           e.loggedAt.isAfter(now) ||
           e.calories < 10 ||
-          _eatenIgnored.contains(e.id)) {
+          fast.notEaten.contains(e.id)) {
         continue;
       }
       if (first == null || e.loggedAt.isBefore(first)) first = e.loggedAt;
@@ -621,14 +617,16 @@ class FoodStore extends ChangeNotifier {
   }
 
   /// Somebody is still fasting, whatever the diary says so far.
-  void goOnFasting() {
+  Future<void> goOnFasting() async {
     final fast = runningFast;
     if (fast == null) return;
-    _eatenIgnored.addAll([
-      for (final e in _allEntries)
-        if (!e.loggedAt.isBefore(fast.start)) e.id,
+    await _saveFasts([
+      fast.copyWith(notEaten: [
+        for (final e in _allEntries)
+          if (!e.loggedAt.isBefore(fast.start)) e.id,
+      ]),
+      ...pastFasts,
     ]);
-    notifyListeners();
   }
 
   // --- Copying ---

@@ -6,6 +6,7 @@ import 'package:simple_plate/models/fast.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/user_profile.dart';
+import 'package:simple_plate/services/backup.dart';
 import 'package:simple_plate/services/food_store.dart';
 import 'package:simple_plate/services/storage_service.dart';
 
@@ -185,6 +186,24 @@ void main() {
       expect(store.eatenDuringFast, isNull);
       final next = await log(_ago(1));
       expect(store.eatenDuringFast, next.loggedAt);
+    });
+
+    test('stays waved away after a restart and on another phone', () async {
+      await log(_ago(4));
+      await store.goOnFasting();
+      store = await again();
+      expect(store.runningFast, isNotNull);
+      expect(store.eatenDuringFast, isNull);
+
+      final backup = Backup.decode(store.backup().encode());
+      SharedPreferences.setMockInitialValues({});
+      store = await again();
+      await store.restore(backup);
+      expect(store.eatenDuringFast, isNull);
+
+      // Somebody who moves the start is asked again.
+      await store.startFast(_ago(8));
+      expect(store.eatenDuringFast, isNotNull);
     });
   });
 

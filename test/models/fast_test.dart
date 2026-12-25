@@ -77,6 +77,14 @@ void main() {
         DateTime(2026, 5, 11, 0, 40),
       );
     });
+
+    test('is the last one there was when the clock was put back', () {
+      final ahead = DateTime(2026, 5, 20, 20);
+      DateTime move(int h, int m) =>
+          Fast.closestTime(h, m, start: ahead, now: now);
+      expect(move(0, 10), DateTime(2026, 5, 12, 0, 10));
+      expect(move(8, 0), DateTime(2026, 5, 11, 8));
+    });
   });
 
   test('is kept in the time of the world, not that of the phone', () {
