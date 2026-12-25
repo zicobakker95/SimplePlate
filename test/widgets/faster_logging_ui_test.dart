@@ -421,6 +421,16 @@ void main() {
       expect(find.byType(CreateCustomFoodScreen), findsOneWidget);
     });
 
+    testWidgets('and still does after going back to Today', (t) async {
+      await scan(t, () async => null);
+      Navigator.of(t.element(find.byType(AddFoodScreen))).pop();
+      await settle(t);
+      expect(find.byType(AddFoodScreen), findsNothing);
+      await t.tap(find.widgetWithText(SnackBarAction, en.createCustomFood));
+      await settle(t);
+      expect(find.byType(CreateCustomFoodScreen), findsOneWidget);
+    });
+
     testWidgets('without a connection it says so', (t) async {
       await scan(t, () async => throw TimeoutException('no answer'));
       expect(find.text(en.foodSearchUnreachable), findsOneWidget);
