@@ -1520,7 +1520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nutrientsKnown(int known, int total) {
-    return 'Indiqué pour $known aliments sur $total. Le total réel peut être plus élevé.';
+    return 'Indiqué pour $known sur $total aliments. Le total réel peut être plus élevé.';
   }
 
   @override

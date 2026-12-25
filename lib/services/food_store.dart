@@ -757,20 +757,26 @@ class FoodStore extends ChangeNotifier {
     return now;
   }
 
-  /// Fills in [facts] for [item] wherever it was saved without them: the
-  /// diary, the recents, the favourites and the recipes. Where it was saved
-  /// with other calories it was another product then, and stays unknown.
+  /// Fills in [facts] for [item] wherever they were unknown when it was
+  /// saved: the diary, the recents, the favourites and the recipes. Where it
+  /// was saved with other calories it was another product then, and stays
+  /// unknown.
   Future<void> learnFacts(FoodItem item, NutrientFacts facts) async {
+    bool needs(NutrientFacts? known) => known?.lacksAnyOf(facts) ?? true;
+    NutrientFacts filled(NutrientFacts? known) =>
+        known?.filledFrom(facts) ?? facts;
     bool entry(FoodEntry e) =>
-        e.facts == null &&
         e.foodItemId == item.id &&
-        (e.caloriesPer100 - item.caloriesPer100).abs() < 1;
-    bool food(FoodItem i) => i.facts == null && i.sameProductAs(item);
-    FoodItem taught(FoodItem i) => food(i) ? i.copyWith(facts: facts) : i;
+        (e.caloriesPer100 - item.caloriesPer100).abs() < 1 &&
+        needs(e.facts);
+    bool food(FoodItem i) => i.sameProductAs(item) && needs(i.facts);
+    FoodItem taught(FoodItem i) =>
+        food(i) ? i.copyWith(facts: filled(i.facts)) : i;
 
     if (_allEntries.any(entry)) {
       _allEntries = [
-        for (final e in _allEntries) entry(e) ? e.copyWith(facts: facts) : e,
+        for (final e in _allEntries)
+          entry(e) ? e.copyWith(facts: filled(e.facts)) : e,
       ];
       await _storage.saveEntries(_allEntries);
     }

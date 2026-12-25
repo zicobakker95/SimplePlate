@@ -24,6 +24,18 @@ class NutrientFacts {
 
   bool get isEmpty => Nutrient.values.every((n) => this[n] == null);
 
+  /// These, with what is unknown taken from [other].
+  NutrientFacts filledFrom(NutrientFacts other) => NutrientFacts(
+    fiber: fiber ?? other.fiber,
+    sugar: sugar ?? other.sugar,
+    saturatedFat: saturatedFat ?? other.saturatedFat,
+    salt: salt ?? other.salt,
+  );
+
+  /// Whether [other] knows something that these don't.
+  bool lacksAnyOf(NutrientFacts other) =>
+      Nutrient.values.any((n) => this[n] == null && other[n] != null);
+
   /// How much more than its whole a part may be. Labels round both.
   static const _rounding = 0.5;
 

@@ -440,7 +440,7 @@
   "nutrientAtLeast": "almeno {grams} g",
   "nutrientAtMost": "al massimo {grams} g",
   "nutrientUnknown": "non indicato",
-  "nutrientsKnown": "Indicato per {known} alimenti su {total}. Il totale reale può essere più alto.",
+  "nutrientsKnown": "Indicato per {known} su {total} alimenti. Il totale reale può essere più alto.",
   "nutrientsNoneKnown": "Gli alimenti di questo giorno non riportano questi valori.",
   "nutrientsReference": "Le quantità giornaliere sono quelle usuali per un adulto medio.",
   "moreFromLabel": "Altri valori dell'etichetta",

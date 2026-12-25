@@ -136,6 +136,20 @@ void main() {
       expect(item.facts, isNull);
     });
 
+    test('so it does when the database no longer has it', () async {
+      await cache.putBarcode(_code, _bread());
+      for (final body in [
+        '{"status":0}',
+        '{"status":1,"product":{"product_name":"Bread","nutriments":{}}}',
+      ]) {
+        final item = await service(
+          () async => http.Response(body, 200),
+        ).lookupBarcode(_code);
+        expect(item!.name, 'Bread');
+        expect(item.hasKnownCalories, isTrue);
+      }
+    });
+
     test('only for a barcode, and only when they are missing', () async {
       var asked = 0;
       final svc = service(() {
@@ -319,6 +333,23 @@ void main() {
         final entry = (await reopened()).todayEntries.single;
         expect(entry.foodName, 'Rye crisps');
         expect(entry.gramsOf(Nutrient.fiber), 14);
+      });
+
+      test('the same when it was saved with the fields left empty', () async {
+        // As a food typed in today is, with only some of them filled in.
+        await store.updateCustomFood(
+          changed(facts: const NutrientFacts(sugar: 2)),
+        );
+        await log(store.customFoods.single);
+        await store.updateCustomFood(
+          changed(facts: const NutrientFacts(sugar: 3, salt: 1.2)),
+        );
+        for (final entry in (await reopened()).todayEntries) {
+          expect(entry.gramsOf(Nutrient.salt), closeTo(1.2, 0.001));
+          // Known already, and what was eaten then.
+          expect(entry.gramsOf(Nutrient.sugar), closeTo(2, 0.001));
+        }
+        expect(store.todayEntries, hasLength(2));
       });
 
       test('is found by its barcode, with or without the zero', () {
