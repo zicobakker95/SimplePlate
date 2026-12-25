@@ -14,6 +14,7 @@ import '../../ui/kit.dart';
 import '../../utils/meal_time.dart';
 import '../../widgets/edit_entry_sheet.dart';
 import '../../widgets/meal_section.dart';
+import '../../widgets/nutrient_facts.dart';
 import '../../widgets/rewarded_unlock.dart';
 import '../../widgets/weight_trend_card.dart';
 import '../../services/ad_service.dart';
@@ -343,6 +344,10 @@ class _DaySheet extends StatelessWidget {
                   meal,
                   entries.where((e) => e.meal == meal).toList(),
                 ),
+            if (entries.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              DayNutrientsCard(entries: entries, teaser: false),
+            ],
           ],
         ),
       ),

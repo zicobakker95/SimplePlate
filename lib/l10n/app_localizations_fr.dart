@@ -1487,6 +1487,84 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Fibres';
+
+  @override
+  String get nutrientSugar => 'Sucres';
+
+  @override
+  String get nutrientSaturatedFat => 'Acides gras saturés';
+
+  @override
+  String get nutrientSalt => 'Sel';
+
+  @override
+  String get nutrientsTitle => 'Fibres, sucres et sel';
+
+  @override
+  String get nutrientsSub =>
+      'Voyez combien de fibres, de sucres, d\'acides gras saturés et de sel totalise votre journée.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'au moins $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'au plus $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'inconnu';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Indiqué pour $known aliments sur $total. Le total réel peut être plus élevé.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Les aliments de cette journée n\'indiquent pas ces valeurs.';
+
+  @override
+  String get nutrientsReference =>
+      'Les quantités par jour sont celles d\'usage pour un adulte moyen.';
+
+  @override
+  String get moreFromLabel => 'Autres valeurs de l\'étiquette';
+
+  @override
+  String get moreFromLabelHint =>
+      'Facultatif. Laissez vide ce que l\'étiquette n\'indique pas.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Les sucres font partie des glucides et ne peuvent pas les dépasser.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Les acides gras saturés font partie des lipides et ne peuvent pas les dépasser.';
+
+  @override
+  String get editFoodTitle => 'Modifier l\'aliment';
+
+  @override
+  String get deleteFoodTitle => 'Supprimer cet aliment ?';
+
+  @override
+  String get deleteFoodBody =>
+      'Ce que vous avez enregistré avec reste dans votre journal.';
+
+  @override
+  String get foodSaved => 'Aliment enregistré';
+
+  @override
+  String barcodeKept(String code) {
+    return 'La prochaine fois que vous scannerez $code, cet aliment s\'affichera.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Votre journal contient moins de calories qu\'il n\'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra.';
 }

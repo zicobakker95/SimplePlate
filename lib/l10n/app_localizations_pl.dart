@@ -1508,6 +1508,83 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Błonnik';
+
+  @override
+  String get nutrientSugar => 'Cukry';
+
+  @override
+  String get nutrientSaturatedFat => 'Tłuszcze nasycone';
+
+  @override
+  String get nutrientSalt => 'Sól';
+
+  @override
+  String get nutrientsTitle => 'Błonnik, cukry i sól';
+
+  @override
+  String get nutrientsSub =>
+      'Zobacz, ile błonnika, cukrów, tłuszczów nasyconych i soli zbiera się w ciągu dnia.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'co najmniej $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'najwyżej $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'brak danych';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Podano dla $known z $total produktów. Prawdziwa suma może być wyższa.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Produkty z tego dnia nie podają tych wartości.';
+
+  @override
+  String get nutrientsReference =>
+      'Dzienne ilości to typowe wartości dla przeciętnej osoby dorosłej.';
+
+  @override
+  String get moreFromLabel => 'Więcej z etykiety';
+
+  @override
+  String get moreFromLabelHint =>
+      'Opcjonalnie. Zostaw puste to, czego nie ma na etykiecie.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Cukry to część węglowodanów, więc nie może ich być więcej.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Tłuszcze nasycone to część tłuszczu, więc nie może ich być więcej.';
+
+  @override
+  String get editFoodTitle => 'Edytuj produkt';
+
+  @override
+  String get deleteFoodTitle => 'Usunąć ten produkt?';
+
+  @override
+  String get deleteFoodBody => 'To, co już zapisano, zostanie w dzienniku.';
+
+  @override
+  String get foodSaved => 'Produkt zapisany';
+
+  @override
+  String barcodeKept(String code) {
+    return 'Gdy następnym razem zeskanujesz $code, pojawi się ten produkt.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik.';
 }

@@ -2655,6 +2655,132 @@ abstract class AppLocalizations {
   /// **'Your last weeks show that {kcal} kcal a day suits you better.'**
   String adaptiveDueSub(int kcal);
 
+  /// No description provided for @nutrientFiber.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibre'**
+  String get nutrientFiber;
+
+  /// No description provided for @nutrientSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar'**
+  String get nutrientSugar;
+
+  /// No description provided for @nutrientSaturatedFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated fat'**
+  String get nutrientSaturatedFat;
+
+  /// No description provided for @nutrientSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Salt'**
+  String get nutrientSalt;
+
+  /// No description provided for @nutrientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibre, sugar and salt'**
+  String get nutrientsTitle;
+
+  /// No description provided for @nutrientsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See how much fibre, sugar, saturated fat and salt your day adds up to.'**
+  String get nutrientsSub;
+
+  /// No description provided for @nutrientAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {grams} g'**
+  String nutrientAtLeast(String grams);
+
+  /// No description provided for @nutrientAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'at most {grams} g'**
+  String nutrientAtMost(String grams);
+
+  /// No description provided for @nutrientUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get nutrientUnknown;
+
+  /// No description provided for @nutrientsKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Stated for {known} of {total} foods. The real total can be higher.'**
+  String nutrientsKnown(int known, int total);
+
+  /// No description provided for @nutrientsNoneKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'The foods of this day don\'t state these values.'**
+  String get nutrientsNoneKnown;
+
+  /// No description provided for @nutrientsReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily amounts are the usual ones for an average adult.'**
+  String get nutrientsReference;
+
+  /// No description provided for @moreFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'More from the label'**
+  String get moreFromLabel;
+
+  /// No description provided for @moreFromLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave empty what the label doesn\'t say.'**
+  String get moreFromLabelHint;
+
+  /// No description provided for @sugarAboveCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar is part of the carbohydrates, so it can\'t be more.'**
+  String get sugarAboveCarbs;
+
+  /// No description provided for @saturatedAboveFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated fat is part of the fat, so it can\'t be more.'**
+  String get saturatedAboveFat;
+
+  /// No description provided for @editFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit food'**
+  String get editFoodTitle;
+
+  /// No description provided for @deleteFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this food?'**
+  String get deleteFoodTitle;
+
+  /// No description provided for @deleteFoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you logged with it stays in your diary.'**
+  String get deleteFoodBody;
+
+  /// No description provided for @foodSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Food saved'**
+  String get foodSaved;
+
+  /// No description provided for @barcodeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time you scan {code}, this food comes up.'**
+  String barcodeKept(String code);
+
   /// No description provided for @adaptiveMealsMissing.
   ///
   /// In en, this message translates to:

@@ -1481,6 +1481,84 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Vezels';
+
+  @override
+  String get nutrientSugar => 'Suikers';
+
+  @override
+  String get nutrientSaturatedFat => 'Verzadigd vet';
+
+  @override
+  String get nutrientSalt => 'Zout';
+
+  @override
+  String get nutrientsTitle => 'Vezels, suikers en zout';
+
+  @override
+  String get nutrientsSub =>
+      'Zie hoeveel vezels, suikers, verzadigd vet en zout je op een dag binnenkrijgt.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'minstens $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'hoogstens $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'onbekend';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Vermeld bij $known van $total producten. Het echte totaal kan hoger zijn.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'De producten van deze dag vermelden deze waarden niet.';
+
+  @override
+  String get nutrientsReference =>
+      'De hoeveelheden per dag zijn de gebruikelijke voor een gemiddelde volwassene.';
+
+  @override
+  String get moreFromLabel => 'Meer van het etiket';
+
+  @override
+  String get moreFromLabelHint =>
+      'Optioneel. Laat leeg wat niet op het etiket staat.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Suikers horen bij de koolhydraten en kunnen niet meer zijn.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Verzadigd vet hoort bij het vet en kan niet meer zijn.';
+
+  @override
+  String get editFoodTitle => 'Product bewerken';
+
+  @override
+  String get deleteFoodTitle => 'Dit product verwijderen?';
+
+  @override
+  String get deleteFoodBody =>
+      'Wat je ermee hebt gelogd, blijft in je dagboek staan.';
+
+  @override
+  String get foodSaved => 'Product opgeslagen';
+
+  @override
+  String barcodeKept(String code) {
+    return 'Als je $code de volgende keer scant, verschijnt dit product.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal.';
 }

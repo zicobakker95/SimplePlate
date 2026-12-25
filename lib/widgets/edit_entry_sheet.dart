@@ -7,6 +7,7 @@ import '../models/serving_unit.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
 import 'amount_editor.dart';
+import 'nutrient_facts.dart';
 
 /// Bottom sheet for correcting an existing [FoodEntry]: how much it was, and
 /// which meal it belongs to.
@@ -119,6 +120,7 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
           carbs: e.carbsPer100 * factor,
           fat: e.fatPer100 * factor,
         ),
+        FoodFactsCard(facts: e.facts, grams: grams, onSheet: true),
         const SizedBox(height: 16),
         // Logged to the wrong meal: one tap moves it.
         Wrap(

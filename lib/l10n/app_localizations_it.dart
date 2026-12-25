@@ -1481,6 +1481,83 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Fibre';
+
+  @override
+  String get nutrientSugar => 'Zuccheri';
+
+  @override
+  String get nutrientSaturatedFat => 'Grassi saturi';
+
+  @override
+  String get nutrientSalt => 'Sale';
+
+  @override
+  String get nutrientsTitle => 'Fibre, zuccheri e sale';
+
+  @override
+  String get nutrientsSub =>
+      'Scopri quante fibre, zuccheri, grassi saturi e sale sommi in un giorno.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'almeno $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'al massimo $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'non indicato';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Indicato per $known alimenti su $total. Il totale reale può essere più alto.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Gli alimenti di questo giorno non riportano questi valori.';
+
+  @override
+  String get nutrientsReference =>
+      'Le quantità giornaliere sono quelle usuali per un adulto medio.';
+
+  @override
+  String get moreFromLabel => 'Altri valori dell\'etichetta';
+
+  @override
+  String get moreFromLabelHint =>
+      'Facoltativo. Lascia vuoto ciò che l\'etichetta non riporta.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Gli zuccheri fanno parte dei carboidrati e non possono superarli.';
+
+  @override
+  String get saturatedAboveFat =>
+      'I grassi saturi fanno parte dei grassi e non possono superarli.';
+
+  @override
+  String get editFoodTitle => 'Modifica alimento';
+
+  @override
+  String get deleteFoodTitle => 'Eliminare questo alimento?';
+
+  @override
+  String get deleteFoodBody => 'Ciò che hai registrato resta nel tuo diario.';
+
+  @override
+  String get foodSaved => 'Alimento salvato';
+
+  @override
+  String barcodeKept(String code) {
+    return 'La prossima volta che scansioni $code, comparirà questo alimento.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale.';
 }

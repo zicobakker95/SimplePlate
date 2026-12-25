@@ -1483,6 +1483,84 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Ballaststoffe';
+
+  @override
+  String get nutrientSugar => 'Zucker';
+
+  @override
+  String get nutrientSaturatedFat => 'Gesättigte Fettsäuren';
+
+  @override
+  String get nutrientSalt => 'Salz';
+
+  @override
+  String get nutrientsTitle => 'Ballaststoffe, Zucker und Salz';
+
+  @override
+  String get nutrientsSub =>
+      'Sieh, wie viel Ballaststoffe, Zucker, gesättigte Fettsäuren und Salz an einem Tag zusammenkommen.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'mindestens $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'höchstens $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'unbekannt';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Angegeben bei $known von $total Lebensmitteln. Die echte Summe kann höher sein.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Die Lebensmittel dieses Tages geben diese Werte nicht an.';
+
+  @override
+  String get nutrientsReference =>
+      'Die Tagesmengen sind die üblichen für einen durchschnittlichen Erwachsenen.';
+
+  @override
+  String get moreFromLabel => 'Mehr vom Etikett';
+
+  @override
+  String get moreFromLabelHint =>
+      'Optional. Lass leer, was nicht auf dem Etikett steht.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Zucker ist Teil der Kohlenhydrate und kann nicht mehr sein.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Gesättigte Fettsäuren sind Teil des Fetts und können nicht mehr sein.';
+
+  @override
+  String get editFoodTitle => 'Lebensmittel bearbeiten';
+
+  @override
+  String get deleteFoodTitle => 'Dieses Lebensmittel löschen?';
+
+  @override
+  String get deleteFoodBody =>
+      'Was du damit eingetragen hast, bleibt in deinem Tagebuch.';
+
+  @override
+  String get foodSaved => 'Lebensmittel gespeichert';
+
+  @override
+  String barcodeKept(String code) {
+    return 'Wenn du $code das nächste Mal scannst, erscheint dieses Lebensmittel.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Dein Tagebuch kommt auf weniger, als ein Körper braucht. Wahrscheinlich fehlen Mahlzeiten. Protokolliere alles, was du isst und trinkst, dann folgt dein echter Wert.';
 }

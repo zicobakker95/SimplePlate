@@ -6,11 +6,14 @@ import '../../models/food_entry.dart';
 import '../../models/food_item.dart';
 import '../../models/serving_unit.dart';
 import '../../services/ad_service.dart';
+import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/meal_time.dart';
 import '../../widgets/amount_editor.dart';
 import '../../widgets/edit_entry_sheet.dart';
+import '../../widgets/nutrient_facts.dart';
+import 'create_custom_food_screen.dart';
 
 class FoodDetailScreen extends StatefulWidget {
   const FoodDetailScreen({
@@ -18,7 +21,12 @@ class FoodDetailScreen extends StatefulWidget {
     required this.item,
     required this.defaultMeal,
     this.day,
+    this.searchService,
   });
+
+  /// Test seam; defaults to [FoodSearchService.instance].
+  final FoodSearchService? searchService;
+
   final FoodItem item;
   final MealType defaultMeal;
 
@@ -31,7 +39,11 @@ class FoodDetailScreen extends StatefulWidget {
 
 class _FoodDetailScreenState extends State<FoodDetailScreen> {
   late MealType _meal = widget.defaultMeal;
-  late final FoodAmount _initial;
+
+  /// The food as it is now: it can be edited here, and one from before the
+  /// app knew about fibre and salt gets those while the screen is open.
+  late FoodItem _item = widget.item;
+  late FoodAmount _initial;
 
   /// Null while the field holds something that can't be logged.
   FoodAmount? _amount;
@@ -40,17 +52,64 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _initial = context.read<FoodStore>().amountFor(widget.item);
+    _initial = context.read<FoodStore>().amountFor(_item);
     _amount = _initial;
+    _learnFacts();
+  }
+
+  Future<void> _learnFacts() async {
+    final food = await context.read<FoodStore>().lookUpFacts(
+      _item,
+      widget.searchService ?? FoodSearchService.instance,
+    );
+    if (mounted && food.facts != null) setState(() => _item = food);
+  }
+
+  Future<void> _edit() async {
+    final edited = await Navigator.of(context).push<FoodItem>(
+      MaterialPageRoute(
+        builder: (_) => CreateCustomFoodScreen(defaultMeal: _meal, food: _item),
+      ),
+    );
+    if (edited == null || !mounted) return;
+    setState(() {
+      _item = edited;
+      // The serving may be another one now, or gone.
+      _initial = context.read<FoodStore>().amountFor(edited);
+      _amount = _initial;
+    });
+    showPtToast(
+      context,
+      context.l10n.foodSaved,
+      icon: Icons.check_circle_rounded,
+      tone: PtToastTone.success,
+    );
+  }
+
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    final store = context.read<FoodStore>();
+    final sure = await showPtConfirm(
+      context,
+      title: l10n.deleteFoodTitle,
+      body: l10n.deleteFoodBody,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      icon: Icons.delete_outline_rounded,
+      destructive: true,
+    );
+    if (sure != true || !mounted) return;
+    await store.deleteCustomFood(_item.id);
+    if (mounted) Navigator.of(context).pop();
   }
 
   /// The amount resolved to grams (macros always compute from grams).
-  double get _grams => _amount?.gramsFor(widget.item.servingSizeGrams) ?? 0;
+  double get _grams => _amount?.gramsFor(_item.servingSizeGrams) ?? 0;
 
-  double get _calories => widget.item.caloriesPer100 * _grams / 100;
-  double get _protein => widget.item.proteinPer100 * _grams / 100;
-  double get _carbs => widget.item.carbsPer100 * _grams / 100;
-  double get _fat => widget.item.fatPer100 * _grams / 100;
+  double get _calories => _item.caloriesPer100 * _grams / 100;
+  double get _protein => _item.proteinPer100 * _grams / 100;
+  double get _carbs => _item.carbsPer100 * _grams / 100;
+  double get _fat => _item.fatPer100 * _grams / 100;
 
   Future<void> _log() async {
     final amount = _amount;
@@ -59,8 +118,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final store = context.read<FoodStore>();
     // Never ask for a review on the tap that opens an interstitial.
     await store.logFood(
-      widget.item,
-      amount.gramsFor(widget.item.servingSizeGrams),
+      _item,
+      amount.gramsFor(_item.servingSizeGrams),
       _meal,
       at: logTimeFor(widget.day, _meal),
       unit: amount.unit,
@@ -82,7 +141,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final store = context.watch<FoodStore>();
     final l10n = context.l10n;
     final p = context.pal;
-    final item = widget.item;
+    final item = _item;
     final day = widget.day;
     final isFav = store.isFavourite(item.id);
 
@@ -103,6 +162,23 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
               onPressed: () => store.toggleFavourite(item),
             ),
           ),
+          if (store.isCustomFood(item.id))
+            PopupMenuButton<VoidCallback>(
+              key: const Key('own_food_menu'),
+              icon: Icon(Icons.more_vert_rounded, color: p.text),
+              tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: _edit, child: Text(l10n.edit)),
+                PopupMenuItem(
+                  value: _delete,
+                  child: Text(
+                    l10n.delete,
+                    style: TextStyle(color: p.dangerInk),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(width: 4),
         ],
       ),
@@ -173,6 +249,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           PtSectionHeader(l10n.servingSizeLabel),
           enter(
             AmountEditor(
+              key: ObjectKey(_initial),
               initial: _initial,
               servingSizeGrams: item.servingSizeGrams,
               onChanged: (a) => setState(() => _amount = a),
@@ -189,6 +266,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
               fat: _fat,
             ),
           ),
+          enter(FoodFactsCard(facts: item.facts, grams: _grams)),
 
           // Meal picker
           PtSectionHeader(

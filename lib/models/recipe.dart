@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'food_item.dart';
+import 'nutrient_facts.dart';
 
 class RecipeIngredient {
   const RecipeIngredient({required this.item, required this.grams});
@@ -58,6 +59,14 @@ class Recipe {
       ingredients.fold(0, (s, i) => s + i.grams);
   double get gramsPerServing => totalGrams / servings;
 
+  /// Fibre, sugar, saturated fat and salt per 100 g, as far as every
+  /// ingredient states them. Null while one of them was never looked up.
+  NutrientFacts? get facts => ingredients.any((i) => i.item.facts == null)
+      ? null
+      : NutrientFacts.ofMix([
+          for (final i in ingredients) (facts: i.item.facts, grams: i.grams),
+        ]);
+
   FoodItem toFoodItem() => FoodItem(
         id: 'recipe-$id',
         name: name,
@@ -75,6 +84,15 @@ class Recipe {
             ? fatPerServing / gramsPerServing * 100
             : 0,
         servingSizeGrams: gramsPerServing > 0 ? gramsPerServing : null,
+        facts: facts,
+      );
+
+  Recipe withIngredients(List<RecipeIngredient> ingredients) => Recipe(
+        id: id,
+        name: name,
+        description: description,
+        servings: servings,
+        ingredients: ingredients,
       );
 
   Map<String, dynamic> toJson() => {

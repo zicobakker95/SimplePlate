@@ -1480,6 +1480,84 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Fibra';
+
+  @override
+  String get nutrientSugar => 'Azúcares';
+
+  @override
+  String get nutrientSaturatedFat => 'Grasas saturadas';
+
+  @override
+  String get nutrientSalt => 'Sal';
+
+  @override
+  String get nutrientsTitle => 'Fibra, azúcares y sal';
+
+  @override
+  String get nutrientsSub =>
+      'Mira cuánta fibra, azúcares, grasas saturadas y sal suma tu día.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'al menos $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'como máximo $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'sin datos';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Indicado en $known de $total alimentos. El total real puede ser mayor.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Los alimentos de este día no indican estos valores.';
+
+  @override
+  String get nutrientsReference =>
+      'Las cantidades diarias son las habituales para un adulto medio.';
+
+  @override
+  String get moreFromLabel => 'Más datos de la etiqueta';
+
+  @override
+  String get moreFromLabelHint =>
+      'Opcional. Deja vacío lo que la etiqueta no indique.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Los azúcares son parte de los carbohidratos y no pueden ser más.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Las grasas saturadas son parte de las grasas y no pueden ser más.';
+
+  @override
+  String get editFoodTitle => 'Editar alimento';
+
+  @override
+  String get deleteFoodTitle => '¿Eliminar este alimento?';
+
+  @override
+  String get deleteFoodBody =>
+      'Lo que registraste con él se queda en tu diario.';
+
+  @override
+  String get foodSaved => 'Alimento guardado';
+
+  @override
+  String barcodeKept(String code) {
+    return 'La próxima vez que escanees $code, aparecerá este alimento.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Tu diario suma menos de lo que un cuerpo necesita, así que seguramente faltan comidas. Registra todo lo que comes y bebes y aparecerá tu cifra real.';
 }

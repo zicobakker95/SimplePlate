@@ -1472,6 +1472,83 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get nutrientFiber => 'Fibre';
+
+  @override
+  String get nutrientSugar => 'Sugar';
+
+  @override
+  String get nutrientSaturatedFat => 'Saturated fat';
+
+  @override
+  String get nutrientSalt => 'Salt';
+
+  @override
+  String get nutrientsTitle => 'Fibre, sugar and salt';
+
+  @override
+  String get nutrientsSub =>
+      'See how much fibre, sugar, saturated fat and salt your day adds up to.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'at least $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'at most $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'unknown';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Stated for $known of $total foods. The real total can be higher.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'The foods of this day don\'t state these values.';
+
+  @override
+  String get nutrientsReference =>
+      'The daily amounts are the usual ones for an average adult.';
+
+  @override
+  String get moreFromLabel => 'More from the label';
+
+  @override
+  String get moreFromLabelHint =>
+      'Optional. Leave empty what the label doesn\'t say.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Sugar is part of the carbohydrates, so it can\'t be more.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Saturated fat is part of the fat, so it can\'t be more.';
+
+  @override
+  String get editFoodTitle => 'Edit food';
+
+  @override
+  String get deleteFoodTitle => 'Delete this food?';
+
+  @override
+  String get deleteFoodBody => 'What you logged with it stays in your diary.';
+
+  @override
+  String get foodSaved => 'Food saved';
+
+  @override
+  String barcodeKept(String code) {
+    return 'Next time you scan $code, this food comes up.';
+  }
+
+  @override
   String get adaptiveMealsMissing =>
       'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.';
 }
@@ -2881,6 +2958,77 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String adaptiveDueSub(int kcal) {
     return '從你最近幾週的記錄來看，每天 $kcal kcal 更適合你。';
+  }
+
+  @override
+  String get nutrientFiber => '膳食纖維';
+
+  @override
+  String get nutrientSugar => '糖';
+
+  @override
+  String get nutrientSaturatedFat => '飽和脂肪';
+
+  @override
+  String get nutrientSalt => '鹽';
+
+  @override
+  String get nutrientsTitle => '膳食纖維、糖與鹽';
+
+  @override
+  String get nutrientsSub => '看看一天下來總共攝取了多少膳食纖維、糖、飽和脂肪和鹽。';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return '至少 $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return '最多 $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => '不明';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return '$total 項食物中有 $known 項標示。實際總量可能更高。';
+  }
+
+  @override
+  String get nutrientsNoneKnown => '這一天的食物沒有標示這些數值。';
+
+  @override
+  String get nutrientsReference => '每日份量是一般成人的常用參考值。';
+
+  @override
+  String get moreFromLabel => '更多標示數值';
+
+  @override
+  String get moreFromLabelHint => '可不填。標示上沒有的請留空。';
+
+  @override
+  String get sugarAboveCarbs => '糖是碳水化合物的一部分，不會比它多。';
+
+  @override
+  String get saturatedAboveFat => '飽和脂肪是脂肪的一部分，不會比它多。';
+
+  @override
+  String get editFoodTitle => '編輯食物';
+
+  @override
+  String get deleteFoodTitle => '要刪除這項食物嗎？';
+
+  @override
+  String get deleteFoodBody => '你用它登錄過的內容會留在日記裡。';
+
+  @override
+  String get foodSaved => '已儲存食物';
+
+  @override
+  String barcodeKept(String code) {
+    return '下次掃描 $code 時，就會出現這項食物。';
   }
 
   @override
