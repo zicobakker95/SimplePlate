@@ -331,19 +331,28 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
             child: DropdownButtonFormField<ActivityLevel>(
               initialValue: _activityLevel,
               isExpanded: true,
+              // As high as the text: some levels need two lines on a phone.
+              isDense: false,
               borderRadius: BorderRadius.circular(Pt.rSm),
               dropdownColor: p.surface,
               decoration: InputDecoration(
                 labelText: l10n.activityLevelLabel,
                 prefixIcon: const Icon(Icons.directions_run_rounded),
               ),
+              selectedItemBuilder: (_) => [
+                for (final v in ActivityLevel.values)
+                  if (v == _activityLevel)
+                    WholeWords(v.localizedLabel(l10n))
+                  else
+                    const SizedBox.shrink(),
+              ],
               items: [
                 for (final v in ActivityLevel.values)
                   DropdownMenuItem(
                     value: v,
-                    child: Text(
-                      v.localizedLabel(l10n),
-                      overflow: TextOverflow.ellipsis,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: WholeWords(v.localizedLabel(l10n)),
                     ),
                   ),
               ],
