@@ -74,7 +74,10 @@ void main() {
     double textScale = 1,
     bool emptyToday = true,
   }) async {
-    SharedPreferences.setMockInitialValues(seededPrefs(emptyToday: emptyToday));
+    final seed = seededPrefs(emptyToday: emptyToday);
+    // Just after midnight a long fast has yesterday's lunch in it.
+    if (emptyToday) seed.remove('sp.entries.v1');
+    SharedPreferences.setMockInitialValues(seed);
     final storage = (await t.runAsync(StorageService.init))!;
     if (settings != null) await storage.saveFasting(settings);
     await storage.saveFasts(fasts);
