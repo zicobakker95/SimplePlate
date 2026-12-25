@@ -34,7 +34,10 @@ import '../services/consent_gate.dart';
 /// unsupported platforms, and before the ad loads. Screens therefore lay out
 /// exactly as they do today whenever no ad arrives.
 class AdBanner extends StatefulWidget {
-  const AdBanner({super.key});
+  const AdBanner({super.key, required this.width});
+
+  /// The room between the safe edges: the ad is asked for at this width.
+  final double width;
 
   /// The banner as a `Scaffold.bottomNavigationBar`:
   ///
@@ -64,7 +67,11 @@ class _AdBannerGate extends StatelessWidget {
         if (SubscriptionService.instance.isPremium) {
           return const SizedBox.shrink();
         }
-        return const SafeArea(top: false, child: AdBanner());
+        final screen = MediaQuery.of(context);
+        return SafeArea(
+          top: false,
+          child: AdBanner(width: screen.size.width - screen.padding.horizontal),
+        );
       },
     );
   }
@@ -79,20 +86,13 @@ class _AdBannerState extends State<AdBanner> {
   void initState() {
     super.initState();
     ConsentGate.instance.canRequestAds.addListener(_onConsent);
+    _maybeLoad();
   }
 
   /// Consent can arrive after this banner was built -- the form is still
   /// open, or the player answered it slowly. Load the moment it does.
   void _onConsent() {
     if (mounted) _maybeLoad();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The adaptive size is derived from screen width, which needs a
-    // MediaQuery, so this cannot happen in initState.
-    _maybeLoad();
   }
 
   Future<void> _maybeLoad() async {
@@ -102,13 +102,12 @@ class _AdBannerState extends State<AdBanner> {
     if (!ConsentGate.instance.canRequestAds.value) return;
     _requested = true;
 
-    final width = MediaQuery.of(context).size.width.truncate();
     // Deprecated in google_mobile_ads 8+, kept on purpose: the suggested
     // getLargeAnchoredAdaptiveBannerAdSize returns a taller banner, which
     // would change the reading screens' layout. Revisit as a separate test.
     // ignore: deprecated_member_use
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-      width,
+      widget.width.truncate(),
     );
     if (size == null || !mounted) return;
 

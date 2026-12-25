@@ -169,6 +169,8 @@ class _TodayScreenState extends State<TodayScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: SafeArea(
+                  left: false,
+                  right: false,
                   bottom: false,
                   child: _Header(
                     streak: store.streak,
