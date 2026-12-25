@@ -1294,6 +1294,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupSubject => 'Copia de PlateSimple';
 
   @override
+  String get backupSaveHere => 'Guardar en este dispositivo';
+
+  @override
+  String get backupSend => 'Enviar a otra app';
+
+  @override
+  String get backupSaved => 'Copia guardada';
+
+  @override
+  String get backupNotSaved =>
+      'No se pudo guardar la copia. Inténtalo de nuevo.';
+
+  @override
   String get backupRestore => 'Restaurar una copia';
 
   @override

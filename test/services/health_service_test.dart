@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simple_plate/services/health_service.dart';
@@ -22,14 +24,22 @@ void main() {
     'source_name': source,
   };
 
+  var allowed = (MethodCall call) => true;
+  var granted = true;
+
   setUp(() async {
     calls.clear();
+    allowed = (_) => true;
+    granted = true;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     messenger.setMockMethodCallHandler(device, (call) async => _iPhone);
     messenger.setMockMethodCallHandler(health, (call) async {
       calls.add(call);
       final now = DateTime.now();
       return switch (call.method) {
-        'hasPermissions' => true,
+        'hasPermissions' => allowed(call),
+        'requestAuthorization' => granted,
+        'writeMeal' => true,
         // The same walk, recorded by the phone and by the watch.
         'getData' => [
           burned(280, 'iPhone', now),
@@ -45,6 +55,7 @@ void main() {
   });
 
   tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
     messenger.setMockMethodCallHandler(health, null);
     messenger.setMockMethodCallHandler(device, null);
   });
@@ -79,6 +90,80 @@ void main() {
     }
     // Only what has a value is written.
     expect(calls.where((c) => c.method == 'writeData'), hasLength(2));
+  });
+
+  group('Health Connect', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
+
+    test('is asked for whole meals, not for the types of Apple Health', () async {
+      expect(await HealthService.instance.requestPermissions(), isTrue);
+      final asked = calls.singleWhere((c) => c.method == 'requestAuthorization');
+      final types = (asked.arguments['types'] as List).cast<String>();
+      expect(types.where((t) => t.startsWith('DIETARY')), isEmpty);
+      final access = Map.fromIterables(
+        types,
+        asked.arguments['permissions'] as List,
+      );
+      // 0 reads, 1 writes, 2 does both. The manifest has no permission to
+      // read meals.
+      expect(access, {
+        'ACTIVE_ENERGY_BURNED': 0,
+        'WEIGHT': 2,
+        'NUTRITION': 1,
+      });
+    });
+
+    test('gets one record for each food, inside its own day', () async {
+      NutritionSample food(DateTime at, double kcal, {double fat = 0}) =>
+          NutritionSample(
+            at: at,
+            calories: kcal,
+            protein: 0,
+            carbs: 30,
+            fat: fat,
+          );
+      final midnight = DateTime(2026, 12, 25);
+      final done = await HealthService.instance.writeDayNutrition(midnight, [
+        food(midnight, 120),
+        food(DateTime(2026, 12, 25, 23, 59, 59), 300, fat: 12),
+        NutritionSample(
+          at: midnight,
+          calories: 0,
+          protein: 0,
+          carbs: 0,
+          fat: 0,
+        ),
+      ]);
+      expect(done, isTrue);
+      final deleted = calls.where((c) => c.method == 'delete');
+      expect(deleted.map((c) => c.arguments['dataTypeKey']), ['NUTRITION']);
+      expect(calls.where((c) => c.method == 'writeData'), isEmpty);
+      // Water or black coffee is no record.
+      final meals = calls.where((c) => c.method == 'writeMeal').toList();
+      expect(meals.map((c) => c.arguments['calories']), [120, 300]);
+      expect(meals.map((c) => c.arguments['fat']), [null, 12]);
+      for (final c in meals) {
+        final start = c.arguments['start_time'] as int;
+        expect(c.arguments['end_time'], greaterThan(start));
+        expect(
+          DateUtils.dateOnly(DateTime.fromMillisecondsSinceEpoch(start)),
+          midnight,
+        );
+      }
+    });
+
+    test('allowing only the meals is enough', () async {
+      final health = HealthService.instance;
+      allowed = (c) => (c.arguments['types'] as List).single == 'NUTRITION';
+      expect(await health.restoreAuthorisation(), isTrue);
+      // Asked again, and the rest declined.
+      granted = false;
+      expect(await health.requestPermissions(), isTrue);
+
+      allowed = (_) => false;
+      expect(await health.restoreAuthorisation(), isFalse);
+      expect(await health.requestPermissions(), isFalse);
+    });
   });
 }
 

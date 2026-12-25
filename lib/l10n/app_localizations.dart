@@ -2373,6 +2373,30 @@ abstract class AppLocalizations {
   /// **'PlateSimple backup'**
   String get backupSubject;
 
+  /// No description provided for @backupSaveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on this device'**
+  String get backupSaveHere;
+
+  /// No description provided for @backupSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another app'**
+  String get backupSend;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the backup. Please try again.'**
+  String get backupNotSaved;
+
   /// No description provided for @backupRestore.
   ///
   /// In en, this message translates to:

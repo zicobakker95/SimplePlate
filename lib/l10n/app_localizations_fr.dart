@@ -1301,6 +1301,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupSubject => 'Sauvegarde PlateSimple';
 
   @override
+  String get backupSaveHere => 'Enregistrer sur cet appareil';
+
+  @override
+  String get backupSend => 'Envoyer vers une autre app';
+
+  @override
+  String get backupSaved => 'Sauvegarde enregistrée';
+
+  @override
+  String get backupNotSaved =>
+      'L\'enregistrement de la sauvegarde a échoué. Réessayez.';
+
+  @override
   String get backupRestore => 'Restaurer une sauvegarde';
 
   @override

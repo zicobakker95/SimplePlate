@@ -1287,6 +1287,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupSubject => 'PlateSimple backup';
 
   @override
+  String get backupSaveHere => 'Save on this device';
+
+  @override
+  String get backupSend => 'Send to another app';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupNotSaved => 'Couldn\'t save the backup. Please try again.';
+
+  @override
   String get backupRestore => 'Restore a backup';
 
   @override
@@ -3000,6 +3012,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupSubject => 'PlateSimple 備份';
+
+  @override
+  String get backupSaveHere => '儲存到這台裝置';
+
+  @override
+  String get backupSend => '傳送到其他 App';
+
+  @override
+  String get backupSaved => '已儲存備份';
+
+  @override
+  String get backupNotSaved => '無法儲存備份，請再試一次。';
 
   @override
   String get backupRestore => '還原備份';

@@ -1295,6 +1295,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get backupSubject => 'Back-up van PlateSimple';
 
   @override
+  String get backupSaveHere => 'Op dit apparaat bewaren';
+
+  @override
+  String get backupSend => 'Naar een andere app sturen';
+
+  @override
+  String get backupSaved => 'Back-up bewaard';
+
+  @override
+  String get backupNotSaved =>
+      'Back-up bewaren lukte niet. Probeer het opnieuw.';
+
+  @override
   String get backupRestore => 'Back-up terugzetten';
 
   @override
