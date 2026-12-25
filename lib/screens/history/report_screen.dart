@@ -331,16 +331,20 @@ class _WeekdaysCard extends StatelessWidget {
                           weekdayLetter(dayOf(day), locale),
                           style: PtText.tiny(color: p.textMuted),
                         ),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            switch (report.weekdays[day]) {
-                              final kcal? => whole.format(kcal.round()),
-                              null => '–',
-                            },
-                            style: PtText.tiny(
-                              color: p.text,
-                              weight: FontWeight.w600,
+                        // The gap keeps the numbers apart on small phones.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              switch (report.weekdays[day]) {
+                                final kcal? => whole.format(kcal.round()),
+                                null => '–',
+                              },
+                              style: PtText.tiny(
+                                color: p.text,
+                                weight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
