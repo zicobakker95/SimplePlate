@@ -100,6 +100,8 @@
   "yourResults": "Twoje wyniki",
   "bmrLabel": "BMR (podstawowa przemiana materii)",
   "tdeeMaintenance": "TDEE (utrzymanie wagi)",
+  "tdeeNoteUnderweight": "Twoja waga jest już dość niska, więc ten cel pomaga ją utrzymać, a nie obniżyć.",
+  "tdeeNoteMinor": "Wciąż rośniesz, więc ten cel pokrywa Twoje zapotrzebowanie, zamiast ograniczać kalorie.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Sugerowane cele",
   "applyGoals": "Zastosuj te cele",
@@ -367,5 +369,7 @@
   "chooseDay": "Wybierz dzień",
   "sameAsYesterday": "To samo co wczoraj",
   "copyToToday": "Skopiuj na dziś",
-  "copiedToToday": "{count, plural, =1{Skopiowano 1 pozycję na dziś.} few{Skopiowano {count} pozycje na dziś.} many{Skopiowano {count} pozycji na dziś.} other{Skopiowano {count} pozycji na dziś.}}"
+  "copiedToToday": "{count, plural, =1{Skopiowano 1 pozycję na dziś.} few{Skopiowano {count} pozycje na dziś.} many{Skopiowano {count} pozycji na dziś.} other{Skopiowano {count} pozycji na dziś.}}",
+  "productWithoutCalories": "Ten produkt nie ma kalorii w bazie. Przepisz je z opakowania.",
+  "recipeWithoutWeight": "Składniki tego przepisu nie mają jeszcze wagi. Najpierw edytuj przepis."
 }

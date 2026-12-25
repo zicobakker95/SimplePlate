@@ -20,6 +20,7 @@ void main() {
   setUpAll(loadUiFonts);
   setUp(mockPlugins);
 
+  final en = lookupAppLocalizations(const Locale('en'));
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -95,6 +96,17 @@ void main() {
     await tapWidget(t, 'platesimple://log');
     expect(find.byType(AddFoodScreen), findsOneWidget);
   }, variant: platforms);
+
+  testWidgets('a half-filled form on top is not thrown away', (t) async {
+    await start(t, launchedWith: 'platesimple://log');
+    await t.tap(find.text(en.tabRecentFav));
+    await settle(t);
+    await t.tap(find.text(en.createCustomFood));
+    await settle(t);
+    await t.enterText(find.byType(TextField).first, 'Rye crisps');
+    await tapWidget(t, 'platesimple://log');
+    expect(find.text('Rye crisps'), findsOneWidget);
+  });
 
   testWidgets('any other link just opens the app', (t) async {
     await start(t, launchedWith: '');

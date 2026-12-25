@@ -336,6 +336,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tdeeMaintenance => 'DEJ (maintien)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Votre poids est déjà plutôt bas : cet objectif le maintient au lieu de le faire baisser.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Vous êtes encore en pleine croissance : cet objectif couvre vos besoins au lieu de réduire les calories.';
+
+  @override
   String get bmiLabel => 'IMC';
 
   @override
@@ -1267,4 +1275,12 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Ce produit n\'a pas de calories dans la base de données. Recopiez-les depuis l\'emballage.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Les ingrédients de cette recette n\'ont pas encore de poids. Modifiez d\'abord la recette.';
 }

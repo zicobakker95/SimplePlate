@@ -717,6 +717,18 @@ abstract class AppLocalizations {
   /// **'TDEE (maintenance)'**
   String get tdeeMaintenance;
 
+  /// No description provided for @tdeeNoteUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight is already on the low side, so this goal keeps it steady instead of lowering it.'**
+  String get tdeeNoteUnderweight;
+
+  /// No description provided for @tdeeNoteMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still growing, so this goal covers what you need instead of cutting calories.'**
+  String get tdeeNoteMinor;
+
   /// No description provided for @bmiLabel.
   ///
   /// In en, this message translates to:
@@ -2324,6 +2336,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item copied to today.} other{{count} items copied to today.}}'**
   String copiedToToday(int count);
+
+  /// No description provided for @productWithoutCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no calories in the database. Copy them from the pack.'**
+  String get productWithoutCalories;
+
+  /// No description provided for @recipeWithoutWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredients of this recipe have no weight yet. Edit the recipe first.'**
+  String get recipeWithoutWeight;
 }
 
 class _AppLocalizationsDelegate

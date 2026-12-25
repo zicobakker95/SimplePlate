@@ -213,4 +213,12 @@ void main() {
       contains('scheme == "${link.scheme}"'),
     );
   });
+
+  test('Flutter does not open the link as a screen of its own', () {
+    // It would put a second Today on top instead of the log screen.
+    expect(
+      read('ios/Runner/Info.plist'),
+      matches(RegExp(r'<key>FlutterDeepLinkingEnabled</key>\s*<false/>')),
+    );
+  });
 }

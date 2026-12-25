@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -28,6 +30,9 @@ class _HomeShellState extends State<HomeShell> {
   /// day, not yesterday's food as today's.
   late final AppLifecycleListener _lifecycle;
 
+  /// The same for an app that is open at midnight.
+  Timer? _midnight;
+
   /// The home screen widget's "log food" button, and the screen it opened.
   late final VoidCallback _stopWidgetTaps;
   Route<void>? _fromWidget;
@@ -35,33 +40,40 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<FoodStore>().checkNewDay(),
-    );
+    _lifecycle = AppLifecycleListener(onResume: _checkDay);
+    _awaitMidnight();
     _stopWidgetTaps = WidgetService.instance.listen(_logFromWidget);
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    _stopWidgetTaps();
+    super.dispose();
   }
 
   void _logFromWidget() {
     if (!mounted) return;
-    final navigator = Navigator.of(context);
-    // Still open from the last tap: back to it instead of a second one.
-    final open = _fromWidget;
-    if (open != null && open.isActive) {
-      navigator.popUntil((route) => route == open);
-      return;
-    }
-    navigator.push(
+    // Still open from the last tap, maybe with a half-filled form on top.
+    if (_fromWidget?.isActive ?? false) return;
+    Navigator.of(context).push(
       _fromWidget = MaterialPageRoute(
         builder: (_) => AddFoodScreen(defaultMeal: mealForTime(DateTime.now())),
       ),
     );
   }
 
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    _stopWidgetTaps();
-    super.dispose();
+  void _checkDay() {
+    context.read<FoodStore>().checkNewDay();
+    _awaitMidnight();
+  }
+
+  void _awaitMidnight() {
+    final now = DateTime.now();
+    final next = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    _midnight?.cancel();
+    _midnight = Timer(next.difference(now), _checkDay);
   }
 
   @override

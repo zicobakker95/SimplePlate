@@ -333,6 +333,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (Erhaltung)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Dein Gewicht ist schon eher niedrig. Dieses Ziel hält es deshalb stabil, statt es zu senken.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Du bist noch im Wachstum. Dieses Ziel deckt deshalb deinen Bedarf, statt Kalorien einzusparen.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1263,4 +1271,12 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Zu diesem Produkt stehen keine Kalorien in der Datenbank. Übernimm sie von der Packung.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Die Zutaten dieses Rezepts haben noch kein Gewicht. Bearbeite zuerst das Rezept.';
 }

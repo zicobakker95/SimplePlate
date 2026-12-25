@@ -75,8 +75,9 @@ class FoodStore extends ChangeNotifier {
   // --- Public getters ---
   NutritionGoals get goals => _goals;
   List<FoodEntry> get allEntries => List.unmodifiable(_allEntries);
-  List<FoodItem> get favourites => List.unmodifiable(_favourites);
-  List<FoodItem> get recents => List.unmodifiable(_recents);
+  List<FoodItem> get favourites =>
+      List.unmodifiable(_favourites.map(_current));
+  List<FoodItem> get recents => List.unmodifiable(_recents.map(_current));
   List<FoodItem> get customFoods => List.unmodifiable(_customFoods);
   List<WeightEntry> get weightLog => List.unmodifiable(_weightLog);
   WeightUnit get weightUnit => _weightUnit;
@@ -111,7 +112,7 @@ class FoodStore extends ChangeNotifier {
     if (q.isEmpty) return const [];
     final seen = <String>{};
     final out = <FoodItem>[];
-    for (final item in [..._recents, ..._customFoods, ..._favourites]) {
+    for (final item in [...recents, ..._customFoods, ...favourites]) {
       if (out.length >= limit) break;
       if (!seen.add(item.id)) continue;
       if (item.name.toLowerCase().contains(q) ||
@@ -179,19 +180,34 @@ class FoodStore extends ChangeNotifier {
   List<FoodItem> recentsExcept(Iterable<FoodItem> shown) {
     final seen = {for (final i in shown) _itemKey(i)};
     return [
-      for (final r in _recents)
+      for (final r in recents)
         if (seen.add(_itemKey(r))) r,
     ];
   }
 
-  /// The food behind [e] as it is now: a recipe or custom food that was
-  /// edited since comes back with its new values. One that is gone is
-  /// rebuilt from what the entry remembers.
-  FoodItem _itemOf(FoodEntry e) {
+  /// The recipe or custom food with this [id] as it is now, or null for any
+  /// other food and for one that was deleted.
+  FoodItem? _ownFood(String id) {
     for (final r in _recipes) {
-      if ('recipe-${r.id}' == e.foodItemId) return r.toFoodItem();
+      if ('recipe-${r.id}' == id) return r.toFoodItem();
     }
-    for (final i in [..._customFoods, ..._recents, ..._favourites]) {
+    for (final i in _customFoods) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
+
+  /// [item] with its values of today. Recents and favourites are copies from
+  /// the moment they were saved, and a recipe may have been edited since.
+  FoodItem _current(FoodItem item) =>
+      _ownFood(item.id)?.copyWith(isFavourite: item.isFavourite) ?? item;
+
+  /// The food behind [e] as it is now. One that is gone is rebuilt from what
+  /// the entry remembers.
+  FoodItem _itemOf(FoodEntry e) {
+    final own = _ownFood(e.foodItemId);
+    if (own != null) return own;
+    for (final i in [..._recents, ..._favourites]) {
       if (i.id == e.foodItemId) return i;
     }
     return FoodItem(
@@ -207,17 +223,18 @@ class FoodStore extends ChangeNotifier {
   }
 
   /// The amount to offer for [item]: what it was logged with last time, or a
-  /// first guess (one serving, else 100 g) for a food that is new.
+  /// first guess (one serving, else 100 g) for a food that is new. An amount
+  /// that can't be logged any more (older versions took any number) is
+  /// passed over.
   FoodAmount amountFor(FoodItem item) {
     final key = _itemKey(item);
     FoodEntry? last;
     for (final e in _allEntries) {
       if (_entryKey(e) != key) continue;
+      if (e.servingGrams <= 0 || e.servingGrams > FoodAmount.maxGrams) continue;
       if (last == null || !e.loggedAt.isBefore(last.loggedAt)) last = e;
     }
-    if (last == null || last.servingGrams <= 0) {
-      return FoodAmount.initial(item.servingSizeGrams);
-    }
+    if (last == null) return FoodAmount.initial(item.servingSizeGrams);
     // The food may have lost its serving size since; the grams still hold.
     return last.unit == ServingUnit.serving && !item.hasServingSize
         ? FoodAmount(last.servingGrams, ServingUnit.grams)
@@ -402,6 +419,7 @@ class FoodStore extends ChangeNotifier {
     if (days.isEmpty) return;
     _allEntries = _allEntries.where((e) => !ids.contains(e.id)).toList();
     await _storage.saveEntries(_allEntries);
+    await _shortenStreak(days);
     _pushDays(days);
     notifyListeners();
   }
@@ -456,17 +474,21 @@ class FoodStore extends ChangeNotifier {
 
   // --- Copying ---
   /// Copies [source] to the day of [to] (default: today), each entry at the
-  /// hour it had, and returns the copies so the caller can offer to undo.
+  /// hour it had but never later than now, and returns the copies so the
+  /// caller can offer to undo.
   Future<List<FoodEntry>> copyEntries(Iterable<FoodEntry> source,
       {DateTime? to}) async {
-    final day = to ?? DateTime.now();
+    final now = DateTime.now();
+    final day = to ?? now;
+    DateTime timeOf(FoodEntry e) {
+      final t = DateTime(day.year, day.month, day.day, e.loggedAt.hour,
+          e.loggedAt.minute);
+      return t.isAfter(now) ? now : t;
+    }
+
     final copies = [
       for (final e in source)
-        e.copyWith(
-          id: _uuid.v4(),
-          loggedAt: DateTime(day.year, day.month, day.day, e.loggedAt.hour,
-              e.loggedAt.minute),
-        ),
+        e.copyWith(id: _uuid.v4(), loggedAt: timeOf(e)),
     ];
     if (copies.isEmpty) return const [];
 
@@ -676,8 +698,39 @@ class FoodStore extends ChangeNotifier {
       last = _dayKey(end);
     }
 
-    if (count == _streak && last == _lastLoggedDate) return;
     if (last == null || count == 0) return;
+    await _setStreak(count, last);
+  }
+
+  /// Takes back what entries on [days] did for the streak, after they were
+  /// deleted. A day with nothing left on it breaks the run: what counts is
+  /// the part after it, or the part before it when it was the last day.
+  Future<void> _shortenStreak(Iterable<DateTime> days) async {
+    final logged = {for (final e in _allEntries) _dayKey(e.loggedAt)};
+    final empty = {
+      for (final d in days)
+        if (!logged.contains(_dayKey(d))) _dayKey(d),
+    };
+    final stored = DateTime.tryParse(_lastLoggedDate ?? '');
+    if (empty.isEmpty || stored == null) return;
+
+    var count = _streak;
+    var last = stored;
+    while (count > 0 && empty.contains(_dayKey(last))) {
+      last = _dayBefore(last);
+      count--;
+    }
+    var kept = 0;
+    for (var d = last;
+        kept < count && !empty.contains(_dayKey(d));
+        d = _dayBefore(d)) {
+      kept++;
+    }
+    await _setStreak(kept, _dayKey(last));
+  }
+
+  Future<void> _setStreak(int count, String last) async {
+    if (count == _streak && last == _lastLoggedDate) return;
     _streak = count;
     _lastLoggedDate = last;
     await _storage.setStreak(count);

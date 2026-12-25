@@ -1,7 +1,10 @@
 // The faster ways to log, as they are tapped: one-tap repeats, the meal and
 // day above the lists, undo, half servings, "same as yesterday" and copying a
 // day from the history.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,11 +14,16 @@ import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/recipe.dart';
 import 'package:simple_plate/models/serving_unit.dart';
 import 'package:simple_plate/screens/history/history_screen.dart';
+import 'package:simple_plate/screens/home/home_shell.dart';
 import 'package:simple_plate/screens/home/today_screen.dart';
 import 'package:simple_plate/screens/log/add_food_screen.dart';
+import 'package:simple_plate/screens/log/barcode_screen.dart';
+import 'package:simple_plate/screens/log/create_custom_food_screen.dart';
 import 'package:simple_plate/screens/log/food_detail_screen.dart';
+import 'package:simple_plate/services/food_search_service.dart';
 import 'package:simple_plate/services/food_store.dart';
 import 'package:simple_plate/services/storage_service.dart';
+import 'package:simple_plate/services/subscription_service.dart';
 import 'package:simple_plate/ui/kit.dart';
 import 'package:simple_plate/ui/theme/appearance.dart';
 import 'package:simple_plate/widgets/amount_editor.dart';
@@ -39,6 +47,37 @@ const _soup = Recipe(
   servings: 4,
   ingredients: [RecipeIngredient(item: _bread, grams: 800)],
 );
+
+/// Answers every barcode the same way.
+class _Barcodes extends FoodSearchService {
+  _Barcodes(this.answer);
+  final Future<FoodItem?> Function() answer;
+
+  @override
+  Future<FoodItem?> lookupBarcode(String barcode) => answer();
+}
+
+FoodItem _crisps(double? kcal) => FoodItem(
+  id: '8710000000000',
+  name: 'Rye crisps',
+  caloriesPer100: kcal ?? 0,
+  proteinPer100: 9,
+  carbsPer100: 65,
+  fatPer100: 1.5,
+  hasCompleteNutrition: kcal != null,
+);
+
+/// Counts how often it is asked to look at the day.
+class _DayStore extends FoodStore {
+  _DayStore(super.storage);
+  int checks = 0;
+
+  @override
+  void checkNewDay() {
+    checks++;
+    super.checkNewDay();
+  }
+}
 
 DateTime _daysAgo(int days) {
   final now = DateTime.now();
@@ -74,6 +113,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: home,
+          builder: (_, child) => RepaintBoundary(key: shotKey, child: child),
         ),
       ),
     );
@@ -305,6 +345,168 @@ void main() {
       expect(e.servingGrams, 35);
       expect(e.loggedAt.hour, 19);
     });
+  });
+
+  group('scanning', () {
+    // A phone whose camera may not be used: the test hands over the barcode.
+    setUpAll(() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const scanner = 'dev.steenbakker.mobile_scanner/scanner';
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('$scanner/method'),
+        (call) async => call.method == 'state' ? 2 : null,
+      );
+      for (final events in ['event', 'deviceOrientation']) {
+        messenger.setMockMethodCallHandler(
+          MethodChannel('$scanner/$events'),
+          (_) async => null,
+        );
+      }
+    });
+
+    Future<void> scan(
+      WidgetTester t,
+      Future<FoodItem?> Function() answer, {
+      bool pickMode = false,
+    }) async {
+      await pump(t, const TodayScreen());
+      await SubscriptionService.instance.debugSetPremium(true);
+      addTearDown(() => SubscriptionService.instance.debugSetPremium(false));
+      await open(
+        t,
+        AddFoodScreen(
+          defaultMeal: MealType.dinner,
+          pickMode: pickMode,
+          searchService: _Barcodes(answer),
+        ),
+      );
+      await t.tap(find.byIcon(Icons.qr_code_scanner_rounded).first);
+      await settle(t);
+      Navigator.of(t.element(find.byType(BarcodeScreen))).pop('8710000000000');
+      await settle(t);
+    }
+
+    testWidgets('a product without calories opens the custom food form', (
+      t,
+    ) async {
+      await scan(t, () async => _crisps(null));
+      expect(find.byType(FoodDetailScreen), findsNothing);
+      expect(find.byType(CreateCustomFoodScreen), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Rye crisps'), findsOneWidget);
+      expect(find.text(en.productWithoutCalories), findsWidgets);
+      await shot(t, 'scan_without_calories');
+    });
+
+    testWidgets('while picking an ingredient it says why', (t) async {
+      await scan(t, () async => _crisps(null), pickMode: true);
+      expect(find.byType(AddFoodScreen), findsOneWidget);
+      expect(find.byType(CreateCustomFoodScreen), findsNothing);
+      expect(find.text(en.productWithoutCalories), findsOneWidget);
+    });
+
+    testWidgets('a product with 0 kcal, such as water, is just logged', (
+      t,
+    ) async {
+      await scan(t, () async => _crisps(0));
+      expect(find.byType(FoodDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('an unknown barcode offers to create the food', (t) async {
+      await scan(t, () async => null);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text(en.productNotFound), findsOneWidget);
+      await t.tap(find.widgetWithText(SnackBarAction, en.createCustomFood));
+      await settle(t);
+      expect(find.byType(CreateCustomFoodScreen), findsOneWidget);
+    });
+
+    testWidgets('without a connection it says so', (t) async {
+      await scan(t, () async => throw TimeoutException('no answer'));
+      expect(find.text(en.foodSearchUnreachable), findsOneWidget);
+      expect(find.byType(AddFoodScreen), findsOneWidget);
+    });
+
+    testWidgets('shows that it is looking', (t) async {
+      final answer = Completer<FoodItem?>();
+      await scan(t, () => answer.future);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      answer.complete(_crisps(410));
+      await settle(t);
+      expect(find.byType(FoodDetailScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('leaving through the food screen is reported to the add screen', (
+    t,
+  ) async {
+    await pump(t, const TodayScreen(), seed: logBread);
+    Object? result;
+    t
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<Object?>(
+            builder: (_) => const AddFoodScreen(defaultMeal: MealType.dinner),
+          ),
+        )
+        .then((r) => result = r);
+    await settle(t);
+    await t.tap(find.byTooltip(en.addToMeal(en.mealDinner)).first);
+    await settle(t);
+    await t.tap(find.text('Wholemeal bread').hitTestable().first);
+    await settle(t);
+    await t.tap(find.byType(PtButton).hitTestable().last);
+    await settle(t);
+    expect(find.byType(AddFoodScreen), findsNothing);
+    expect(result, isTrue);
+  });
+
+  testWidgets('a recipe without weight says so instead of logging 0 g', (
+    t,
+  ) async {
+    await pump(
+      t,
+      const TodayScreen(),
+      seed: (s) => s.saveRecipe(
+        const Recipe(
+          id: 'empty',
+          name: 'Empty',
+          servings: 2,
+          ingredients: [RecipeIngredient(item: _bread, grams: 0)],
+        ),
+      ),
+    );
+    await open(t, const AddFoodScreen(defaultMeal: MealType.dinner));
+    await t.tap(find.text(en.tabRecipes));
+    await settle(t);
+    await t.tap(find.text('Empty'));
+    await settle(t);
+    expect(find.text(en.recipeWithoutWeight), findsOneWidget);
+    final log = t.widget<PtButton>(find.widgetWithText(PtButton, en.logAction));
+    expect(log.onPressed, isNull);
+    await shot(t, 'recipe_without_weight');
+  });
+
+  testWidgets('an app that stays open looks at the day after midnight', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = _DayStore((await t.runAsync(StorageService.init))!);
+    await pump(
+      t,
+      ChangeNotifierProvider<FoodStore>.value(
+        value: store,
+        child: const HomeShell(),
+      ),
+    );
+    expect(store.checks, 0);
+    await t.pump(const Duration(hours: 24));
+    expect(store.checks, 1);
+    // And again the night after.
+    await t.pump(const Duration(hours: 24));
+    expect(store.checks, 2);
+    // Leaving the shell stops the clock: a pending timer would fail the test.
+    await t.pumpWidget(const SizedBox());
   });
 
   group('same as yesterday', () {

@@ -231,6 +231,8 @@ Color _adherenceColor(PlatePalette p, double cals, double goal) {
 ///
 /// The sheet reads its entries straight from [FoodStore], so edits and
 /// deletions made inside it refresh the list and the day totals immediately.
+/// Its list sits in a Scaffold of its own, so that a message such as "Logged"
+/// with Undo appears on the sheet and not behind it.
 void showDaySheet(BuildContext context, DateTime date) {
   showModalBottomSheet(
     context: context,
@@ -267,67 +269,79 @@ class _DaySheet extends StatelessWidget {
       minChildSize: 0.4,
       maxChildSize: 0.95,
       expand: false,
-      builder: (_, ctrl) => ListView(
-        controller: ctrl,
-        padding: const EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 32),
-        children: [
-          const PtGrabHandle(),
-          Text(
-            DateFormat('EEEE, MMMM d, y', locale).format(date),
-            style: PtText.title(color: p.text),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${l10n.itemsCount(entries.length)}  ·  '
-            '${cals.round()} / ${goals.dailyCalories} kcal',
-            style: PtText.small(color: p.textMuted),
-          ),
-          const SizedBox(height: 14),
-          // Day totals — recomputed on every store change.
-          NutrientRow(calories: cals, protein: protein, carbs: carbs, fat: fat),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              PtButton(
-                label: l10n.addFoodTitle,
-                icon: Icons.add_rounded,
-                tone: PtButtonTone.soft,
-                compact: true,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AddFoodScreen(
-                      defaultMeal: isToday
-                          ? mealForTime(DateTime.now())
-                          : firstEmptyMeal(entries),
-                      day: isToday ? null : date,
+      builder: (_, ctrl) => Scaffold(
+        backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
+        body: ListView(
+          controller: ctrl,
+          padding: const EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 32),
+          children: [
+            const PtGrabHandle(),
+            Text(
+              DateFormat('EEEE, MMMM d, y', locale).format(date),
+              style: PtText.title(color: p.text),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${l10n.itemsCount(entries.length)}  ·  '
+              '${cals.round()} / ${goals.dailyCalories} kcal',
+              style: PtText.small(color: p.textMuted),
+            ),
+            const SizedBox(height: 14),
+            // Day totals — recomputed on every store change.
+            NutrientRow(
+              calories: cals,
+              protein: protein,
+              carbs: carbs,
+              fat: fat,
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                PtButton(
+                  label: l10n.addFoodTitle,
+                  icon: Icons.add_rounded,
+                  tone: PtButtonTone.soft,
+                  compact: true,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => AddFoodScreen(
+                        defaultMeal: isToday
+                            ? mealForTime(DateTime.now())
+                            : firstEmptyMeal(entries),
+                        day: isToday ? null : date,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (!isToday && entries.isNotEmpty)
-                PtButton(
-                  label: l10n.copyToToday,
-                  icon: Icons.copy_all_rounded,
-                  tone: PtButtonTone.outline,
-                  compact: true,
-                  onPressed: () => _copyToToday(context, entries),
+                if (!isToday && entries.isNotEmpty)
+                  PtButton(
+                    label: l10n.copyToToday,
+                    icon: Icons.copy_all_rounded,
+                    tone: PtButtonTone.outline,
+                    compact: true,
+                    onPressed: () => _copyToToday(context, entries),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (entries.isEmpty)
+              PtEmptyState(
+                mood: SproutMood.sleepy,
+                title: l10n.noEntriesThatDay,
+              )
+            else
+              // Grouped by meal so the day reads the same way the Today tab does.
+              for (final meal in MealType.values)
+                ..._mealBlock(
+                  context,
+                  meal,
+                  entries.where((e) => e.meal == meal).toList(),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (entries.isEmpty)
-            PtEmptyState(mood: SproutMood.sleepy, title: l10n.noEntriesThatDay)
-          else
-            // Grouped by meal so the day reads the same way the Today tab does.
-            for (final meal in MealType.values)
-              ..._mealBlock(
-                context,
-                meal,
-                entries.where((e) => e.meal == meal).toList(),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

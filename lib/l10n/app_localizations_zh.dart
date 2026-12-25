@@ -330,6 +330,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (maintenance)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Your weight is already on the low side, so this goal keeps it steady instead of lowering it.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'You\'re still growing, so this goal covers what you need instead of cutting calories.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1253,6 +1261,14 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'This product has no calories in the database. Copy them from the pack.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'The ingredients of this recipe have no weight yet. Edit the recipe first.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1568,6 +1584,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tdeeMaintenance => 'TDEE（維持體重）';
+
+  @override
+  String get tdeeNoteUnderweight => '你的體重已經偏低，因此這個目標會維持體重，而不是減重。';
+
+  @override
+  String get tdeeNoteMinor => '你還在成長階段，因此這個目標會滿足身體所需，而不是減少熱量。';
 
   @override
   String get bmiLabel => 'BMI';
@@ -2459,4 +2481,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories => '資料庫中沒有這項產品的卡路里，請依包裝上的標示填寫。';
+
+  @override
+  String get recipeWithoutWeight => '這份食譜的食材還沒有重量，請先編輯食譜。';
 }
