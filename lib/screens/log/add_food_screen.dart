@@ -70,6 +70,9 @@ class _AddFoodScreenState extends State<AddFoodScreen>
   Timer? _debounceTimer;
   StreamSubscription<FoodSearchResult>? _sub;
 
+  FoodSearchService get _source =>
+      widget.searchService ?? FoodSearchService.instance;
+
   /// The query the current [_results] / [_error] belong to.
   String _searchedQuery = '';
   List<FoodItem> _results = [];
@@ -77,6 +80,9 @@ class _AddFoodScreenState extends State<AddFoodScreen>
   bool _offline = false;
   bool _loading = false;
   String? _error;
+
+  /// A scanned barcode is being looked up.
+  bool _scanning = false;
 
   @override
   void dispose() {
@@ -127,7 +133,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       _fromCache = false;
       _offline = false;
     });
-    _sub = (widget.searchService ?? FoodSearchService.instance)
+    _sub = _source
         .search(q, locale: locale)
         .listen(
           (result) {
@@ -207,30 +213,43 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => const BarcodeScreen()));
     if (barcode == null || !mounted) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _scanning = true);
     try {
-      final item = await FoodSearchService.instance.lookupBarcode(barcode);
+      final item = await _source.lookupBarcode(barcode);
       if (!mounted) return;
-      setState(() => _loading = false);
       if (item == null) {
-        setState(() => _error = context.l10n.productNotFound);
-        return;
+        _scanMessage(context.l10n.productNotFound, offerCustomFood: true);
+      } else if (item.hasKnownCalories) {
+        _handleItem(item);
+      } else {
+        // The database knows this product but not what is in it. Logging it
+        // as 0 kcal would be wrong, so its label goes into a custom food.
+        if (!widget.pickMode) _createCustomFood(name: item.name);
+        _scanMessage(context.l10n.productWithoutCalories);
       }
-      _handleItem(item);
     } catch (e) {
       // Network failures are expected here (OpenFoodFactsException, timeouts,
       // sockets). Anything else is still shown as the friendly message rather
       // than escaping as an unhandled async error.
       debugPrint('Barcode lookup failed: $e');
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = context.l10n.foodSearchUnreachable;
-      });
+      if (mounted) _scanMessage(context.l10n.foodSearchUnreachable);
+    } finally {
+      if (mounted) setState(() => _scanning = false);
     }
+  }
+
+  /// What came of a scan, when it wasn't a food to log. A message and not a
+  /// line in the search results: those only show once something is typed.
+  void _scanMessage(String text, {bool offerCustomFood = false}) {
+    final offer = offerCustomFood && !widget.pickMode;
+    showPtToast(
+      context,
+      text,
+      icon: Icons.info_outline_rounded,
+      actionLabel: offer ? context.l10n.createCustomFood : null,
+      onAction: offer ? _createCustomFood : null,
+      duration: const Duration(seconds: 6),
+    );
   }
 
   void _handleItem(FoodItem item) {
@@ -369,8 +388,9 @@ class _AddFoodScreenState extends State<AddFoodScreen>
 
     if (widget.pickMode) return scaffold;
     return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop || !_loggedHere) return;
+      onPopInvokedWithResult: (didPop, result) {
+        // The food screen closes this one with true and shows its own.
+        if (!didPop || !_loggedHere || result == true) return;
         AdService.instance.showPostLogInterstitial(onComplete: () {});
       },
       child: scaffold,
@@ -426,6 +446,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                 ],
               ),
             ),
+            if (_scanning) const LinearProgressIndicator(minHeight: 3),
             Expanded(child: _searchBody(store, l10n)),
           ],
         ),
@@ -1017,7 +1038,9 @@ class _RecipeTile extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => PtDialog(
           title: recipe.name,
-          body: l10n.recipeKcalPerServing(recipe.caloriesPerServing.round()),
+          body: recipe.totalGrams > 0
+              ? l10n.recipeKcalPerServing(recipe.caloriesPerServing.round())
+              : l10n.recipeWithoutWeight,
           icon: Icons.restaurant_menu_rounded,
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1064,7 +1087,7 @@ class _RecipeTile extends StatelessWidget {
               icon: Icons.check_rounded,
               compact: true,
               haptic: true,
-              onPressed: servings() == null
+              onPressed: servings() == null || recipe.totalGrams <= 0
                   ? null
                   : () async {
                       final s = servings()!;

@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../utils/number_input.dart';
 import '../home/home_shell.dart';
 
 enum _GoalMode { manual, percentages, macrosToCalories }
@@ -309,29 +310,29 @@ class _GoalsPageState extends State<_GoalsPage> {
   }
 
   // ── Derived ─────────────────────────────────────────────────────────────
-  int get _pctCalories => int.tryParse(_calPctCtrl.text) ?? 0;
-  double get _proPct => double.tryParse(_proPctCtrl.text) ?? 0;
-  double get _carbPct => double.tryParse(_carbPctCtrl.text) ?? 0;
-  double get _fatPct => double.tryParse(_fatPctCtrl.text) ?? 0;
+  int get _pctCalories => parseWhole(_calPctCtrl.text) ?? 0;
+  double get _proPct => parseDecimal(_proPctCtrl.text) ?? 0;
+  double get _carbPct => parseDecimal(_carbPctCtrl.text) ?? 0;
+  double get _fatPct => parseDecimal(_fatPctCtrl.text) ?? 0;
   double get _pctSum => _proPct + _carbPct + _fatPct;
 
   int get _calcProteinG => ((_pctCalories * _proPct / 100) / 4).round();
   int get _calcCarbsG => ((_pctCalories * _carbPct / 100) / 4).round();
   int get _calcFatG => ((_pctCalories * _fatPct / 100) / 9).round();
 
-  int get _macroProteinG => int.tryParse(_proGCtrl.text) ?? 0;
-  int get _macroCarbsG => int.tryParse(_carbGCtrl.text) ?? 0;
-  int get _macroFatG => int.tryParse(_fatGCtrl.text) ?? 0;
+  int get _macroProteinG => parseWhole(_proGCtrl.text) ?? 0;
+  int get _macroCarbsG => parseWhole(_carbGCtrl.text) ?? 0;
+  int get _macroFatG => parseWhole(_fatGCtrl.text) ?? 0;
   int get _calcCalories =>
       _macroProteinG * 4 + _macroCarbsG * 4 + _macroFatG * 9;
 
   /// The four numbers the current mode resolves to.
   (int, int, int, int) get _values => switch (_mode) {
     _GoalMode.manual => (
-      int.tryParse(_calCtrl.text) ?? 2000,
-      int.tryParse(_proCtrl.text) ?? 150,
-      int.tryParse(_carbCtrl.text) ?? 200,
-      int.tryParse(_fatCtrl.text) ?? 65,
+      parseWhole(_calCtrl.text) ?? 0,
+      parseWhole(_proCtrl.text) ?? 0,
+      parseWhole(_carbCtrl.text) ?? 0,
+      parseWhole(_fatCtrl.text) ?? 0,
     ),
     _GoalMode.percentages => (
       _pctCalories,
@@ -346,6 +347,39 @@ class _GoalsPageState extends State<_GoalsPage> {
       _macroFatG,
     ),
   };
+
+  /// The fields the current mode reads.
+  List<TextEditingController> get _usedFields => switch (_mode) {
+    _GoalMode.manual => [_calCtrl, _proCtrl, _carbCtrl, _fatCtrl],
+    _GoalMode.percentages => [
+      _calPctCtrl,
+      _proPctCtrl,
+      _carbPctCtrl,
+      _fatPctCtrl,
+    ],
+    _GoalMode.macrosToCalories => [_proGCtrl, _carbGCtrl, _fatGCtrl],
+  };
+
+  void _continue() {
+    final (c, p, carbs, f) = _values;
+    final goals = NutritionGoals(
+      dailyCalories: c,
+      proteinGrams: p,
+      carbsGrams: carbs,
+      fatGrams: f,
+    );
+    if (_usedFields.any((c) => parseWhole(c.text) == null) ||
+        !goals.isPlausible) {
+      showPtToast(
+        context,
+        context.l10n.tdeeInvalid,
+        icon: Icons.error_outline_rounded,
+        tone: PtToastTone.warning,
+      );
+      return;
+    }
+    widget.onNext();
+  }
 
   void _notify() {
     final (c, p, carbs, f) = _values;
@@ -583,7 +617,7 @@ class _GoalsPageState extends State<_GoalsPage> {
             label: l10n.continueLabel,
             icon: Icons.arrow_forward_rounded,
             expand: true,
-            onPressed: widget.onNext,
+            onPressed: _continue,
           ),
         ],
       ),

@@ -332,6 +332,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (koruma)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Kilon zaten biraz düşük, bu yüzden bu hedef onu azaltmak yerine koruyor.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Hâlâ büyüme çağındasın, bu yüzden bu hedef kaloriyi kısmak yerine ihtiyacını karşılıyor.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1255,4 +1263,12 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Bu ürünün kalorisi veri tabanında yok. Paketin üzerinden yaz.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle.';
 }

@@ -100,6 +100,8 @@
   "yourResults": "I tuoi risultati",
   "bmrLabel": "Metabolismo basale (BMR)",
   "tdeeMaintenance": "TDEE (mantenimento)",
+  "tdeeNoteUnderweight": "Il tuo peso è già piuttosto basso, quindi questo obiettivo lo mantiene stabile invece di ridurlo.",
+  "tdeeNoteMinor": "Stai ancora crescendo, quindi questo obiettivo copre il tuo fabbisogno invece di tagliare le calorie.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Obiettivi suggeriti",
   "applyGoals": "Applica questi obiettivi",
@@ -375,5 +377,7 @@
   "chooseDay": "Scegli un giorno",
   "sameAsYesterday": "Come ieri",
   "copyToToday": "Copia a oggi",
-  "copiedToToday": "{count, plural, =1{1 elemento copiato a oggi.} other{{count} elementi copiati a oggi.}}"
+  "copiedToToday": "{count, plural, =1{1 elemento copiato a oggi.} other{{count} elementi copiati a oggi.}}",
+  "productWithoutCalories": "Questo prodotto non ha calorie nel database. Copiale dalla confezione.",
+  "recipeWithoutWeight": "Gli ingredienti di questa ricetta non hanno ancora un peso. Modifica prima la ricetta."
 }

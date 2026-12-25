@@ -119,22 +119,41 @@ class OpenFoodFactsService {
   /// Look up a product by barcode. Returns null if genuinely not found.
   /// Throws [OpenFoodFactsException] on network/timeout/server errors so
   /// callers can tell "not found" apart from "couldn't check".
+  ///
+  /// An unknown barcode is an HTTP 404 whose body says `"status": 0`. A 404
+  /// without that body is something else (a proxy, a moved endpoint) and still
+  /// counts as an error.
   Future<FoodItem?> fetchByBarcode(String barcode) async {
     final uri = Uri.parse(
         '$_barcodeBase/api/v2/product/$barcode?fields=product_name,brands,nutriments,image_front_url,serving_quantity,serving_size');
     try {
       final resp = await _get(uri, timeout);
+      if (resp.statusCode == 404 && _saysNotFound(resp.body)) return null;
       if (resp.statusCode != 200) {
         throw OpenFoodFactsException(
             'Open Food Facts returned an error (HTTP ${resp.statusCode}).');
       }
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
       if (body['status'] != 1) return null;
-      return parseProduct(barcode, body['product'] as Map<String, dynamic>);
+      final item =
+          parseProduct(barcode, body['product'] as Map<String, dynamic>);
+      if (item.name.isNotEmpty) return item;
+      // Scanned, so it is in someone's hand: a nameless product is still worth
+      // showing. The brand or the number on the pack says which one it is.
+      return item.copyWith(name: item.brand.isEmpty ? barcode : item.brand);
     } on OpenFoodFactsException {
       rethrow;
     } catch (e) {
       throw _wrap(e);
+    }
+  }
+
+  static bool _saysNotFound(String body) {
+    try {
+      final json = jsonDecode(body);
+      return json is Map && json['status'] == 0;
+    } on FormatException {
+      return false;
     }
   }
 
@@ -188,9 +207,9 @@ class OpenFoodFactsService {
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
       final products = (body['products'] as List<dynamic>?) ?? const [];
       return products
-          .cast<Map<String, dynamic>>()
-          .map((p) => parseProduct((p['code'] as String?) ?? '', p))
-          .where((item) => item.name.isNotEmpty && item.name != 'Unknown')
+          .whereType<Map<String, dynamic>>()
+          .map((p) => parseProduct(_text(p['code']), p))
+          .where((item) => item.name.isNotEmpty)
           .toList();
     } on OpenFoodFactsException {
       rethrow;
@@ -270,38 +289,63 @@ class OpenFoodFactsService {
 
   // ── Parsing ────────────────────────────────────────────────────────────────
 
-  /// A [FoodItem] from an Open Food Facts product map.
+  /// The most calories 100 g of anything can hold: pure fat is 900 kcal. A
+  /// little headroom covers labels that round up.
+  static const _maxKcalPer100 = 950.0;
+  static const _kjPerKcal = 4.184;
+
+  /// A field that should be text. The data is crowd-sourced, so one product
+  /// with a number or a list there must not take the whole search down.
+  static String _text(Object? v) =>
+      v is String ? v.trim() : (v is num ? '$v' : '');
+
+  /// A [FoodItem] from an Open Food Facts product map. The name is empty when
+  /// the product has none.
+  ///
+  /// A value that can't be true (negative, more than 100 g of protein in
+  /// 100 g) is treated like one that was left out: unknown, not zero and
+  /// certainly not something to add to a day.
   @visibleForTesting
   static FoodItem parseProduct(String id, Map<String, dynamic> p) {
-    final nutriments = (p['nutriments'] as Map<String, dynamic>?) ?? const {};
+    final raw = p['nutriments'];
+    final nutriments = raw is Map ? raw : const {};
 
-    double numVal(String key) {
+    double? stated(String key, double max) {
       final v = nutriments[key];
-      if (v == null) return 0;
-      if (v is num) return v.toDouble();
-      return double.tryParse(v.toString()) ?? 0;
+      final n = v is num ? v.toDouble() : double.tryParse('$v'.trim());
+      return n == null || !n.isFinite || n < 0 || n > max ? null : n;
     }
 
-    bool stated(String key) {
-      final v = nutriments[key];
-      if (v == null) return false;
-      return v is num || double.tryParse(v.toString()) != null;
+    // Many European products only state kilojoules. `energy_100g` is always
+    // in kJ, whatever unit was typed on the site.
+    double? kcal() {
+      final direct = stated('energy-kcal_100g', _maxKcalPer100);
+      if (direct != null) return direct;
+      const maxKj = _maxKcalPer100 * _kjPerKcal;
+      final kj = stated('energy-kj_100g', maxKj) ?? stated('energy_100g', maxKj);
+      return kj == null ? null : kj / _kjPerKcal;
     }
+
+    final calories = kcal();
+    final protein = stated('proteins_100g', 100);
+    final carbs = stated('carbohydrates_100g', 100);
+    final fat = stated('fat_100g', 100);
+    final image = _text(p['image_front_url']);
 
     return FoodItem(
       id: id.isEmpty ? 'off-${p.hashCode}' : id,
-      name: (p['product_name'] as String?)?.trim() ?? 'Unknown',
-      brand: (p['brands'] as String?)?.trim() ?? '',
-      caloriesPer100: numVal('energy-kcal_100g'),
-      proteinPer100: numVal('proteins_100g'),
-      carbsPer100: numVal('carbohydrates_100g'),
-      fatPer100: numVal('fat_100g'),
-      imageUrl: p['image_front_url'] as String?,
+      name: _text(p['product_name']),
+      brand: _text(p['brands']),
+      caloriesPer100: calories ?? 0,
+      proteinPer100: protein ?? 0,
+      carbsPer100: carbs ?? 0,
+      fatPer100: fat ?? 0,
+      imageUrl: image.isEmpty ? null : image,
       servingSizeGrams: servingGramsFromProduct(p),
-      hasCompleteNutrition: stated('energy-kcal_100g') &&
-          stated('proteins_100g') &&
-          stated('carbohydrates_100g') &&
-          stated('fat_100g'),
+      hasCompleteNutrition: calories != null &&
+          protein != null &&
+          carbs != null &&
+          fat != null,
     );
   }
 
@@ -325,8 +369,8 @@ class OpenFoodFactsService {
     // Fall back to the leading number of the free-text field, but only when it
     // is stated in grams. "1 cup (240 ml)" is not something to convert.
     if (grams == null) {
-      final raw = (p['serving_size'] as String?)?.trim().toLowerCase();
-      if (raw != null && raw.isNotEmpty) {
+      final raw = _text(p['serving_size']).toLowerCase();
+      if (raw.isNotEmpty) {
         // Accepts "30 g", "30g", "30 grams"; rejects "250 ml",
         // "2 biscuits" and "3 gallon" - a bare \s*g takes the 3
         // out of that last one.

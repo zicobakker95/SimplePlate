@@ -100,6 +100,8 @@
   "yourResults": "Je resultaten",
   "bmrLabel": "BMR (basaal metabolisme)",
   "tdeeMaintenance": "TDEE (onderhoud)",
+  "tdeeNoteUnderweight": "Je gewicht is al aan de lage kant, dus dit doel houdt het op peil in plaats van het te verlagen.",
+  "tdeeNoteMinor": "Je bent nog in de groei, dus dit doel geeft je wat je nodig hebt en schrapt geen calorieën.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Voorgestelde doelen",
   "applyGoals": "Deze doelen toepassen",
@@ -375,5 +377,7 @@
   "chooseDay": "Kies een dag",
   "sameAsYesterday": "Zelfde als gisteren",
   "copyToToday": "Kopieer naar vandaag",
-  "copiedToToday": "{count, plural, =1{1 item naar vandaag gekopieerd.} other{{count} items naar vandaag gekopieerd.}}"
+  "copiedToToday": "{count, plural, =1{1 item naar vandaag gekopieerd.} other{{count} items naar vandaag gekopieerd.}}",
+  "productWithoutCalories": "Van dit product staan geen calorieën in de database. Neem ze over van de verpakking.",
+  "recipeWithoutWeight": "De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept."
 }

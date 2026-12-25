@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../models/weight_entry.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
+import '../utils/number_input.dart';
 import '../utils/weight_math.dart';
 
 /// Small card for logging and displaying body weight, in the user's unit.
@@ -47,7 +48,7 @@ class _WeightCardState extends State<WeightCard> {
 
   Future<void> _log() async {
     final store = context.read<FoodStore>();
-    final typed = double.tryParse(_ctrl.text.trim().replaceAll(',', '.'));
+    final typed = parseDecimal(_ctrl.text);
     // Bounds are checked in kilograms so they mean the same in either unit.
     final kg = typed == null ? null : store.weightUnit.toKg(typed);
     if (kg == null || kg < 20 || kg > 500) {

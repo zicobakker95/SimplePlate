@@ -320,6 +320,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE（維持）';
 
   @override
+  String get tdeeNoteUnderweight => '体重がすでに低めなので、減らすのではなく維持する目標にしています。';
+
+  @override
+  String get tdeeNoteMinor => '成長期なので、カロリーを減らさず、必要な量をとる目標にしています。';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1213,4 +1219,10 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories => 'この商品はカロリーが登録されていません。パッケージの表示を入力してください。';
+
+  @override
+  String get recipeWithoutWeight => 'このレシピの材料にはまだ重さがありません。先にレシピを編集してください。';
 }

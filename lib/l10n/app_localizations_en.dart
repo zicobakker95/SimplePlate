@@ -330,6 +330,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (maintenance)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Your weight is already on the low side, so this goal keeps it steady instead of lowering it.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'You\'re still growing, so this goal covers what you need instead of cutting calories.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1254,4 +1262,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'This product has no calories in the database. Copy them from the pack.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'The ingredients of this recipe have no weight yet. Edit the recipe first.';
 }

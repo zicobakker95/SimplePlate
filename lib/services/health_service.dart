@@ -96,15 +96,21 @@ class HealthService {
   }
 
   /// Returns calories burned from active energy for today.
+  ///
+  /// Asks Health for the day's total instead of adding up the samples: an
+  /// iPhone and an Apple Watch (or two apps in Health Connect) both record
+  /// the same walk, and only the store knows which one counts. Adding the
+  /// samples up showed it twice.
   Future<double> fetchCaloriesBurnedToday() async {
     if (!_authorised) return 0;
     try {
       final now = DateTime.now();
       final start = DateTime(now.year, now.month, now.day);
-      final data = await _health.getHealthDataFromTypes(
+      final data = await _health.getHealthIntervalDataFromTypes(
         types: [HealthDataType.ACTIVE_ENERGY_BURNED],
-        startTime: start,
-        endTime: now,
+        startDate: start,
+        endDate: now,
+        interval: const Duration(days: 1).inSeconds,
       );
       return data.fold<double>(
           0,
@@ -185,7 +191,9 @@ class HealthService {
     if (!_authorised) return false;
     try {
       final start = DateTime(day.year, day.month, day.day);
-      final end = start.add(const Duration(days: 1));
+      // Not 24 hours later: the day the clock goes back has 25, and what was
+      // eaten in its last hour would be written again with every change.
+      final end = DateTime(day.year, day.month, day.day + 1);
       for (final type in _nutritionTypes) {
         await _health.delete(type: type, startTime: start, endTime: end);
       }

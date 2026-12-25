@@ -6,6 +6,8 @@ import '../../models/nutrition_goals.dart';
 import '../../models/user_profile.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../utils/number_input.dart';
+import '../../utils/weight_math.dart';
 
 /// Modal bottom sheet that collects biometric info, calculates TDEE via
 /// Mifflin-St Jeor, and applies it to the user's nutrition goals.
@@ -27,8 +29,18 @@ class TdeeCalculatorSheet extends StatefulWidget {
 
 class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
   final _ageCtrl = TextEditingController();
+
+  /// Centimetres, or whole feet when [_imperial].
   final _heightCtrl = TextEditingController();
+  final _inchesCtrl = TextEditingController();
+
+  /// In [_unit].
   final _weightCtrl = TextEditingController();
+
+  late final WeightUnit _unit;
+
+  /// Someone who weighs in pounds knows their height in feet and inches.
+  bool get _imperial => _unit == WeightUnit.lb;
 
   BiologicalSex _sex = BiologicalSex.male;
   ActivityLevel _activityLevel = ActivityLevel.moderate;
@@ -40,29 +52,80 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
   @override
   void initState() {
     super.initState();
-    final existing = context.read<FoodStore>().userProfile;
+    final store = context.read<FoodStore>();
+    _unit = store.weightUnit;
+    final existing = store.userProfile;
     if (existing != null) {
       _ageCtrl.text = existing.age.toString();
-      _heightCtrl.text = existing.heightCm.toString();
-      _weightCtrl.text = existing.weightKg.toString();
+      if (_imperial) {
+        final inches = (existing.heightCm / _cmPerInch).round();
+        _heightCtrl.text = '${inches ~/ 12}';
+        _inchesCtrl.text = '${inches % 12}';
+      } else {
+        _heightCtrl.text = fieldText(existing.heightCm);
+      }
       _sex = existing.sex;
       _activityLevel = existing.activityLevel;
       _weightGoal = existing.weightGoal;
     }
+    // The last weigh-in is what somebody weighs now; the profile holds what
+    // they weighed when they last did this calculation.
+    final kg = store.latestWeight?.kg ?? existing?.weightKg;
+    if (kg != null) _weightCtrl.text = fieldText(_unit.fromKg(kg));
+
+    // A result that belongs to other numbers than the ones on screen must not
+    // stay there, let alone be applied.
+    for (final c in [_ageCtrl, _heightCtrl, _inchesCtrl, _weightCtrl]) {
+      c.addListener(_hideOutdatedResult);
+    }
+  }
+
+  static const _cmPerInch = 2.54;
+
+  /// What [_result] was calculated from.
+  String _calculatedFrom = '';
+  String get _typed => [
+    _ageCtrl,
+    _heightCtrl,
+    _inchesCtrl,
+    _weightCtrl,
+  ].map((c) => c.text).join('|');
+
+  void _hideOutdatedResult() {
+    // Moving the cursor notifies too, so compare the text.
+    if (_showResults && _typed != _calculatedFrom) {
+      setState(() => _showResults = false);
+    }
+  }
+
+  /// The height in centimetres, or null when it isn't a number.
+  double? get _heightCm {
+    final h = parseDecimal(_heightCtrl.text);
+    if (h == null) return null;
+    if (_imperial) {
+      final inches = _inchesCtrl.text.trim().isEmpty
+          ? 0.0
+          : parseDecimal(_inchesCtrl.text);
+      return inches == null ? null : (h * 12 + inches) * _cmPerInch;
+    }
+    // "1,80" is how many people write their height.
+    return h < 3 ? h * 100 : h;
   }
 
   @override
   void dispose() {
     _ageCtrl.dispose();
     _heightCtrl.dispose();
+    _inchesCtrl.dispose();
     _weightCtrl.dispose();
     super.dispose();
   }
 
   void _calculate() {
-    final age = int.tryParse(_ageCtrl.text);
-    final height = double.tryParse(_heightCtrl.text);
-    final weight = double.tryParse(_weightCtrl.text);
+    final age = parseWhole(_ageCtrl.text);
+    final height = _heightCm;
+    final typedWeight = parseDecimal(_weightCtrl.text);
+    final weight = typedWeight == null ? null : _unit.toKg(typedWeight);
 
     if (age == null ||
         height == null ||
@@ -92,6 +155,7 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
         activityLevel: _activityLevel,
         weightGoal: _weightGoal,
       );
+      _calculatedFrom = _typed;
       _showResults = true;
     });
   }
@@ -128,10 +192,10 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
   }
 
   Widget _numField(
-    String label,
+    String? label,
     TextEditingController ctrl,
     String suffix,
-    IconData icon,
+    IconData? icon,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -141,7 +205,7 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
         decoration: InputDecoration(
           labelText: label,
           suffixText: suffix,
-          prefixIcon: Icon(icon),
+          prefixIcon: icon == null ? null : Icon(icon),
         ),
       ),
     );
@@ -196,11 +260,36 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
             l10n.unitYears,
             Icons.cake_outlined,
           ),
-          _numField(l10n.fieldHeight, _heightCtrl, 'cm', Icons.height_rounded),
+          if (_imperial)
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _numField(
+                    l10n.fieldHeight,
+                    _heightCtrl,
+                    'ft',
+                    Icons.height_rounded,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: _numField(null, _inchesCtrl, 'in', null),
+                ),
+              ],
+            )
+          else
+            _numField(
+              l10n.fieldHeight,
+              _heightCtrl,
+              'cm',
+              Icons.height_rounded,
+            ),
           _numField(
             l10n.fieldWeight,
             _weightCtrl,
-            'kg',
+            _unit.symbol,
             Icons.monitor_weight_outlined,
           ),
 
@@ -366,6 +455,15 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
                               ],
                             ),
                           ),
+                          if (r.deficitWithheld) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              r.isMinor
+                                  ? l10n.tdeeNoteMinor
+                                  : l10n.tdeeNoteUnderweight,
+                              style: PtText.small(color: p.textMuted),
+                            ),
+                          ],
                           const SizedBox(height: 16),
                           PtButton(
                             label: l10n.applyGoals,

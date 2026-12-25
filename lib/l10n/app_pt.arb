@@ -100,6 +100,8 @@
   "yourResults": "Seus resultados",
   "bmrLabel": "TMB (taxa metabólica basal)",
   "tdeeMaintenance": "TDEE (manutenção)",
+  "tdeeNoteUnderweight": "Seu peso já está um pouco baixo, então esta meta o mantém estável em vez de reduzi-lo.",
+  "tdeeNoteMinor": "Você ainda está em fase de crescimento, então esta meta cobre o que você precisa em vez de cortar calorias.",
   "bmiLabel": "IMC",
   "suggestedGoals": "Metas sugeridas",
   "applyGoals": "Aplicar estas metas",
@@ -375,5 +377,7 @@
   "chooseDay": "Escolher um dia",
   "sameAsYesterday": "Igual a ontem",
   "copyToToday": "Copiar para hoje",
-  "copiedToToday": "{count, plural, =1{1 item copiado para hoje.} other{{count} itens copiados para hoje.}}"
+  "copiedToToday": "{count, plural, =1{1 item copiado para hoje.} other{{count} itens copiados para hoje.}}",
+  "productWithoutCalories": "Este produto não tem calorias na base de dados. Copie-as da embalagem.",
+  "recipeWithoutWeight": "Os ingredientes desta receita ainda não têm peso. Edite primeiro a receita."
 }

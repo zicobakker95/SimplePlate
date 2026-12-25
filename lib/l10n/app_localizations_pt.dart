@@ -333,6 +333,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (manutenção)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Seu peso já está um pouco baixo, então esta meta o mantém estável em vez de reduzi-lo.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Você ainda está em fase de crescimento, então esta meta cobre o que você precisa em vez de cortar calorias.';
+
+  @override
   String get bmiLabel => 'IMC';
 
   @override
@@ -1261,4 +1269,12 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Este produto não tem calorias na base de dados. Copie-as da embalagem.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Os ingredientes desta receita ainda não têm peso. Edite primeiro a receita.';
 }

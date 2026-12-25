@@ -68,10 +68,11 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     );
     if (!mounted) return;
 
-    // Pop navigation first, then show interstitial (once per session).
+    // Pop navigation first, then show interstitial (once per session). The
+    // result tells the add food screen that the interstitial is dealt with.
     Navigator.of(context)
       ..pop() // detail
-      ..pop(); // add food
+      ..pop(true); // add food
 
     await AdService.instance.showPostLogInterstitial(onComplete: () {});
   }

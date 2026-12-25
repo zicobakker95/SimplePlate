@@ -238,12 +238,27 @@ void main() {
       expect(copies, hasLength(2));
       expect(s.todayEntries.map((e) => e.foodName), ['a', 'b']);
       expect(s.todayEntries.first.servingSizeGrams, 30);
-      expect(s.todayEntries.first.loggedAt.hour, 12);
       expect(s.allEntries.map((e) => e.id).toSet(), hasLength(before + 2));
 
       await s.deleteEntries({for (final c in copies) c.id});
       expect(s.todayEntries, isEmpty);
       expect(s.yesterdayEntries, hasLength(2));
+    });
+
+    test('keeps the hour, but never lies in the future', () async {
+      final s = await _store();
+      await log(s, _food('a'), MealType.dinner, daysAgo: 2);
+      final source = s.allEntries.toList();
+
+      final past = await s.copyEntries(source, to: _daysAgo(1, 0));
+      expect(past.single.loggedAt, _daysAgo(1));
+
+      final today = await s.copyEntries([
+        source.single.copyWith(loggedAt: _daysAgo(2, 23)),
+      ]);
+      final now = DateTime.now();
+      expect(today.single.loggedAt.isAfter(now), isFalse);
+      expect(_key(today.single.loggedAt), _key(now));
     });
 
     test('nothing to copy changes nothing', () async {
@@ -298,6 +313,114 @@ void main() {
       await log(s, _food('a'), MealType.lunch);
       expect(s.streak, 41, reason: 'once a day');
     });
+  });
+
+  group('the streak after deleting', () {
+    Future<FoodStore> week() async {
+      final s = await _store();
+      for (final day in [6, 5, 4, 3, 2, 1, 0]) {
+        await log(s, _food('a'), MealType.lunch, daysAgo: day);
+      }
+      expect(s.streak, 7);
+      return s;
+    }
+
+    Future<void> clear(FoodStore s, List<int> days) => s.deleteEntries({
+      for (final e in s.allEntries)
+        if (days.any((d) => _key(e.loggedAt) == _key(_daysAgo(d)))) e.id,
+    });
+
+    test('today only loses today', () async {
+      final s = await week();
+      await clear(s, [0]);
+      expect(s.streak, 6);
+      await log(s, _food('a'), MealType.lunch);
+      expect(s.streak, 7);
+    });
+
+    test('a day in the middle leaves what came after it', () async {
+      final s = await week();
+      await clear(s, [3]);
+      expect(s.streak, 3);
+      await log(s, _food('a'), MealType.lunch, daysAgo: 3);
+      expect(s.streak, 7, reason: 'filled in again');
+    });
+
+    test('the last day and one before it, at once', () async {
+      final s = await week();
+      await clear(s, [0, 2]);
+      expect(s.streak, 1);
+    });
+
+    test('one of two entries on a day changes nothing', () async {
+      final s = await week();
+      final second = await s.logFood(
+        _food('b'),
+        100,
+        MealType.dinner,
+        promptReview: false,
+      );
+      await s.deleteEntry(second.id);
+      expect(s.streak, 7);
+    });
+
+    test('a day before the streak changes nothing', () async {
+      final s = await week();
+      await log(s, _food('a'), MealType.lunch, daysAgo: 9);
+      await clear(s, [9]);
+      expect(s.streak, 7);
+    });
+
+    test('everything leaves nothing, also after a restart', () async {
+      final s = await week();
+      await clear(s, [0, 1, 2, 3, 4, 5, 6]);
+      expect(s.streak, 0);
+      expect(FoodStore(await StorageService.init()).streak, 0);
+    });
+  });
+
+  group('a food that was edited since', () {
+    Recipe soup(double kcal) => Recipe(
+      id: 'soup',
+      name: 'soup',
+      servings: 1,
+      ingredients: [
+        RecipeIngredient(item: _food('peas', kcal: kcal), grams: 100),
+      ],
+    );
+
+    test('a recipe is offered with its new values everywhere', () async {
+      final s = await _store();
+      await s.saveRecipe(soup(100));
+      await s.logRecipe(soup(100), 1, MealType.lunch, promptReview: false);
+      await s.toggleFavourite(s.recents.first);
+      await s.saveRecipe(soup(300));
+
+      expect(s.recents.first.caloriesPer100, 300);
+      expect(s.favourites.single.caloriesPer100, 300);
+      expect(s.favourites.single.isFavourite, isTrue);
+      expect(s.recentsExcept(const []).first.caloriesPer100, 300);
+      expect(s.localMatches('soup').first.caloriesPer100, 300);
+      expect(s.usualsFor(MealType.lunch).first.caloriesPer100, 300);
+      expect(s.allEntries.single.caloriesPer100, 100, reason: 'history stays');
+    });
+
+    test('one that was deleted keeps the values it had', () async {
+      final s = await _store();
+      await s.saveRecipe(soup(100));
+      await s.logRecipe(soup(100), 1, MealType.lunch, promptReview: false);
+      await s.deleteRecipe('soup');
+      expect(s.recents.first.caloriesPer100, 100);
+    });
+  });
+
+  test('an amount that is no longer allowed is not offered again', () async {
+    final s = await _store();
+    await log(s, _food('rice'), MealType.lunch, daysAgo: 2, grams: 180);
+    await log(s, _food('rice'), MealType.lunch, daysAgo: 1, grams: 18000);
+    expect(s.amountFor(_food('rice')).quantity, 180);
+    await log(s, _food('salt'), MealType.lunch, daysAgo: 1, grams: 18000);
+    expect(s.amountFor(_food('salt')).quantity, 100);
   });
 
   group('water', () {
