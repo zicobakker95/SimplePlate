@@ -17,6 +17,7 @@ import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
 import '../../widgets/backup_sheet.dart';
 import '../../widgets/fasting_setting.dart';
+import '../../widgets/field_pairs.dart';
 import '../../widgets/health_sync_setting.dart';
 import '../../widgets/reminder_setting.dart';
 import '../../widgets/restore_sheet.dart';
@@ -323,31 +324,6 @@ class _DailyTargetsState extends State<DailyTargets>
       ? context.l10n.macroCarbs
       : context.l10n.fieldCarbohydrates;
 
-  /// The fields under each other, or in pairs where there is room on the Mac.
-  Widget _fields(List<Widget> fields) => LayoutBuilder(
-    builder: (context, box) {
-      if (!PlatformCaps.desktop || box.maxWidth < 270) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: fields,
-        );
-      }
-      return Column(
-        children: [
-          for (var i = 0; i < fields.length; i += 2)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: fields[i]),
-                const SizedBox(width: 12),
-                Expanded(child: fields[i + 1]),
-              ],
-            ),
-        ],
-      );
-    },
-  );
-
   /// A field of the percentage mode with what it comes to below it.
   Widget _pctField(
     String label,
@@ -369,7 +345,7 @@ class _DailyTargetsState extends State<DailyTargets>
   Widget _manualMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return _fields([
+    return FieldPairs([
       _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
       _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
       _field(_carbsLabel, _carbCtrl, p.carbs, 'g'),
@@ -383,7 +359,7 @@ class _DailyTargetsState extends State<DailyTargets>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _fields([
+        FieldPairs([
           _field(l10n.fieldDailyCalories, _calPctCtrl, p.fresh, 'kcal'),
           _pctField(
             l10n.fieldProteinPct,
@@ -415,7 +391,7 @@ class _DailyTargetsState extends State<DailyTargets>
   Widget _macrosToCaloriesMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return _fields([
+    return FieldPairs([
       _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
       _field(_carbsLabel, _carbGCtrl, p.carbs, 'g'),
       _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
