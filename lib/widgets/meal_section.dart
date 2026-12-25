@@ -51,7 +51,8 @@ class MealSection extends StatelessWidget {
             Pressable(
               onTap: onAdd,
               pressedScale: 0.98,
-              semanticLabel: '${meal.localizedLabel(l10n)}, ${l10n.add}',
+              // The name of the meal and its total are read from the row.
+              semanticLabel: l10n.add,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
                 child: Row(

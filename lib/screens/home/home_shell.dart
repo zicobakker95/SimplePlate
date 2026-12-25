@@ -196,6 +196,8 @@ class _NavButton extends StatelessWidget {
       selected: selected,
       button: true,
       label: item.label,
+      // Leaving the children out takes their tap along with them.
+      onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,

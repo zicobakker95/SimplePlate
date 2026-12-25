@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -327,8 +328,14 @@ class _AddFoodScreenState extends State<AddFoodScreen>
     final store = context.watch<FoodStore>();
     final l10n = context.l10n;
     final p = context.pal;
+    // Room for two lines, also with large text.
+    final tabHeight = math.max(
+      46.0,
+      MediaQuery.textScalerOf(context).scale(13) * 1.35 * 2 + 10,
+    );
     Tab tab(String label) => Tab(
-      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+      height: tabHeight,
+      child: WholeWords(label, textAlign: TextAlign.center, maxLines: 2),
     );
     final tabs = widget.pickMode
         ? [tab(l10n.tabSearch), tab(l10n.tabMyFoods)]
@@ -343,12 +350,12 @@ class _AddFoodScreenState extends State<AddFoodScreen>
           widget.pickMode ? l10n.pickIngredientTitle : l10n.addFoodTitle,
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
+          preferredSize: Size.fromHeight(tabHeight + 10),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8).capped(context),
             child: Container(
-              height: 46,
-              padding: const EdgeInsets.all(4),
+              height: tabHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: p.sunken,
                 borderRadius: BorderRadius.circular(Pt.rPill),
@@ -357,6 +364,8 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                 controller: _tabs,
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
+                indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                 indicator: BoxDecoration(
                   color: p.isDark ? p.surfaceAlt : p.surface,
                   borderRadius: BorderRadius.circular(Pt.rPill),

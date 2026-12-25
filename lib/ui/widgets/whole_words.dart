@@ -34,6 +34,8 @@ class WholeWords extends StatelessWidget {
         final longestWord = painter.minIntrinsicWidth;
         painter.dispose();
         final fits = longestWord <= box.maxWidth || longestWord <= 0;
+        // A hair less than the exact fit, so rounding never wraps.
+        final shrink = fits ? 1.0 : box.maxWidth / longestWord * 0.99;
         return Text(
           text,
           textAlign: textAlign,
@@ -42,9 +44,8 @@ class WholeWords extends StatelessWidget {
           style: fits
               ? base
               : base.copyWith(
-                  // A hair less than the exact fit, so rounding never wraps.
-                  fontSize:
-                      (base.fontSize ?? 14) * box.maxWidth / longestWord * 0.99,
+                  fontSize: (base.fontSize ?? 14) * shrink,
+                  letterSpacing: (base.letterSpacing ?? 0) * shrink,
                 ),
         );
       },

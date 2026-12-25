@@ -217,43 +217,48 @@ class _PlatingHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 220.0;
-    return SizedBox(
-      width: size + 70,
-      height: size + 50,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          const PlateRing(
-            value: 0.72,
-            size: size,
-            stroke: 16,
-            child: PopIn(
-              delay: Duration(milliseconds: 300),
-              child: Sprout(mood: SproutMood.happy, size: 96),
-            ),
-          ),
-          for (var i = 0; i < _foods.length; i++)
-            Align(
-              alignment: Alignment(
-                math.cos(-math.pi / 2 + i * math.pi / 3 + 0.5) * 1.0,
-                math.sin(-math.pi / 2 + i * math.pi / 3 + 0.5) * 1.0,
-              ),
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size + 70,
+        height: size + 50,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const PlateRing(
+              value: 0.72,
+              size: size,
+              stroke: 16,
               child: PopIn(
-                delay: Duration(milliseconds: 450 + i * 110),
-                child: Container(
-                  width: 46,
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: context.pal.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: Pt.shadow(context.pal, 0.6),
+                delay: Duration(milliseconds: 300),
+                child: Sprout(mood: SproutMood.happy, size: 96),
+              ),
+            ),
+            for (var i = 0; i < _foods.length; i++)
+              Align(
+                alignment: Alignment(
+                  math.cos(-math.pi / 2 + i * math.pi / 3 + 0.5) * 1.0,
+                  math.sin(-math.pi / 2 + i * math.pi / 3 + 0.5) * 1.0,
+                ),
+                child: PopIn(
+                  delay: Duration(milliseconds: 450 + i * 110),
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: context.pal.surface,
+                      shape: BoxShape.circle,
+                      boxShadow: Pt.shadow(context.pal, 0.6),
+                    ),
+                    child: Text(
+                      _foods[i],
+                      style: const TextStyle(fontSize: 22),
+                    ),
                   ),
-                  child: Text(_foods[i], style: const TextStyle(fontSize: 22)),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

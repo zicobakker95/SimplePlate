@@ -825,7 +825,10 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
           onTap: isFuture ? null : () => showDaySheet(context, date),
           enabled: !isFuture,
           pressedScale: 0.85,
-          semanticLabel: DateFormat.MMMd(locale).format(date),
+          semanticLabel: [
+            DateFormat.MMMd(locale).format(date),
+            if (logged) '${cals.round()} kcal',
+          ].join(', '),
           child: Container(
             decoration: BoxDecoration(
               color: cellColor,
@@ -839,6 +842,7 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
             alignment: Alignment.center,
             child: Text(
               '$day',
+              semanticsLabel: '',
               style: PtText.tiny(
                 // Dark ink on the solid green/tomato cells reads in both
                 // themes; the pale "under" cells keep the normal text.

@@ -195,38 +195,45 @@ class NutrientRow extends StatelessWidget {
       Color color,
       Color ink, {
       bool decimals = true,
-    }) => Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: p.isDark ? 0.16 : 0.12),
-          borderRadius: BorderRadius.circular(Pt.rSm),
-        ),
-        child: Column(
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: AnimatedCount(
-                value: v,
-                duration: const Duration(milliseconds: 350),
-                format: (x) =>
-                    decimals ? x.toStringAsFixed(1) : x.round().toString(),
-                style: PtText.number(18, color: ink),
-              ),
+    }) {
+      String text(double x) =>
+          decimals ? x.toStringAsFixed(1) : x.round().toString();
+      return Expanded(
+        child: Semantics(
+          label: '$label, ${text(v)} $unit',
+          excludeSemantics: true,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: p.isDark ? 0.16 : 0.12),
+              borderRadius: BorderRadius.circular(Pt.rSm),
             ),
-            Text(unit, style: PtText.tiny(color: p.textMuted)),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PtText.tiny(color: p.text, weight: FontWeight.w600),
+            child: Column(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedCount(
+                    value: v,
+                    duration: const Duration(milliseconds: 350),
+                    format: text,
+                    style: PtText.number(18, color: ink),
+                  ),
+                ),
+                Text(unit, style: PtText.tiny(color: p.textMuted)),
+                const SizedBox(height: 2),
+                WholeWords(
+                  label,
+                  maxLines: 1,
+                  style: PtText.tiny(color: p.text, weight: FontWeight.w600),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    );
+      );
+    }
+
     return Row(
       children: [
         tile(

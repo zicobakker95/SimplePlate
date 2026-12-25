@@ -65,6 +65,40 @@ void main() {
     });
   });
 
+  for (final screenReader in [false, true]) {
+    testWidgets(
+        'a toast with Undo ${screenReader ? 'waits for a screen reader' : 'leaves by itself'}',
+        (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(host(Builder(
+        builder: (outer) => MediaQuery(
+          data: MediaQuery.of(outer)
+              .copyWith(accessibleNavigation: screenReader),
+          child: ScaffoldMessenger(
+            child: Scaffold(body: Builder(builder: (c) {
+              context = c;
+              return const SizedBox();
+            })),
+          ),
+        ),
+      )));
+      showPtToast(context, 'Deleted', actionLabel: 'Undo', onAction: () {});
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), screenReader ? findsOneWidget : findsNothing);
+
+      // One without a button never stays.
+      showPtToast(context, 'Saved');
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsNothing);
+    });
+  }
+
   testWidgets('reduce motion shows entrances in their final state at once',
       (tester) async {
     await tester.pumpWidget(host(
