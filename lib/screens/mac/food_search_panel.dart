@@ -337,30 +337,51 @@ class _MealSwitch extends StatelessWidget {
     final day = finder.day;
     return Row(
       children: [
-        for (final meal in MealType.values) ...[
-          _MealButton(
-            meal: meal,
-            selected: meal == finder.meal,
-            onTap: () => finder.meal = meal,
-          ),
-          const SizedBox(width: 4),
-        ],
-        const Spacer(),
-        if (day != null)
-          Flexible(
-            flex: 60,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: p.honeySoft,
-                borderRadius: BorderRadius.circular(Pt.rPill),
+        Expanded(
+          // A long name ("Akşam yemeği") and another day don't fit next to
+          // each other in the smallest window.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 6,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  for (final meal in MealType.values)
+                    Flexible(
+                      flex: meal == finder.meal ? 1 : 0,
+                      child: _MealButton(
+                        meal: meal,
+                        selected: meal == finder.meal,
+                        onTap: () => finder.meal = meal,
+                      ),
+                    ),
+                ],
               ),
-              child: OneLine(
-                dayLabelOf(context, day),
-                style: PtText.tiny(color: p.honeyInk, weight: FontWeight.w700),
-              ),
-            ),
+              if (day != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: p.honeySoft,
+                    borderRadius: BorderRadius.circular(Pt.rPill),
+                  ),
+                  child: OneLine(
+                    dayLabelOf(context, day),
+                    style: PtText.tiny(
+                      color: p.honeyInk,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
           ),
+        ),
         if (onClose != null)
           _FieldButton(
             icon: Icons.close_rounded,
@@ -413,11 +434,13 @@ class _MealButton extends StatelessWidget {
                 Text(meal.emoji, style: const TextStyle(fontSize: 14)),
                 if (selected) ...[
                   const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: PtText.small(
-                      color: p.primary,
-                      weight: FontWeight.w700,
+                  Flexible(
+                    child: OneLine(
+                      label,
+                      style: PtText.small(
+                        color: p.primary,
+                        weight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

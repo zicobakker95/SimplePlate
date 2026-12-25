@@ -39,6 +39,16 @@ void main() {
 
   final search = find.byKey(const Key('mac_search'));
 
+  /// The panel with each meal chosen, not only the one of this hour.
+  Future<void> everyMeal(WidgetTester tester, String name) async {
+    final finder = tester.element(search).read<MacDesk>().finder;
+    for (final meal in MealType.values) {
+      finder.meal = meal;
+      await settle(tester);
+      await macShot(tester, '${name}_${meal.name}');
+    }
+  }
+
   /// Today and everything that happens next to it.
   Future<void> today(WidgetTester tester, String name) async {
     await macShot(tester, '${name}_today');
@@ -47,6 +57,7 @@ void main() {
     await macShot(tester, '${name}_search');
     await press(tester, LogicalKeyboardKey.enter);
     await macShot(tester, '${name}_amount');
+    await everyMeal(tester, '${name}_amount');
     await press(tester, LogicalKeyboardKey.escape);
     await tester.enterText(search, '4006381333931');
     await settle(tester);
@@ -56,6 +67,11 @@ void main() {
     await press(tester, LogicalKeyboardKey.escape);
     await press(tester, LogicalKeyboardKey.bracketLeft, command: true);
     await macShot(tester, '${name}_yesterday');
+    await tester.enterText(search, 'yogh');
+    await settle(tester);
+    await everyMeal(tester, '${name}_yesterday');
+    await press(tester, LogicalKeyboardKey.escape);
+    await press(tester, LogicalKeyboardKey.escape);
     await press(tester, LogicalKeyboardKey.keyT, command: true);
   }
 
