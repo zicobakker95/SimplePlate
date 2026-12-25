@@ -56,9 +56,15 @@ class FoodItem {
   double carbsFor(double grams) => carbsPer100 * grams / 100;
   double fatFor(double grams) => fatPer100 * grams / 100;
 
-  FoodItem copyWith({bool? isFavourite}) => FoodItem(
+  /// Whether the source said how many calories this food has. Zero with
+  /// nothing else to go by means "unknown": a barcode somebody scanned into
+  /// Open Food Facts without copying the label. Water, with all four values
+  /// stated as zero, is known.
+  bool get hasKnownCalories => caloriesPer100 > 0 || hasCompleteNutrition;
+
+  FoodItem copyWith({String? name, bool? isFavourite}) => FoodItem(
         id: id,
-        name: name,
+        name: name ?? this.name,
         brand: brand,
         caloriesPer100: caloriesPer100,
         proteinPer100: proteinPer100,

@@ -106,6 +106,9 @@ class FoodSearchService {
   /// Barcode lookup, cache first: a product scanned in the last month comes
   /// back without a network round-trip. Throws [OpenFoodFactsException] when
   /// the product is unknown locally and Open Food Facts could not be reached.
+  ///
+  /// A product without a calorie figure is not kept: somebody may add it on
+  /// Open Food Facts tomorrow, and a month of "0 kcal" would hide that.
   Future<FoodItem?> lookupBarcode(String barcode) async {
     final code = barcode.trim();
     if (code.isEmpty) return null;
@@ -115,10 +118,17 @@ class FoodSearchService {
     } catch (e) {
       debugPrint('FoodSearchService: barcode cache read failed ($e)');
     }
-    if (hit != null) return hit;
+    if (hit != null && hit.hasKnownCalories) return hit;
 
-    final item = await _api.fetchByBarcode(code);
-    if (item != null) {
+    final FoodItem? item;
+    try {
+      item = await _api.fetchByBarcode(code);
+    } on OpenFoodFactsException {
+      // Offline: what is known from an earlier scan beats an error.
+      if (hit != null) return hit;
+      rethrow;
+    }
+    if (item != null && item.hasKnownCalories) {
       try {
         await cache.putBarcode(code, item);
       } catch (e) {
