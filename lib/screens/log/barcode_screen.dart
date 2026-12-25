@@ -64,7 +64,7 @@ class _BarcodeScreenState extends State<BarcodeScreen>
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: Text(
+        title: OneLine(
           l10n.scanBarcodeTitle,
           style: PtText.headline(color: Colors.white),
         ),

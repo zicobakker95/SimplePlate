@@ -632,28 +632,41 @@ class _GoalsScreenState extends State<GoalsScreen> {
           enter(
             PtCard(
               padding: EdgeInsets.zero,
-              child: PtTile(
-                leading: IconBadge(
-                  Icons.straighten_rounded,
-                  color: p.primary,
-                  size: 40,
-                ),
-                title: l10n.weightUnitTitle,
-                titleStyle: PtText.tile(
-                  color: p.text,
-                ).copyWith(fontWeight: FontWeight.w600),
-                subtitle: l10n.weightUnitSub,
-                trailing: SizedBox(
-                  width: 112,
-                  child: PtSegmented<WeightUnit>(
-                    compact: true,
-                    segments: [
-                      for (final u in WeightUnit.values) PtSegment(u, u.symbol),
-                    ],
-                    selected: store.weightUnit,
-                    onChanged: store.setWeightUnit,
-                  ),
-                ),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final units = SizedBox(
+                    width: 112,
+                    child: PtSegmented<WeightUnit>(
+                      compact: true,
+                      segments: [
+                        for (final u in WeightUnit.values)
+                          PtSegment(u, u.symbol),
+                      ],
+                      selected: store.weightUnit,
+                      onChanged: store.setWeightUnit,
+                    ),
+                  );
+                  // On a narrow phone with large text the words need the
+                  // width; the switch goes under them.
+                  final beside =
+                      box.maxWidth >=
+                      MediaQuery.textScalerOf(context).scale(300);
+                  return PtTile(
+                    leading: IconBadge(
+                      Icons.straighten_rounded,
+                      color: p.primary,
+                      size: 40,
+                    ),
+                    title: l10n.weightUnitTitle,
+                    titleStyle: PtText.tile(
+                      color: p.text,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                    subtitle: l10n.weightUnitSub,
+                    subtitleMaxLines: 6,
+                    trailing: beside ? units : null,
+                    below: beside ? null : units,
+                  );
+                },
               ),
             ),
           ),

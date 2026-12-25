@@ -122,7 +122,7 @@ class PtSegmented<T> extends StatelessWidget {
                                     child: WholeWords(
                                       s.label,
                                       textAlign: TextAlign.center,
-                                      maxLines: 2,
+                                      maxLines: 3,
                                     ),
                                   ),
                                 ),

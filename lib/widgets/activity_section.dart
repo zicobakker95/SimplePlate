@@ -60,7 +60,7 @@ class ActivitySection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    WholeWords(
                       l10n.activity,
                       style: PtText.tile(
                         color: p.text,
