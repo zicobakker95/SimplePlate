@@ -34,7 +34,9 @@ class PtSegmented<T> extends StatelessWidget {
     final index = segments.indexWhere((s) => s.value == selected);
     final count = segments.length;
     return Container(
-      padding: const EdgeInsets.all(4),
+      // Above and below, the gap belongs to the segments: a finger needs the
+      // full height of the control.
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: p.sunken,
         borderRadius: BorderRadius.circular(Pt.rPill),
@@ -50,8 +52,8 @@ class PtSegmented<T> extends StatelessWidget {
                   curve: Pt.spring,
                   left: box.maxWidth / count * index,
                   width: box.maxWidth / count,
-                  top: 0,
-                  bottom: 0,
+                  top: 4,
+                  bottom: 4,
                   child: Container(
                     decoration: BoxDecoration(
                       color: p.isDark ? p.surfaceAlt : p.surface,
@@ -75,6 +77,7 @@ class PtSegmented<T> extends StatelessWidget {
                         child: Semantics(
                           selected: s.value == selected,
                           child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             constraints: BoxConstraints(
                               minHeight: compact ? 36 : 42,
                             ),

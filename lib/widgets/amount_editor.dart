@@ -130,33 +130,36 @@ class _AmountEditorState extends State<AmountEditor> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: TextField(
-                controller: _ctrl,
-                autofocus: widget.autofocus,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: PtText.number(22, color: p.text),
-                decoration: InputDecoration(
-                  suffix: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 110),
-                    child: Text(
-                      _unit == ServingUnit.grams
-                          ? 'g'
-                          : _unit.localizedLabel(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: PtText.small(color: p.textMuted),
-                    ),
+              child: Semantics(
+                label: l10n.servingSizeLabel,
+                child: TextField(
+                  controller: _ctrl,
+                  autofocus: widget.autofocus,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  errorText: amount == null && _ctrl.text.trim().isNotEmpty
-                      ? l10n.enterValidNumber
-                      : null,
+                  style: PtText.number(22, color: p.text),
+                  decoration: InputDecoration(
+                    suffix: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 110),
+                      child: Text(
+                        _unit == ServingUnit.grams
+                            ? 'g'
+                            : _unit.localizedLabel(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                    ),
+                    errorText: amount == null && _ctrl.text.trim().isNotEmpty
+                        ? l10n.enterValidNumber
+                        : null,
+                  ),
+                  onChanged: (_) {
+                    _typed = true;
+                    _changed();
+                  },
                 ),
-                onChanged: (_) {
-                  _typed = true;
-                  _changed();
-                },
               ),
             ),
             const SizedBox(width: 10),

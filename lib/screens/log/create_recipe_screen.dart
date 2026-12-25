@@ -393,22 +393,25 @@ class _IngredientRow extends StatelessWidget {
             const SizedBox(width: 8),
             SizedBox(
               width: 84,
-              child: TextField(
-                controller: ing.gramsCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textAlign: TextAlign.end,
-                style: PtText.number(15, color: p.text),
-                decoration: const InputDecoration(
-                  suffixText: 'g',
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
+              child: Semantics(
+                label: ing.item.name,
+                child: TextField(
+                  controller: ing.gramsCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  textAlign: TextAlign.end,
+                  style: PtText.number(15, color: p.text),
+                  decoration: const InputDecoration(
+                    suffixText: 'g',
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
+                    ),
+                  ),
+                  onChanged: (_) => onChanged(),
                 ),
-                onChanged: (_) => onChanged(),
               ),
             ),
             PtIconButton(

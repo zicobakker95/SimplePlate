@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/plate_theme.dart';
+import 'whole_words.dart';
 
 enum PtToastTone { neutral, success, warning }
 
@@ -8,7 +9,8 @@ enum PtToastTone { neutral, success, warning }
 /// is announced like any other snackbar.
 ///
 /// [onAction] adds a button such as Undo, labelled [actionLabel]; the toast
-/// then stays a little longer, but still leaves by itself.
+/// then stays a little longer, but still leaves by itself. With a screen
+/// reader on it waits for the button or the next toast.
 void showPtToast(
   BuildContext context,
   String message, {
@@ -34,7 +36,7 @@ void showPtToast(
     ..showSnackBar(
       SnackBar(
         duration: duration ?? Duration(seconds: hasAction ? 5 : 3),
-        persist: false,
+        persist: hasAction && MediaQuery.accessibleNavigationOf(context),
         action: hasAction
             ? SnackBarAction(
                 label: actionLabel,
@@ -52,7 +54,7 @@ void showPtToast(
               const SizedBox(width: 12),
             ],
             Expanded(
-              child: Text(
+              child: WholeWords(
                 message,
                 style: PtText.body(color: fg, weight: FontWeight.w500),
               ),
