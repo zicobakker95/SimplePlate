@@ -1,0 +1,9 @@
+"description" = "Bugün kaç kalori kaldığını gör ve tek dokunuşla yemek kaydet.";
+"start" = "Başlamak için PlateSimple'ı aç.";
+"today" = "Bugün";
+"logFood" = "Yemek kaydet";
+"kcalLeft" = "%@ kcal kaldı";
+"kcalOver" = "%@ kcal fazla";
+"protein" = "Protein";
+"carbs" = "Karb.";
+"fat" = "Yağ";

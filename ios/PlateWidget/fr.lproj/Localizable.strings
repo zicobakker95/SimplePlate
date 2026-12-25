@@ -1,0 +1,9 @@
+"description" = "Voyez les calories qu'il vous reste aujourd'hui et enregistrez un aliment d'un seul geste.";
+"start" = "Ouvrez PlateSimple pour commencer.";
+"today" = "Aujourd'hui";
+"logFood" = "Enregistrer un aliment";
+"kcalLeft" = "%@ kcal restantes";
+"kcalOver" = "%@ kcal en trop";
+"protein" = "Protéines";
+"carbs" = "Gluc.";
+"fat" = "Lipides";

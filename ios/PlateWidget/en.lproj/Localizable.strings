@@ -1,0 +1,9 @@
+"description" = "See what is left of today's calories and log food with one tap.";
+"start" = "Open PlateSimple to get started.";
+"today" = "Today";
+"logFood" = "Log food";
+"kcalLeft" = "%@ kcal left";
+"kcalOver" = "%@ kcal over";
+"protein" = "Protein";
+"carbs" = "Carbs";
+"fat" = "Fat";

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,14 +24,16 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
+  bool iPhone() => defaultTargetPlatform == TargetPlatform.iOS;
+
   Future<void> start(WidgetTester t, {String? launchedWith}) async {
-    messenger.setMockMethodCallHandler(const MethodChannel('home_widget'), (
-      call,
-    ) async {
-      return call.method == 'initiallyLaunchedFromHomeWidget'
-          ? launchedWith
-          : null;
-    });
+    messenger.setMockMethodCallHandler(
+      MethodChannel(iPhone() ? 'platesimple/widget' : 'home_widget'),
+      (call) async => switch (call.method) {
+        'initiallyLaunchedFromHomeWidget' || 'opened' => launchedWith,
+        _ => null,
+      },
+    );
     await usePhoneSurface(t);
     SharedPreferences.setMockInitialValues(seededPrefs());
     final storage = (await t.runAsync(StorageService.init))!;
@@ -53,23 +56,31 @@ void main() {
 
   /// A tap on the widget while the app is running.
   Future<void> tapWidget(WidgetTester t, String link) async {
+    const codec = StandardMethodCodec();
     await messenger.handlePlatformMessage(
-      'home_widget/updates',
-      const StandardMethodCodec().encodeSuccessEnvelope(link),
+      iPhone() ? 'platesimple/widget' : 'home_widget/updates',
+      iPhone()
+          ? codec.encodeMethodCall(MethodCall('open', link))
+          : codec.encodeSuccessEnvelope(link),
       (_) {},
     );
     await settle(t);
   }
 
+  final platforms = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  });
+
   testWidgets('starting the app with the plus opens the log screen', (t) async {
     await start(t, launchedWith: 'platesimple://log');
     expect(find.byType(AddFoodScreen), findsOneWidget);
-  });
+  }, variant: platforms);
 
   testWidgets('a normal start stays on Today', (t) async {
     await start(t);
     expect(find.byType(AddFoodScreen), findsNothing);
-  });
+  }, variant: platforms);
 
   testWidgets('the plus while the app is open; twice is still one', (t) async {
     await start(t);
@@ -84,7 +95,7 @@ void main() {
     expect(find.byType(AddFoodScreen), findsNothing);
     await tapWidget(t, 'platesimple://log');
     expect(find.byType(AddFoodScreen), findsOneWidget);
-  });
+  }, variant: platforms);
 
   testWidgets('a half-filled form on top is not thrown away', (t) async {
     await start(t, launchedWith: 'platesimple://log');
@@ -101,5 +112,5 @@ void main() {
     await start(t, launchedWith: '');
     await tapWidget(t, 'platesimple://open');
     expect(find.byType(AddFoodScreen), findsNothing);
-  });
+  }, variant: platforms);
 }

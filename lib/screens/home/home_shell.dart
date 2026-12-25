@@ -34,7 +34,7 @@ class _HomeShellState extends State<HomeShell> {
   Timer? _midnight;
 
   /// The home screen widget's "log food" button, and the screen it opened.
-  late final StreamSubscription<Uri?> _widgetTaps;
+  late final VoidCallback _stopWidgetTaps;
   Route<void>? _fromWidget;
 
   @override
@@ -42,14 +42,14 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _checkDay);
     _awaitMidnight();
-    _widgetTaps = WidgetService.instance.listen(_logFromWidget);
+    _stopWidgetTaps = WidgetService.instance.listen(_logFromWidget);
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
     _lifecycle.dispose();
-    _widgetTaps.cancel();
+    _stopWidgetTaps();
     super.dispose();
   }
 

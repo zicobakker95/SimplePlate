@@ -19,7 +19,6 @@ import 'services/health_sync_service.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'services/subscription_service.dart';
-import 'services/widget_service.dart';
 import 'ui/theme/appearance.dart';
 import 'ui/theme/plate_theme.dart';
 import 'utils/crash_severity.dart';
@@ -78,7 +77,6 @@ Future<void> main() async {
   // defaults until one arrives. Startup never waits on the network.
   unawaited(_startupStep('ad config', AdConfig.instance.init));
   await _startupStep('ads', AdService.instance.initialize);
-  await _startupStep('widget', WidgetService.instance.init);
   // Subscriptions are initialized in parallel; don't await to keep startup fast
   unawaited(_startupStep('subscriptions', SubscriptionService.instance.initialize));
   runApp(SimplePlateApp(storage: storage));
