@@ -460,6 +460,9 @@ ThemeData buildPlateTheme(Brightness brightness) {
   final desk = PlatformCaps.desktop;
   final radiusSm = BorderRadius.circular(Pt.desk(Pt.rSm + 2, 10));
   final button = desk ? const Size(34, 34) : const Size(48, 48);
+  OutlineInputBorder field([BorderSide side = BorderSide.none]) => desk
+      ? _DeskFieldBorder(borderRadius: radiusSm, borderSide: side)
+      : OutlineInputBorder(borderRadius: radiusSm, borderSide: side);
 
   return base.copyWith(
     textTheme: tt,
@@ -537,7 +540,8 @@ ThemeData buildPlateTheme(Brightness brightness) {
       backgroundColor: p.isDark ? p.surfaceAlt : p.text,
       contentTextStyle: PtText.body(color: p.isDark ? p.text : p.surface),
       elevation: 0,
-      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      insetPadding: desk ? null : const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      width: desk ? 480 : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Pt.rMd),
         side: p.isDark ? BorderSide(color: p.border) : BorderSide.none,
@@ -568,34 +572,26 @@ ThemeData buildPlateTheme(Brightness brightness) {
       filled: true,
       fillColor: p.sunken,
       contentPadding: desk
-          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12)
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
           : const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       isDense: desk,
-      border: OutlineInputBorder(
-        borderRadius: radiusSm,
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: radiusSm,
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: radiusSm,
-        borderSide: BorderSide(color: p.primary, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: radiusSm,
-        borderSide: BorderSide(color: p.danger, width: 1.5),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: radiusSm,
-        borderSide: BorderSide(color: p.danger, width: 2),
-      ),
+      border: field(),
+      enabledBorder: field(),
+      focusedBorder: field(BorderSide(color: p.primary, width: 2)),
+      errorBorder: field(BorderSide(color: p.danger, width: 1.5)),
+      focusedErrorBorder: field(BorderSide(color: p.danger, width: 2)),
       labelStyle: PtText.body(color: p.textMuted),
-      floatingLabelStyle: PtText.small(
-        color: p.primary,
-        weight: FontWeight.w600,
-      ),
+      floatingLabelStyle: desk
+          // Material draws it at three quarters of its size.
+          ? WidgetStateTextStyle.resolveWith(
+              (s) => PtText.small(
+                color: s.contains(WidgetState.focused)
+                    ? p.primary
+                    : p.textMuted,
+                weight: FontWeight.w600,
+              ).copyWith(fontSize: 14.5),
+            )
+          : PtText.small(color: p.primary, weight: FontWeight.w600),
       hintStyle: PtText.body(color: p.textFaint),
       suffixStyle: PtText.body(color: p.textMuted),
       prefixIconColor: p.textMuted,
@@ -652,4 +648,41 @@ ThemeData buildPlateTheme(Brightness brightness) {
             ),
           ),
   );
+}
+
+/// A field on the Mac, low as it is, keeps its label inside instead of half
+/// over its edge.
+class _DeskFieldBorder extends OutlineInputBorder {
+  const _DeskFieldBorder({super.borderRadius, super.borderSide});
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) => super.paint(canvas, rect, textDirection: textDirection);
+
+  @override
+  _DeskFieldBorder copyWith({
+    BorderSide? borderSide,
+    BorderRadius? borderRadius,
+    double? gapPadding,
+  }) => _DeskFieldBorder(
+    borderSide: borderSide ?? this.borderSide,
+    borderRadius: borderRadius ?? this.borderRadius,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is _DeskFieldBorder
+      ? _DeskFieldBorder(
+          borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+          borderRadius: BorderRadius.lerp(a.borderRadius, borderRadius, t)!,
+        )
+      : super.lerpFrom(a, t);
 }

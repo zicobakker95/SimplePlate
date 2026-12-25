@@ -8,6 +8,8 @@ import '../../l10n/l10n.dart';
 import '../../services/export_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../widgets/reminder_setting.dart';
+import '../../widgets/restore_sheet.dart';
 
 /// Stand in for the system's panels in tests: the path that was chosen, or
 /// null when the panel was closed.
@@ -61,6 +63,15 @@ Future<void> saveCsvFiles(BuildContext context) async {
       return true;
     },
   );
+}
+
+/// Restores a backup of the user's choice.
+Future<void> restoreBackupFile(BuildContext context) async {
+  final restored = await restoreBackup(context);
+  if (restored == null || !context.mounted) return;
+  if (remindersRefused(restored, context.read<FoodStore>())) {
+    showNotificationsOffHint(context);
+  }
 }
 
 Future<String?> _savePanel(String name) async {

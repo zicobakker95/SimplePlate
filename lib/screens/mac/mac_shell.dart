@@ -9,14 +9,14 @@ import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../ui/theme/appearance.dart';
-import '../../widgets/restore_sheet.dart';
-import '../goals/goals_screen.dart';
 import '../home/day_keeper.dart';
 import '../home/home_shell.dart' show TabFadeIn;
 import 'food_search_panel.dart';
 import 'mac_desk.dart';
 import 'mac_files.dart';
+import 'mac_goals.dart';
 import 'mac_history.dart';
+import 'mac_settings.dart';
 import 'mac_sidebar.dart';
 import 'mac_today.dart';
 
@@ -115,7 +115,7 @@ class _MacShellState extends State<MacShell> with DayKeeper {
       case 'backUp':
         saveBackupFile(context);
       case 'restoreBackup':
-        restoreBackup(context);
+        restoreBackupFile(context);
       case 'exportCsv':
         saveCsvFiles(context);
     }
@@ -239,8 +239,8 @@ class _MacShellState extends State<MacShell> with DayKeeper {
                       child: switch (section) {
                         MacSection.today => const MacToday(),
                         MacSection.history => const MacHistory(),
-                        MacSection.goals => const GoalsScreen(),
-                        MacSection.settings => const GoalsScreen(),
+                        MacSection.goals => const MacGoals(),
+                        MacSection.settings => const MacSettings(),
                       },
                     ),
                   ),

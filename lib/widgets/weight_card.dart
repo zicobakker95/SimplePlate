@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -61,12 +62,13 @@ class _WeightCardState extends State<WeightCard> {
       return;
     }
     await store.logWeight(kg);
-    if (!mounted) return;
-    setState(() {
-      _editing = false;
-      _ctrl.clear();
-    });
+    if (mounted) _close();
   }
+
+  void _close() => setState(() {
+    _editing = false;
+    _ctrl.clear();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -89,19 +91,25 @@ class _WeightCardState extends State<WeightCard> {
                   key: const ValueKey('edit'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      controller: _ctrl,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                    CallbackShortcuts(
+                      bindings: {
+                        const SingleActivator(LogicalKeyboardKey.escape):
+                            _close,
+                      },
+                      child: TextField(
+                        controller: _ctrl,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: PtText.number(18, color: p.text),
+                        decoration: InputDecoration(
+                          labelText: l10n.fieldWeight,
+                          suffixText: unit.symbol,
+                          prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                        ),
+                        onSubmitted: (_) => _log(),
                       ),
-                      style: PtText.number(18, color: p.text),
-                      decoration: InputDecoration(
-                        labelText: l10n.fieldWeight,
-                        suffixText: unit.symbol,
-                        prefixIcon: const Icon(Icons.monitor_weight_outlined),
-                      ),
-                      onSubmitted: (_) => _log(),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -111,10 +119,7 @@ class _WeightCardState extends State<WeightCard> {
                           label: l10n.cancel,
                           tone: PtButtonTone.ghost,
                           compact: true,
-                          onPressed: () => setState(() {
-                            _editing = false;
-                            _ctrl.clear();
-                          }),
+                          onPressed: _close,
                         ),
                         const SizedBox(width: 8),
                         PtButton(

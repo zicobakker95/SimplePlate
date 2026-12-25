@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../cross_promo.dart';
 import '../../debug/debug_menu_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
+import '../../platform_caps.dart';
 import '../../screens/goals/tdee_calculator_sheet.dart';
 import '../../screens/premium/premium_screen.dart';
 import '../../services/export_service.dart';
@@ -249,6 +251,7 @@ class _DailyTargetsState extends State<DailyTargets>
       child: TextField(
         controller: ctrl,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onSubmitted: PlatformCaps.desktop ? (_) => _save() : null,
         decoration: InputDecoration(
           labelText: label,
           suffixText: suffix,
@@ -279,13 +282,6 @@ class _DailyTargetsState extends State<DailyTargets>
           Text(value, style: PtText.number(18, color: accent)),
         ],
       ),
-    );
-  }
-
-  Widget _pctHint(String text, Color color) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, bottom: 4),
-      child: Text(text, style: PtText.tiny(color: color)),
     );
   }
 
@@ -322,32 +318,95 @@ class _DailyTargetsState extends State<DailyTargets>
     );
   }
 
+  /// Two fields next to each other leave no room for the whole word.
+  String get _carbsLabel => PlatformCaps.desktop
+      ? context.l10n.macroCarbs
+      : context.l10n.fieldCarbohydrates;
+
+  /// The fields under each other, or in pairs where there is room on the Mac.
+  Widget _fields(List<Widget> fields) => LayoutBuilder(
+    builder: (context, box) {
+      if (!PlatformCaps.desktop || box.maxWidth < 270) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: fields,
+        );
+      }
+      return Column(
+        children: [
+          for (var i = 0; i < fields.length; i += 2)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: fields[i]),
+                const SizedBox(width: 12),
+                Expanded(child: fields[i + 1]),
+              ],
+            ),
+        ],
+      );
+    },
+  );
+
+  /// A field of the percentage mode with what it comes to below it.
+  Widget _pctField(
+    String label,
+    TextEditingController ctrl,
+    Color accent,
+    String hint,
+    Color ink,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _field(label, ctrl, accent, '%'),
+      Padding(
+        padding: const EdgeInsets.only(left: 12, bottom: 4),
+        child: Text(hint, style: PtText.tiny(color: ink)),
+      ),
+    ],
+  );
+
   Widget _manualMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return Column(
-      children: [
-        _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
-        _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
-        _field(l10n.fieldCarbohydrates, _carbCtrl, p.carbs, 'g'),
-        _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
-      ],
-    );
+    return _fields([
+      _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
+      _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
+      _field(_carbsLabel, _carbCtrl, p.carbs, 'g'),
+      _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
+    ]);
   }
 
   Widget _percentagesMode() {
     final l10n = context.l10n;
     final p = context.pal;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _field(l10n.fieldDailyCalories, _calPctCtrl, p.fresh, 'kcal'),
-        _field(l10n.fieldProteinPct, _proPctCtrl, p.protein, '%'),
-        _pctHint(l10n.pctHintProtein(_calcProteinG), p.proteinInk),
-        _field(l10n.fieldCarbsPct, _carbPctCtrl, p.carbs, '%'),
-        _pctHint(l10n.pctHintCarbs(_calcCarbsG), p.carbsInk),
-        _field(l10n.fieldFatPct, _fatPctCtrl, p.fat, '%'),
-        _pctHint(l10n.pctHintFat(_calcFatG), p.fatInk),
+        _fields([
+          _field(l10n.fieldDailyCalories, _calPctCtrl, p.fresh, 'kcal'),
+          _pctField(
+            l10n.fieldProteinPct,
+            _proPctCtrl,
+            p.protein,
+            l10n.pctHintProtein(_calcProteinG),
+            p.proteinInk,
+          ),
+          _pctField(
+            l10n.fieldCarbsPct,
+            _carbPctCtrl,
+            p.carbs,
+            l10n.pctHintCarbs(_calcCarbsG),
+            p.carbsInk,
+          ),
+          _pctField(
+            l10n.fieldFatPct,
+            _fatPctCtrl,
+            p.fat,
+            l10n.pctHintFat(_calcFatG),
+            p.fatInk,
+          ),
+        ]),
         _pctSumIndicator(),
       ],
     );
@@ -356,18 +415,12 @@ class _DailyTargetsState extends State<DailyTargets>
   Widget _macrosToCaloriesMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return Column(
-      children: [
-        _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
-        _field(l10n.fieldCarbohydrates, _carbGCtrl, p.carbs, 'g'),
-        _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
-        _readonlyCard(
-          l10n.calculatedCalories,
-          '$_calcCalories kcal',
-          p.primary,
-        ),
-      ],
-    );
+    return _fields([
+      _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
+      _field(_carbsLabel, _carbGCtrl, p.carbs, 'g'),
+      _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
+      _readonlyCard(l10n.calculatedCalories, '$_calcCalories kcal', p.primary),
+    ]);
   }
 
   @override
@@ -375,68 +428,31 @@ class _DailyTargetsState extends State<DailyTargets>
     super.build(context);
     final l10n = context.l10n;
     final p = context.pal;
-    final pending = _pending;
+    final calculator = PtButton(
+      label: l10n.goalsCalcTdee,
+      icon: Icons.calculate_outlined,
+      tone: PtButtonTone.soft,
+      expand: !PlatformCaps.desktop,
+      onPressed: () => TdeeCalculatorSheet.show(context),
+    );
+    final save = PtButton(
+      label: l10n.goalsSaveBtn,
+      icon: Icons.check_rounded,
+      expand: !PlatformCaps.desktop,
+      haptic: true,
+      loading: _saving,
+      onPressed: _saving ? null : _save,
+    );
     return PtCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Live preview of what Save would store.
-          Row(
-            children: [
-              MacroSplitRing(
-                protein: pending.proteinGrams.toDouble(),
-                carbs: pending.carbsGrams.toDouble(),
-                fat: pending.fatGrams.toDouble(),
-                size: 72,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      child: Text(
-                        '${pending.dailyCalories}',
-                        style: PtText.number(16, color: p.text),
-                      ),
-                    ),
-                    Text(
-                      'kcal',
-                      style: PtText.tiny(color: p.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    PtTag(
-                      label: 'P ${pending.proteinGrams}g',
-                      color: p.proteinInk,
-                    ),
-                    PtTag(
-                      label: 'C ${pending.carbsGrams}g',
-                      color: p.carbsInk,
-                    ),
-                    PtTag(
-                      label: 'F ${pending.fatGrams}g',
-                      color: p.fatInk,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          _Preview(_pending),
           const SizedBox(height: 14),
-          // TDEE calculator shortcut
-          PtButton(
-            label: l10n.goalsCalcTdee,
-            icon: Icons.calculate_outlined,
-            tone: PtButtonTone.soft,
-            expand: true,
-            onPressed: () => TdeeCalculatorSheet.show(context),
-          ),
-          const SizedBox(height: 14),
+          if (!PlatformCaps.desktop) ...[
+            calculator,
+            const SizedBox(height: 14),
+          ],
           // ── Mode toggle ────────────────────────────────────────
           PtSegmented<_GoalMode>(
             segments: [
@@ -483,13 +499,120 @@ class _DailyTargetsState extends State<DailyTargets>
             ),
           ),
           const SizedBox(height: 14),
-          PtButton(
-            label: l10n.goalsSaveBtn,
-            icon: Icons.check_rounded,
-            expand: true,
-            haptic: true,
-            loading: _saving,
-            onPressed: _saving ? null : _save,
+          if (PlatformCaps.desktop)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 10,
+              children: [calculator, save],
+            )
+          else
+            save,
+        ],
+      ),
+    );
+  }
+}
+
+/// What Save would store: the calories, and how they are divided.
+class _Preview extends StatelessWidget {
+  const _Preview(this.goals);
+
+  final NutritionGoals goals;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.pal;
+    final (protein, carbs, fat) = (
+      goals.proteinGrams,
+      goals.carbsGrams,
+      goals.fatGrams,
+    );
+    Widget ring(double size) => MacroSplitRing(
+      protein: protein.toDouble(),
+      carbs: carbs.toDouble(),
+      fat: fat.toDouble(),
+      size: size,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            child: Text(
+              '${goals.dailyCalories}',
+              style: PtText.number(Pt.desk(16, 22), color: p.text),
+            ),
+          ),
+          Text('kcal', style: PtText.tiny(color: p.textMuted)),
+        ],
+      ),
+    );
+    if (!PlatformCaps.desktop) {
+      return Row(
+        children: [
+          ring(72),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                PtTag(label: 'P ${protein}g', color: p.proteinInk),
+                PtTag(label: 'C ${carbs}g', color: p.carbsInk),
+                PtTag(label: 'F ${fat}g', color: p.fatInk),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final kcal = protein * 4 + carbs * 4 + fat * 9;
+    final percent = NumberFormat.percentPattern(dateLocaleOf(context));
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          ring(box.maxWidth < 340 ? 96 : 112),
+          SizedBox(width: box.maxWidth < 340 ? 14 : 20),
+          Expanded(
+            child: Column(
+              children: [
+                for (final (label, grams, perGram, color) in [
+                  (l10n.macroProtein, protein, 4, p.protein),
+                  (l10n.macroCarbs, carbs, 4, p.carbs),
+                  (l10n.macroFat, fat, 9, p.fat),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Icon(Icons.circle, size: 10, color: color),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OneLine(
+                            label,
+                            style: PtText.body(color: p.text),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$grams g',
+                          style: PtText.number(14, color: p.text),
+                        ),
+                        SizedBox(
+                          width: 42,
+                          child: Text(
+                            kcal == 0
+                                ? ''
+                                : percent.format(grams * perGram / kcal),
+                            textAlign: TextAlign.end,
+                            style: PtText.small(color: p.textMuted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

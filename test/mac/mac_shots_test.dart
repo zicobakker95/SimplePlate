@@ -54,7 +54,30 @@ void main() {
     SubscriptionService.instance.debugSetPremium(false);
   }
 
-  final sections = {'today': today, 'history': history};
+  Future<void> goals(WidgetTester tester, String name) async {
+    await press(tester, LogicalKeyboardKey.digit3, command: true);
+    await settle(tester, frames: 24);
+    await macShot(tester, '${name}_goals_free');
+    SubscriptionService.instance.debugSetPremium(true);
+    await settle(tester, frames: 24);
+    await macShot(tester, '${name}_goals');
+  }
+
+  Future<void> settings(WidgetTester tester, String name) async {
+    await press(tester, LogicalKeyboardKey.comma, command: true);
+    await settle(tester, frames: 24);
+    await macShot(tester, '${name}_settings');
+    SubscriptionService.instance.debugSetPremium(true);
+    await settle(tester);
+    await macShot(tester, '${name}_settings_member');
+  }
+
+  final sections = {
+    'today': today,
+    'history': history,
+    'goals': goals,
+    'settings': settings,
+  };
 
   for (final MapEntry(key: section, value: walk) in sections.entries) {
     group(section, () {

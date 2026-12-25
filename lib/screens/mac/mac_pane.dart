@@ -145,6 +145,44 @@ class _ScrollColumnState extends State<ScrollColumn> {
   }
 }
 
+/// The heading of a group of cards in a column.
+class MacGroupTitle extends StatelessWidget {
+  const MacGroupTitle(this.title, {super.key, this.subtitle, this.trailing});
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: PtText.headline(color: p.text)),
+                ),
+                if (subtitle case final subtitle?) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: PtText.small(color: p.textMuted)),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
 /// The heading of a section of the app.
 class MacPaneTitle extends StatelessWidget {
   const MacPaneTitle(

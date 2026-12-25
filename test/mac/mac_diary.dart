@@ -145,18 +145,27 @@ Map<String, Object> diaryPrefs({int days = 110}) {
           ).toIso8601String(),
         }),
     ],
+    'sp.userProfile.v1': jsonEncode({
+      'age': 34,
+      'sex': 0,
+      'heightCm': 178,
+      'weightKg': 78.3,
+      'activityLevel': 2,
+      'weightGoal': 0,
+    }),
+    'sp.weightPlan.v1': jsonEncode({
+      'targetKg': 75,
+      'startKg': 81.6,
+      'startedAt': now.subtract(const Duration(days: 60)).toIso8601String(),
+      'weeklyKg': 0.4,
+    }),
     'sp.activities.v1': [
       jsonEncode({
         'id': 'a1',
         'name': 'Cycling',
         'caloriesBurned': 260,
         'durationMinutes': 35,
-        'loggedAt': DateTime(
-          now.year,
-          now.month,
-          now.day,
-          7,
-        ).toIso8601String(),
+        'loggedAt': DateTime(now.year, now.month, now.day, 7).toIso8601String(),
       }),
     ],
     'sp.recents.v1': [
