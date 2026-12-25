@@ -7,6 +7,7 @@ import '../models/food_entry.dart';
 import '../models/food_item.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
+import '../utils/meal_time.dart';
 
 /// Logs a calorie figure straight into a meal, with optional macros — for
 /// the restaurant plate and the friend's cooking that no database will ever
@@ -14,23 +15,29 @@ import '../ui/kit.dart';
 ///
 /// The entry is stored as a 100 g serving of a food whose per-100 g values
 /// are the typed totals, so the arithmetic everywhere else stays untouched.
+/// [day] logs to an earlier day; null means today.
 Future<double?> showQuickAddSheet(
   BuildContext context, {
   required MealType defaultMeal,
   String? initialName,
+  DateTime? day,
 }) {
   return showPtSheet<double>(
     context,
     title: context.l10n.quickAddTitle,
-    builder: (_) =>
-        _QuickAddSheet(defaultMeal: defaultMeal, initialName: initialName),
+    builder: (_) => _QuickAddSheet(
+      defaultMeal: defaultMeal,
+      initialName: initialName,
+      day: day,
+    ),
   );
 }
 
 class _QuickAddSheet extends StatefulWidget {
-  const _QuickAddSheet({required this.defaultMeal, this.initialName});
+  const _QuickAddSheet({required this.defaultMeal, this.initialName, this.day});
   final MealType defaultMeal;
   final String? initialName;
+  final DateTime? day;
 
   @override
   State<_QuickAddSheet> createState() => _QuickAddSheetState();
@@ -81,7 +88,12 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
       fatPer100: _num(_fatCtrl),
       isCustom: true,
     );
-    await context.read<FoodStore>().logFood(item, 100, _meal);
+    await context.read<FoodStore>().logFood(
+      item,
+      100,
+      _meal,
+      at: logTimeFor(widget.day, _meal),
+    );
     if (!mounted) return;
     Navigator.of(context).pop(kcal);
   }

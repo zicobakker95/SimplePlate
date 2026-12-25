@@ -8,7 +8,8 @@ import '../../models/serving_unit.dart';
 import '../../services/ad_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
-import '../../utils/serving_format.dart';
+import '../../utils/meal_time.dart';
+import '../../widgets/amount_editor.dart';
 import '../../widgets/edit_entry_sheet.dart';
 
 class FoodDetailScreen extends StatefulWidget {
@@ -16,9 +17,13 @@ class FoodDetailScreen extends StatefulWidget {
     super.key,
     required this.item,
     required this.defaultMeal,
+    this.day,
   });
   final FoodItem item;
   final MealType defaultMeal;
+
+  /// The day to log to; null means today.
+  final DateTime? day;
 
   @override
   State<FoodDetailScreen> createState() => _FoodDetailScreenState();
@@ -26,32 +31,21 @@ class FoodDetailScreen extends StatefulWidget {
 
 class _FoodDetailScreenState extends State<FoodDetailScreen> {
   late MealType _meal = widget.defaultMeal;
-  ServingUnit _unit = ServingUnit.grams;
-  final _qtyCtrl = TextEditingController(text: '100');
+  late final FoodAmount _initial;
+
+  /// Null while the field holds something that can't be logged.
+  FoodAmount? _amount;
   bool _logging = false;
 
-  /// Serving amount resolved to grams (macros always compute from grams).
-  double get _grams {
-    final qty = double.tryParse(_qtyCtrl.text.replaceAll(',', '.')) ?? 0;
-    return qty * _unit.gramsPerUnit;
-  }
-
   @override
-  void dispose() {
-    _qtyCtrl.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _initial = context.read<FoodStore>().amountFor(widget.item);
+    _amount = _initial;
   }
 
-  void _onUnitChanged(ServingUnit? u) {
-    if (u == null || u == _unit) return;
-    setState(() {
-      _unit = u;
-      // Reset to a sensible default for the new unit (100 g, or 1 of anything else).
-      _qtyCtrl.text = u.defaultQuantity == u.defaultQuantity.roundToDouble()
-          ? u.defaultQuantity.round().toString()
-          : u.defaultQuantity.toString();
-    });
-  }
+  /// The amount resolved to grams (macros always compute from grams).
+  double get _grams => _amount?.gramsFor(widget.item.servingSizeGrams) ?? 0;
 
   double get _calories => widget.item.caloriesPer100 * _grams / 100;
   double get _protein => widget.item.proteinPer100 * _grams / 100;
@@ -59,13 +53,17 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   double get _fat => widget.item.fatPer100 * _grams / 100;
 
   Future<void> _log() async {
+    final amount = _amount;
+    if (amount == null) return;
     setState(() => _logging = true);
     final store = context.read<FoodStore>();
     // Never ask for a review on the tap that opens an interstitial.
     await store.logFood(
       widget.item,
-      _grams,
+      amount.gramsFor(widget.item.servingSizeGrams),
       _meal,
+      at: logTimeFor(widget.day, _meal),
+      unit: amount.unit,
       promptReview: !AdService.instance.postLogInterstitialDue,
     );
     if (!mounted) return;
@@ -84,6 +82,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final l10n = context.l10n;
     final p = context.pal;
     final item = widget.item;
+    final day = widget.day;
     final isFav = store.isFavourite(item.id);
 
     var i = 0;
@@ -169,56 +168,15 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             ),
           ),
 
-          // Serving size — quantity + unit (grams, tablespoon, cup, …).
+          // The amount, starting on what was logged last time.
           PtSectionHeader(l10n.servingSizeLabel),
           enter(
-            TextField(
-              controller: _qtyCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              style: PtText.number(22, color: p.text),
-              decoration: InputDecoration(
-                suffixText: _unit == ServingUnit.grams
-                    ? 'g'
-                    : _unit.localizedLabel(l10n),
-              ),
-              onChanged: (_) => setState(() {}),
+            AmountEditor(
+              initial: _initial,
+              servingSizeGrams: item.servingSizeGrams,
+              onChanged: (a) => setState(() => _amount = a),
             ),
           ),
-          const SizedBox(height: 10),
-          enter(
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final u in ServingUnit.values)
-                  PtChoiceChip(
-                    label: u.localizedLabel(l10n),
-                    selected: _unit == u,
-                    onTap: () => _onUnitChanged(u),
-                  ),
-              ],
-            ),
-          ),
-          // What the typed amount works out to in servings, when the food
-          // declares a serving size. Grams remain the number you enter; this
-          // only says what it means. It replaces the approximate-grams line
-          // rather than stacking under it, so there is never a second gram
-          // figure directly beneath the first.
-          if (servingLabel(l10n, _grams, item.servingSizeGrams) != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              gramsWithServings(l10n, _grams, item.servingSizeGrams),
-              style: PtText.small(color: p.textMuted),
-            ),
-          ] else if (_unit.isApproximate) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.approxGrams(_grams.round()),
-              style: PtText.small(color: p.textMuted),
-            ),
-          ],
           const SizedBox(height: 16),
 
           // Live macros for this amount.
@@ -232,7 +190,16 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           ),
 
           // Meal picker
-          PtSectionHeader(l10n.addToLabel),
+          PtSectionHeader(
+            l10n.addToLabel,
+            trailing: day == null || isSameDay(day, DateTime.now())
+                ? null
+                : PtTag(
+                    label: dayLabelOf(context, day),
+                    icon: Icons.event_rounded,
+                    color: p.primary,
+                  ),
+          ),
           enter(
             Wrap(
               spacing: 8,
@@ -264,7 +231,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             expand: true,
             haptic: true,
             loading: _logging,
-            onPressed: _logging ? null : _log,
+            onPressed: _logging || _amount == null ? null : _log,
           ),
         ),
       ),

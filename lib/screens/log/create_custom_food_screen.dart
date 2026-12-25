@@ -16,12 +16,16 @@ class CreateCustomFoodScreen extends StatefulWidget {
     super.key,
     required this.defaultMeal,
     this.initialName,
+    this.day,
   });
   final MealType defaultMeal;
 
   /// Pre-fills the name — the search screen passes the query that found
   /// nothing, so "Add as custom food" starts with the typing already done.
   final String? initialName;
+
+  /// The day to log to; null means today.
+  final DateTime? day;
 
   @override
   State<CreateCustomFoodScreen> createState() => _CreateCustomFoodScreenState();
@@ -100,8 +104,11 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     // Replace this screen with FoodDetailScreen so the user logs a serving
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) =>
-            FoodDetailScreen(item: item, defaultMeal: widget.defaultMeal),
+        builder: (_) => FoodDetailScreen(
+          item: item,
+          defaultMeal: widget.defaultMeal,
+          day: widget.day,
+        ),
       ),
     );
   }

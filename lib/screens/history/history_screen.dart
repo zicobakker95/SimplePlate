@@ -11,12 +11,14 @@ import '../../screens/premium/premium_screen.dart';
 import '../../services/food_store.dart';
 import '../../services/subscription_service.dart';
 import '../../ui/kit.dart';
+import '../../utils/meal_time.dart';
 import '../../widgets/edit_entry_sheet.dart';
 import '../../widgets/meal_section.dart';
 import '../../widgets/rewarded_unlock.dart';
 import '../../widgets/weight_trend_card.dart';
 import '../../services/ad_service.dart';
 import '../../services/ad_config.dart';
+import '../log/add_food_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -253,6 +255,7 @@ class _DaySheet extends StatelessWidget {
     final store = context.watch<FoodStore>();
     final entries = store.entriesForDay(date);
     final goals = store.goals;
+    final isToday = isSameDay(date, DateTime.now());
 
     final cals = entries.fold<double>(0, (s, e) => s + e.calories);
     final protein = entries.fold<double>(0, (s, e) => s + e.protein);
@@ -282,6 +285,37 @@ class _DaySheet extends StatelessWidget {
           const SizedBox(height: 14),
           // Day totals — recomputed on every store change.
           NutrientRow(calories: cals, protein: protein, carbs: carbs, fat: fat),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              PtButton(
+                label: l10n.addFoodTitle,
+                icon: Icons.add_rounded,
+                tone: PtButtonTone.soft,
+                compact: true,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => AddFoodScreen(
+                      defaultMeal: isToday
+                          ? mealForTime(DateTime.now())
+                          : firstEmptyMeal(entries),
+                      day: isToday ? null : date,
+                    ),
+                  ),
+                ),
+              ),
+              if (!isToday && entries.isNotEmpty)
+                PtButton(
+                  label: l10n.copyToToday,
+                  icon: Icons.copy_all_rounded,
+                  tone: PtButtonTone.outline,
+                  compact: true,
+                  onPressed: () => _copyToToday(context, entries),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           if (entries.isEmpty)
             PtEmptyState(mood: SproutMood.sleepy, title: l10n.noEntriesThatDay)
@@ -295,6 +329,27 @@ class _DaySheet extends StatelessWidget {
               ),
         ],
       ),
+    );
+  }
+
+  /// Logs [entries] again today, then closes the sheet: the toast with Undo
+  /// would sit behind it.
+  Future<void> _copyToToday(
+    BuildContext context,
+    List<FoodEntry> entries,
+  ) async {
+    final store = context.read<FoodStore>();
+    final l10n = context.l10n;
+    final copies = await store.copyEntries(entries);
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    showPtToast(
+      context,
+      l10n.copiedToToday(copies.length),
+      icon: Icons.check_circle_rounded,
+      tone: PtToastTone.success,
+      actionLabel: l10n.undo,
+      onAction: () => store.deleteEntries({for (final c in copies) c.id}),
     );
   }
 
@@ -326,6 +381,16 @@ class _DaySheet extends StatelessWidget {
               '${mealCals.round()} kcal',
               style: PtText.number(13, color: p.primary),
             ),
+            if (!isSameDay(date, DateTime.now())) ...[
+              const SizedBox(width: 6),
+              PtIconButton(
+                icon: Icons.copy_all_rounded,
+                tooltip: l10n.copyToToday,
+                size: 36,
+                iconSize: 18,
+                onPressed: () => _copyToToday(context, entries),
+              ),
+            ],
           ],
         ),
       ),
@@ -519,10 +584,12 @@ class _WeeklySummaryCard extends StatelessWidget {
     final p = context.pal;
     final locale = dateLocaleOf(context);
     final now = DateTime.now();
-    final days = List.generate(7, (i) {
-      final d = now.subtract(Duration(days: 6 - i));
-      return DateTime(d.year, d.month, d.day);
-    });
+    // Calendar days, not steps of 24 hours: those skip or repeat a day
+    // around the clock change.
+    final days = List.generate(
+      7,
+      (i) => DateTime(now.year, now.month, now.day - (6 - i)),
+    );
     final cals = days.map((d) => store.caloriesTotalsForDay(d)).toList();
     final avg = cals.reduce((a, b) => a + b) / 7;
     final goal = goals.dailyCalories.toDouble();
