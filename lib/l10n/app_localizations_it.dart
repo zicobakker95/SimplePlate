@@ -334,6 +334,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (mantenimento)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Il tuo peso è già piuttosto basso, quindi questo obiettivo lo mantiene stabile invece di ridurlo.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Stai ancora crescendo, quindi questo obiettivo copre il tuo fabbisogno invece di tagliare le calorie.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
