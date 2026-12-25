@@ -9,7 +9,7 @@ import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
 import '../../widgets/restore_sheet.dart';
-import '../home/home_shell.dart';
+import '../home/app_home.dart';
 
 enum _GoalMode { manual, percentages, macrosToCalories }
 
@@ -82,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     Navigator.of(
       context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
+    ).pushReplacement(MaterialPageRoute(builder: (_) => appHome()));
   }
 
   @override

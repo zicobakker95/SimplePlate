@@ -10,7 +10,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'platform_caps.dart';
-import 'screens/home/home_shell.dart';
+import 'screens/home/app_home.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'services/ad_config.dart';
 import 'services/ad_service.dart';
@@ -137,7 +137,7 @@ class SimplePlateApp extends StatelessWidget {
             ?AnalyticsService.instance.observer,
           ],
           home: storage.onboardingDone
-              ? const HomeShell()
+              ? appHome()
               : const OnboardingScreen(),
         ),
       ),

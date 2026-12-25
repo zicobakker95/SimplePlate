@@ -241,11 +241,13 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
       final file = File('${dir.path}/platesimple_day.png');
       await file.writeAsBytes(bytes);
 
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'image/png')],
-        text: shareText,
-        sharePositionOrigin: origin,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          text: shareText,
+          sharePositionOrigin: origin,
+        ),
+      );
     } catch (e) {
       debugPrint('[share] day card failed: $e');
       messenger?.showSnackBar(SnackBar(content: Text(failedText)));

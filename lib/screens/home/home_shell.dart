@@ -244,7 +244,6 @@ class _NavButton extends StatelessWidget {
 /// between the bare child and a wrapped one (as this used to) makes Flutter
 /// unmount and remount the whole tab twice per switch -- its state resets
 /// and it visibly loads twice.
-@visibleForTesting
 class TabFadeIn extends StatefulWidget {
   const TabFadeIn({super.key, required this.visible, required this.child});
   final bool visible;
