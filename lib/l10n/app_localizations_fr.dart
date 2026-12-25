@@ -490,7 +490,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get healthSync => 'Sync Santé';
+  String get healthSync => 'Synchro Santé';
 
   @override
   String get healthConnectApple =>

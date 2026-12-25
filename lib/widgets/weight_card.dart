@@ -127,36 +127,45 @@ class _WeightCardState extends State<WeightCard> {
                     ),
                   ],
                 )
-              : Row(
+              // The button goes under the text where the two don't fit side by
+              // side: narrow phones, larger text, longer languages.
+              : OverflowBar(
                   key: const ValueKey('show'),
+                  alignment: MainAxisAlignment.spaceBetween,
+                  spacing: 8,
+                  overflowSpacing: 8,
                   children: [
-                    IconBadge(
-                      Icons.monitor_weight_outlined,
-                      color: p.primary,
-                      size: 40,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          WholeWords(
-                            l10n.bodyWeight,
-                            style: PtText.tile(
-                              color: p.text,
-                            ).copyWith(fontWeight: FontWeight.w600),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconBadge(
+                          Icons.monitor_weight_outlined,
+                          color: p.primary,
+                          size: 40,
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              WholeWords(
+                                l10n.bodyWeight,
+                                style: PtText.tile(
+                                  color: p.text,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                latest != null
+                                    ? _weightSubtitle(latest, unit)
+                                    : l10n.notLoggedToday,
+                                style: PtText.small(color: p.textMuted),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            latest != null
-                                ? _weightSubtitle(latest, unit)
-                                : l10n.notLoggedToday,
-                            style: PtText.small(color: p.textMuted),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
                     PtButton(
                       label: latest == null ? l10n.logWeight : l10n.update,
                       tone: PtButtonTone.soft,
