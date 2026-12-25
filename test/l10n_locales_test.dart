@@ -43,6 +43,20 @@ void main() {
       });
     }
 
+    test('French says vous, never tu', () {
+      // Not \b: that takes the "tes" of "êtes" for a word.
+      final informal = RegExp(
+        r"(?<!\p{L})(tu|toi|ton|ta|tes|réessaie|vérifie|modifie|active-l(?:a|e|es)|"
+        r"ajoute|choisis|scanne|appuie|saisis)(?!\p{L})|(?<!\p{L})t'",
+        caseSensitive: false,
+        unicode: true,
+      );
+      _arb('fr').forEach((k, v) {
+        if (k.startsWith('@') || v is! String) return;
+        expect(informal.hasMatch(v), isFalse, reason: '$k: $v');
+      });
+    });
+
     test('Polish plurals carry few and many', () {
       final t = _arb('pl');
       for (final k in keys) {

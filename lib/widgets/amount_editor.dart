@@ -37,7 +37,7 @@ class AmountEditor extends StatefulWidget {
 
 class _AmountEditorState extends State<AmountEditor> {
   late ServingUnit _unit = widget.initial.unit;
-  late final _ctrl = TextEditingController(text: widget.initial.text);
+  late final _ctrl = TextEditingController(text: _written(widget.initial));
 
   /// The number in the field came from the keyboard, and belongs to the unit
   /// that is chosen now.
@@ -59,12 +59,16 @@ class _AmountEditorState extends State<AmountEditor> {
     widget.onChanged(_amount);
   }
 
+  String _written(FoodAmount amount) =>
+      withDecimalSign(amount.text, context.l10n.localeName);
+
   void _set(FoodAmount amount) {
     _typed = false;
     _unit = amount.unit;
+    final text = _written(amount);
     _ctrl.value = TextEditingValue(
-      text: amount.text,
-      selection: TextSelection.collapsed(offset: amount.text.length),
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
     _changed();
   }
@@ -110,7 +114,7 @@ class _AmountEditorState extends State<AmountEditor> {
       final next = _stepped(direction);
       return PtIconButton(
         icon: icon,
-        tooltip: '$sign${FoodAmount(_step, _unit).text}',
+        tooltip: '$sign${_written(FoodAmount(_step, _unit))}',
         color: next == null ? p.textFaint : p.primary,
         background: next == null ? p.sunken : p.primarySoft,
         onPressed: next == null ? null : () => _set(next),

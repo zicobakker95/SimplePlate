@@ -68,5 +68,6 @@ void main() {
     final nl = await AppLocalizations.delegate.load(const Locale('nl'));
     expect(gramsWithServings(nl, 100, 50), '100 g (2 porties)');
     expect(gramsWithServings(nl, 50, 50), '50 g (1 portie)');
+    expect(gramsWithServings(nl, 75, 50), '75 g (1,5 porties)');
   });
 }

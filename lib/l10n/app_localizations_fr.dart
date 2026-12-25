@@ -1173,7 +1173,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyOptionsSubtitle =>
-      'Modifie ton consentement aux annonces personnalisées';
+      'Modifiez votre consentement aux annonces personnalisées';
 
   @override
   String get appearanceTitle => 'Apparence';
@@ -1240,18 +1240,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Premium le débloque pour de bon, sans publicité.';
 
   @override
-  String get shareFailed => 'Le partage a échoué. Réessaie.';
+  String get shareFailed => 'Le partage a échoué. Réessayez.';
 
   @override
   String get reminderPermissionDenied =>
-      'Les notifications de PlateSimple sont désactivées. Active-les dans les réglages pour recevoir des rappels.';
+      'Les notifications de PlateSimple sont désactivées. Activez-les dans les réglages pour recevoir des rappels.';
 
   @override
-  String get privacyPolicySubtitle => 'Comment PlateSimple traite tes données';
+  String get privacyPolicySubtitle => 'Comment PlateSimple traite vos données';
 
   @override
   String get foodSearchUnreachable =>
-      'Impossible de joindre la base de données alimentaire. Vérifie ta connexion et réessaie.';
+      'Impossible de joindre la base de données alimentaire. Vérifiez votre connexion et réessayez.';
 
   @override
   String get unitServing => 'Portion';

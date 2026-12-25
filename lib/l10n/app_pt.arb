@@ -379,7 +379,7 @@
   "sameAsYesterday": "Igual a ontem",
   "copyToToday": "Copiar para hoje",
   "copiedToToday": "{count, plural, =1{1 item copiado para hoje.} other{{count} itens copiados para hoje.}}",
-  "productWithoutCalories": "Este produto não tem calorias na base de dados. Copie-as da embalagem.",
+  "productWithoutCalories": "Este produto não tem calorias no banco de dados. Copie-as da embalagem.",
   "recipeWithoutWeight": "Os ingredientes desta receita ainda não têm peso. Edite primeiro a receita.",
   "backupCreate": "Fazer backup de tudo",
   "backupCreateSub": "Um arquivo com seu diário, alimentos, receitas e ajustes",
