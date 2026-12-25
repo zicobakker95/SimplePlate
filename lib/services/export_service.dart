@@ -51,31 +51,37 @@ class ExportService {
     return rows;
   }
 
+  /// The three tables of the diary, by the name of their file.
+  static Map<String, String> csvFiles({
+    required List<FoodEntry> entries,
+    required List<WeightEntry> weightLog,
+    required List<ActivityEntry> activities,
+  }) => {
+    'platesimple_food_log.csv': const ListToCsvConverter().convert(
+      foodRows(entries),
+    ),
+    'platesimple_weight_log.csv': _buildWeightCsv(weightLog),
+    'platesimple_activities.csv': _buildActivityCsv(activities),
+  };
+
   static Future<void> exportCsv({
     required List<FoodEntry> entries,
     required List<WeightEntry> weightLog,
     required List<ActivityEntry> activities,
     Rect? sharePositionOrigin,
   }) async {
-    final csv = const ListToCsvConverter().convert(foodRows(entries));
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/platesimple_food_log.csv');
-    await file.writeAsString(csv);
-
-    final weightCsv = _buildWeightCsv(weightLog);
-    final weightFile = File('${dir.path}/platesimple_weight_log.csv');
-    await weightFile.writeAsString(weightCsv);
-
-    final activityCsv = _buildActivityCsv(activities);
-    final activityFile = File('${dir.path}/platesimple_activities.csv');
-    await activityFile.writeAsString(activityCsv);
+    final files = csvFiles(
+      entries: entries,
+      weightLog: weightLog,
+      activities: activities,
+    );
+    for (final MapEntry(key: name, value: csv) in files.entries) {
+      await File('${dir.path}/$name').writeAsString(csv);
+    }
 
     await SharePlus.instance.share(ShareParams(
-      files: [
-        XFile(file.path),
-        XFile(weightFile.path),
-        XFile(activityFile.path),
-      ],
+      files: [for (final name in files.keys) XFile('${dir.path}/$name')],
       // The same in every language, and no text next to it, for the reason
       // [shareBackup] gives.
       subject: 'PlateSimple (CSV)',
@@ -110,12 +116,16 @@ class ExportService {
   }
 
   static Future<File> _backupFile(Backup backup) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/${backupName(backup)}');
+    return file.writeAsString(backup.encode());
+  }
+
+  static String backupName(Backup backup) {
     final day = (backup.createdAt ?? DateTime.now())
         .toIso8601String()
         .substring(0, 10);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/platesimple_backup_$day.json');
-    return file.writeAsString(backup.encode());
+    return 'platesimple_backup_$day.json';
   }
 
   static String _buildWeightCsv(List<WeightEntry> log) {

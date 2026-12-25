@@ -63,8 +63,7 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
     super.dispose();
   }
 
-  double _num(TextEditingController c) =>
-      parseDecimal(c.text) ?? 0;
+  double _num(TextEditingController c) => parseDecimal(c.text) ?? 0;
 
   Future<void> _log() async {
     final l10n = context.l10n;

@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
+import '../platform_caps.dart';
 import '../services/food_store.dart';
 import '../services/notification_service.dart';
 import '../services/subscription_service.dart';
@@ -302,29 +303,31 @@ class _DebugMenuScreenState extends State<DebugMenuScreen> {
             () => _run('Onboarding reset — restart the app', _resetOnboarding),
           ),
 
-          _header('Diagnostics'),
-          _tile(
-            'Force a test crash',
-            'Confirms Crashlytics is wired. Kills the app on purpose.',
-            Icons.bug_report_rounded,
-            () => _run('Crashing…', () async {
-              await FirebaseCrashlytics.instance
-                  .log('Deliberate crash from Debug Tools');
-              FirebaseCrashlytics.instance.crash();
-            }),
-          ),
-          _tile(
-            'Throw a caught exception',
-            'Non-fatal report — appears in Crashlytics without killing the app.',
-            Icons.report_gmailerrorred_rounded,
-            () => _run('Non-fatal recorded', () async {
-              await FirebaseCrashlytics.instance.recordError(
-                StateError('Debug Tools non-fatal test'),
-                StackTrace.current,
-                fatal: false,
-              );
-            }),
-          ),
+          if (PlatformCaps.firebase) ...[
+            _header('Diagnostics'),
+            _tile(
+              'Force a test crash',
+              'Confirms Crashlytics is wired. Kills the app on purpose.',
+              Icons.bug_report_rounded,
+              () => _run('Crashing…', () async {
+                await FirebaseCrashlytics.instance
+                    .log('Deliberate crash from Debug Tools');
+                FirebaseCrashlytics.instance.crash();
+              }),
+            ),
+            _tile(
+              'Throw a caught exception',
+              'Non-fatal report — appears in Crashlytics without killing the app.',
+              Icons.report_gmailerrorred_rounded,
+              () => _run('Non-fatal recorded', () async {
+                await FirebaseCrashlytics.instance.recordError(
+                  StateError('Debug Tools non-fatal test'),
+                  StackTrace.current,
+                  fatal: false,
+                );
+              }),
+            ),
+          ],
         ],
       ),
     );

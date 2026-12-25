@@ -66,36 +66,7 @@ class HistoryScreen extends StatelessWidget {
               child: Column(
                 children: [
                   FadeSlideIn(
-                    child: ListenableBuilder(
-                      // AdService too: a rewarded day-unlock has to swap the
-                      // teaser for the real card immediately, without a
-                      // restart.
-                      listenable: Listenable.merge([
-                        SubscriptionService.instance,
-                        AdService.instance,
-                      ]),
-                      builder: (context, _) {
-                        final unlocked =
-                            SubscriptionService.instance.isPremium ||
-                            AdService.instance.isUnlocked(
-                              AdService.insightsUnlockKey,
-                            );
-                        return AnimatedSwitcher(
-                          duration: Pt.slow,
-                          child: unlocked
-                              ? _WeeklySummaryCard(
-                                  key: const ValueKey('summary'),
-                                  store: store,
-                                  goals: goals,
-                                  temporary:
-                                      !SubscriptionService.instance.isPremium,
-                                )
-                              : const _WeeklyInsightsTeaser(
-                                  key: ValueKey('teaser'),
-                                ),
-                        );
-                      },
-                    ),
+                    child: WeeklyInsights(store: store, goals: goals),
                   ),
                   const SizedBox(height: 14),
                   // Weight trend: Premium, with a locked preview otherwise.
@@ -104,7 +75,11 @@ class HistoryScreen extends StatelessWidget {
                   // Monthly calendar heatmap
                   FadeSlideIn(
                     index: 2,
-                    child: _CalendarHeatmap(store: store, goals: goals),
+                    child: CalendarHeatmap(
+                      store: store,
+                      goals: goals,
+                      onDay: (day) => showDaySheet(context, day),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   const FadeSlideIn(index: 3, child: ReportTile()),
@@ -447,6 +422,40 @@ Future<void> _unlockInsightsWithAd(BuildContext context) async {
   );
 }
 
+/// The last seven days, or what Premium would show here.
+class WeeklyInsights extends StatelessWidget {
+  const WeeklyInsights({super.key, required this.store, required this.goals});
+
+  final FoodStore store;
+  final NutritionGoals goals;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    // AdService too: a rewarded day-unlock has to swap the teaser for the
+    // real card immediately, without a restart.
+    listenable: Listenable.merge([
+      SubscriptionService.instance,
+      AdService.instance,
+    ]),
+    builder: (context, _) {
+      final premium = SubscriptionService.instance.isPremium;
+      final unlocked =
+          premium || AdService.instance.isUnlocked(AdService.insightsUnlockKey);
+      return AnimatedSwitcher(
+        duration: Pt.slow,
+        child: unlocked
+            ? _WeeklySummaryCard(
+                key: const ValueKey('summary'),
+                store: store,
+                goals: goals,
+                temporary: !premium,
+              )
+            : const _WeeklyInsightsTeaser(key: ValueKey('teaser')),
+      );
+    },
+  );
+}
+
 class _WeeklyInsightsTeaser extends StatelessWidget {
   const _WeeklyInsightsTeaser({super.key});
 
@@ -707,16 +716,24 @@ class _WeeklySummaryCard extends StatelessWidget {
 }
 
 /// Monthly calendar grid colour-coded by calorie adherence.
-class _CalendarHeatmap extends StatefulWidget {
-  const _CalendarHeatmap({required this.store, required this.goals});
+class CalendarHeatmap extends StatefulWidget {
+  const CalendarHeatmap({
+    super.key,
+    required this.store,
+    required this.goals,
+    required this.onDay,
+  });
   final FoodStore store;
   final NutritionGoals goals;
 
+  /// Opens a day that was picked.
+  final ValueChanged<DateTime> onDay;
+
   @override
-  State<_CalendarHeatmap> createState() => _CalendarHeatmapState();
+  State<CalendarHeatmap> createState() => _CalendarHeatmapState();
 }
 
-class _CalendarHeatmapState extends State<_CalendarHeatmap> {
+class _CalendarHeatmapState extends State<CalendarHeatmap> {
   late DateTime _month;
 
   /// +1 when moving forward in time, -1 back: the grid slides that way.
@@ -793,9 +810,8 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
           cellColor = adherenceColor(p, cals, goal);
         }
 
-        // Any non-future day opens its editable day sheet.
         return Pressable(
-          onTap: isFuture ? null : () => showDaySheet(context, date),
+          onTap: isFuture ? null : () => widget.onDay(date),
           enabled: !isFuture,
           pressedScale: 0.85,
           semanticLabel: [

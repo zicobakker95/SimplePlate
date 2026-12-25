@@ -18,7 +18,10 @@ import '../premium/premium_screen.dart';
 /// The way to the [ReportScreen] in the history. Without Premium it says what
 /// a report is and opens the Premium screen.
 class ReportTile extends StatelessWidget {
-  const ReportTile({super.key});
+  const ReportTile({super.key, this.onOpen});
+
+  /// Opens the report somewhere else than on a screen of its own.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -39,11 +42,17 @@ class ReportTile extends StatelessWidget {
           subtitle: l10n.reportSub,
           subtitleMaxLines: 9,
           trailing: Icon(Icons.chevron_right_rounded, color: p.textFaint),
-          onTap: () => premium
-              ? Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const ReportScreen()))
-              : PremiumScreen.show(context, source: 'report'),
+          onTap: () {
+            if (!premium) {
+              PremiumScreen.show(context, source: 'report');
+            } else if (onOpen case final open?) {
+              open();
+            } else {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const ReportScreen()));
+            }
+          },
         ),
       );
     },
@@ -71,18 +80,13 @@ class _ReportScreenState extends State<ReportScreen> {
       period: _period,
       now: DateTime.now(),
     );
-    final adult = !(store.userProfile?.isMinor ?? false);
-    final nutrients = report.nutrients.values.any((t) => !t.isUnknown);
+    final parts = ReportParts(l10n, store, report);
     final cards = [
-      _AverageCard(report: report, goals: store.goals),
-      _MealsCard(report: report),
-      _WeekdaysCard(report: report, goal: store.goals.dailyCalories),
-      if (nutrients)
-        _ReportCard(
-          title: l10n.nutrientsTitle,
-          child: NutrientTotals(totals: report.nutrients, reference: adult),
-        ),
-      if (report.foods.isNotEmpty) _FoodsCard(report: report),
+      parts.average,
+      parts.meals,
+      parts.weekdays,
+      ?parts.nutrients,
+      ?parts.foods,
     ];
 
     return Scaffold(
@@ -90,12 +94,7 @@ class _ReportScreenState extends State<ReportScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32).capped(context),
         children: [
-          PtSegmented<ReportPeriod>(
-            segments: [
-              PtSegment(ReportPeriod.month, l10n.weightTrendDays(30)),
-              PtSegment(ReportPeriod.quarter, l10n.reportMonths(3)),
-              PtSegment(ReportPeriod.year, l10n.reportMonths(12)),
-            ],
+          ReportPeriodPicker(
             selected: _period,
             onChanged: (v) => setState(() => _period = v),
           ),
@@ -123,6 +122,48 @@ class _ReportScreenState extends State<ReportScreen> {
       ),
     );
   }
+}
+
+class ReportPeriodPicker extends StatelessWidget {
+  const ReportPeriodPicker({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+  final ReportPeriod selected;
+  final ValueChanged<ReportPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) => PtSegmented<ReportPeriod>(
+    segments: [
+      PtSegment(ReportPeriod.month, context.l10n.weightTrendDays(30)),
+      PtSegment(ReportPeriod.quarter, context.l10n.reportMonths(3)),
+      PtSegment(ReportPeriod.year, context.l10n.reportMonths(12)),
+    ],
+    selected: selected,
+    onChanged: onChanged,
+  );
+}
+
+/// The cards of a report, for one column or for more.
+class ReportParts {
+  ReportParts(AppLocalizations l10n, FoodStore store, Report report)
+    : average = _AverageCard(report: report, goals: store.goals),
+      meals = _MealsCard(report: report),
+      weekdays = _WeekdaysCard(report: report, goal: store.goals.dailyCalories),
+      nutrients = report.nutrients.values.any((t) => !t.isUnknown)
+          ? _ReportCard(
+              title: l10n.nutrientsTitle,
+              child: NutrientTotals(
+                totals: report.nutrients,
+                reference: !(store.userProfile?.isMinor ?? false),
+              ),
+            )
+          : null,
+      foods = report.foods.isEmpty ? null : _FoodsCard(report: report);
+
+  final Widget average, meals, weekdays;
+  final Widget? nutrients, foods;
 }
 
 class _ReportCard extends StatelessWidget {

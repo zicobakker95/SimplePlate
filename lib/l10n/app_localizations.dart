@@ -3152,6 +3152,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A report needs at least 3 days with food in your diary, not counting today.'**
   String get reportEmptyBody;
+
+  /// No description provided for @macSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get macSettings;
+
+  /// No description provided for @macPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get macPreviousDay;
+
+  /// No description provided for @macNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get macNextDay;
+
+  /// No description provided for @macSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by food or barcode'**
+  String get macSearchHint;
+
+  /// No description provided for @macSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Open Food Facts or type a barcode.\nFoods you log will show up here.'**
+  String get macSearchEmpty;
+
+  /// No description provided for @macBarcodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a barcode'**
+  String get macBarcodeTitle;
+
+  /// No description provided for @macBarcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits under the bars'**
+  String get macBarcodeHint;
+
+  /// No description provided for @macBarcodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the digits under the bars and press Return. A USB scanner works too.'**
+  String get macBarcodeBody;
+
+  /// No description provided for @macBarcodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A barcode has 8, 12, 13 or 14 digits. Check the number and try again.'**
+  String get macBarcodeInvalid;
+
+  /// No description provided for @macBarcodeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time you enter {code}, this food comes up.'**
+  String macBarcodeKept(String code);
+
+  /// No description provided for @macChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get macChoose;
+
+  /// No description provided for @macAddAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as last time'**
+  String get macAddAgain;
+
+  /// No description provided for @macBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get macBack;
+
+  /// No description provided for @macMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {meal}'**
+  String macMoveTo(String meal);
+
+  /// No description provided for @macShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String macShowAll(int count);
+
+  /// No description provided for @macNoRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet. Put together what you cook often and log it as one food.'**
+  String get macNoRecipes;
+
+  /// No description provided for @macWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, clean calorie tracking.\nYour whole day in one window. No clutter.'**
+  String get macWelcome;
+
+  /// No description provided for @macSubsRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions renew automatically. Cancel anytime in the App Store.'**
+  String get macSubsRenew;
+
+  /// No description provided for @macAppearanceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your Mac\'s setting or pick a look.'**
+  String get macAppearanceSub;
+
+  /// No description provided for @macReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to add it to your diary.'**
+  String get macReminderBody;
+
+  /// No description provided for @macRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for PlateSimple. Turn them on in System Settings to get reminders.'**
+  String get macRemindersOff;
+
+  /// No description provided for @macOpenSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open System Settings'**
+  String get macOpenSystemSettings;
+
+  /// No description provided for @macPremiumEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'One subscription for your iPhone, iPad and Mac.'**
+  String get macPremiumEverywhere;
+
+  /// No description provided for @macManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get macManageSubscription;
+
+  /// No description provided for @macExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved'**
+  String get macExportSaved;
+
+  /// No description provided for @macExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the export. Please try again.'**
+  String get macExportFailed;
+
+  /// No description provided for @macSaveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save here'**
+  String get macSaveHere;
+
+  /// No description provided for @macTrialDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day free} other{{count} days free}}'**
+  String macTrialDays(int count);
+
+  /// No description provided for @macUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving?'**
+  String get macUnsavedTitle;
+
+  /// No description provided for @macUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered here will be lost.'**
+  String get macUnsavedBody;
+
+  /// No description provided for @macDontSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get macDontSave;
 }
 
 class _AppLocalizationsDelegate

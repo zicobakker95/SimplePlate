@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../platform_caps.dart';
+
 typedef WidgetMacro = ({double eaten, int goal});
 
 /// One day as the home screen widget shows it. The same sums as Today:
@@ -72,6 +74,7 @@ class WidgetService {
   bool get _isIPhone => defaultTargetPlatform == TargetPlatform.iOS;
 
   Future<void> update(WidgetDay day) async {
+    if (!PlatformCaps.homeWidget) return;
     try {
       if (_isIPhone) {
         await _iPhone.invokeMethod<void>('save', jsonEncode(day));
@@ -100,6 +103,7 @@ class WidgetService {
   /// Runs [onLog] when the widget's "log food" button opened the app, and each
   /// time it is tapped while the app is running. Call the result to stop.
   VoidCallback listen(VoidCallback onLog) {
+    if (!PlatformCaps.homeWidget) return () {};
     void open(Uri? link) {
       if (link?.host == 'log') onLog();
     }

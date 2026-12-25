@@ -6,8 +6,10 @@ import '../../l10n/l10n.dart';
 import '../../models/food_entry.dart';
 import '../../models/food_item.dart';
 import '../../models/nutrient_facts.dart';
+import '../../platform_caps.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../ui/widgets/unsaved_work.dart';
 import '../../utils/number_input.dart';
 import '../../widgets/nutrient_facts.dart';
 import 'food_detail_screen.dart';
@@ -188,6 +190,11 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     }
     await store.addCustomFood(item);
     if (!mounted) return;
+    // On the Mac this is a dialog over the panel that takes it from here.
+    if (PlatformCaps.desktop) {
+      Navigator.of(context).pop(item);
+      return;
+    }
     setState(() => _saving = false);
 
     // Replace this screen with FoodDetailScreen so the user logs a serving
@@ -212,11 +219,13 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     IconData? icon,
     Color? iconColor,
     FormFieldValidator<String>? validator,
+    bool autofocus = false,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextFormField(
         controller: ctrl,
+        autofocus: autofocus,
         maxLength: maxLength,
         textCapitalization: decimal
             ? TextCapitalization.none
@@ -247,15 +256,53 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     );
   }
 
+  /// One field under the other, or two next to each other on the Mac.
+  List<Widget> _pairs(List<Widget> fields) => [
+    if (!PlatformCaps.desktop)
+      ...fields
+    else
+      for (var i = 0; i < fields.length; i += 2)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: fields[i]),
+            const SizedBox(width: 12),
+            Expanded(
+              child: i + 1 < fields.length
+                  ? fields[i + 1]
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+  ];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedWork(
+    work: () => [
+      for (final field in [
+        _nameCtrl,
+        _brandCtrl,
+        _calCtrl,
+        _proteinCtrl,
+        _carbCtrl,
+        _fatCtrl,
+        _servingCtrl,
+        ..._factCtrls.values,
+      ])
+        field.text,
+    ],
+    child: _form(context),
+  );
+
+  Widget _form(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
     return Scaffold(
-      appBar: AppBar(
-        title: OneLine(
-          widget.food == null ? l10n.createCustomFoodTitle : l10n.editFoodTitle,
-        ),
+      appBar: ptPageBar(
+        context,
+        title: widget.food == null
+            ? l10n.createCustomFoodTitle
+            : l10n.editFoodTitle,
       ),
       body: Form(
         key: _formKey,
@@ -286,19 +333,22 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
                         style: PtText.small(color: p.textMuted),
                       ),
                       const SizedBox(height: 10),
-                      _field(
-                        l10n.foodNameLabel,
-                        _nameCtrl,
-                        decimal: false,
-                        icon: Icons.restaurant_rounded,
-                      ),
-                      _field(
-                        l10n.brandOptional,
-                        _brandCtrl,
-                        required: false,
-                        decimal: false,
-                        icon: Icons.storefront_outlined,
-                      ),
+                      ..._pairs([
+                        _field(
+                          l10n.foodNameLabel,
+                          _nameCtrl,
+                          decimal: false,
+                          icon: Icons.restaurant_rounded,
+                          autofocus: PlatformCaps.desktop,
+                        ),
+                        _field(
+                          l10n.brandOptional,
+                          _brandCtrl,
+                          required: false,
+                          decimal: false,
+                          icon: Icons.storefront_outlined,
+                        ),
+                      ]),
                     ],
                   ),
                 ),
@@ -328,34 +378,36 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      _field(
-                        l10n.fieldCalories,
-                        _calCtrl,
-                        suffix: 'kcal',
-                        icon: Icons.local_fire_department_rounded,
-                        iconColor: p.fresh,
-                      ),
-                      _field(
-                        l10n.fieldProtein,
-                        _proteinCtrl,
-                        suffix: 'g',
-                        icon: Icons.circle,
-                        iconColor: p.protein,
-                      ),
-                      _field(
-                        l10n.fieldCarbohydrates,
-                        _carbCtrl,
-                        suffix: 'g',
-                        icon: Icons.circle,
-                        iconColor: p.carbs,
-                      ),
-                      _field(
-                        l10n.fieldFat,
-                        _fatCtrl,
-                        suffix: 'g',
-                        icon: Icons.circle,
-                        iconColor: p.fat,
-                      ),
+                      ..._pairs([
+                        _field(
+                          l10n.fieldCalories,
+                          _calCtrl,
+                          suffix: 'kcal',
+                          icon: Icons.local_fire_department_rounded,
+                          iconColor: p.fresh,
+                        ),
+                        _field(
+                          l10n.fieldProtein,
+                          _proteinCtrl,
+                          suffix: 'g',
+                          icon: Icons.circle,
+                          iconColor: p.protein,
+                        ),
+                        _field(
+                          l10n.fieldCarbohydrates,
+                          _carbCtrl,
+                          suffix: 'g',
+                          icon: Icons.circle,
+                          iconColor: p.carbs,
+                        ),
+                        _field(
+                          l10n.fieldFat,
+                          _fatCtrl,
+                          suffix: 'g',
+                          icon: Icons.circle,
+                          iconColor: p.fat,
+                        ),
+                      ]),
                       const SizedBox(height: 6),
                       // Optional, and the only way a custom food can show
                       // servings -- scanned foods get this from Open Food Facts.
@@ -391,13 +443,15 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
                         style: PtText.small(color: p.textMuted),
                       ),
                       const SizedBox(height: 8),
-                      for (final n in Nutrient.values)
-                        _field(
-                          n.label(l10n),
-                          _factCtrls[n]!,
-                          suffix: 'g',
-                          validator: (v) => _factError(n, v),
-                        ),
+                      ..._pairs([
+                        for (final n in Nutrient.values)
+                          _field(
+                            n.label(l10n),
+                            _factCtrls[n]!,
+                            suffix: 'g',
+                            validator: (v) => _factError(n, v),
+                          ),
+                      ]),
                     ],
                   ),
                 ),
@@ -410,7 +464,9 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.barcodeKept(code),
+                        PlatformCaps.desktop
+                            ? l10n.macBarcodeKept(code)
+                            : l10n.barcodeKept(code),
                         style: PtText.small(color: p.textMuted),
                       ),
                     ),
@@ -421,23 +477,13 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        left: false,
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Pt.gutter,
-            8,
-            Pt.gutter,
-            12,
-          ).capped(context),
-          child: PtButton(
-            label: widget.food == null ? l10n.saveAndLog : l10n.save,
-            icon: Icons.check_rounded,
-            expand: true,
-            loading: _saving,
-            onPressed: _saving ? null : _save,
-          ),
+      bottomNavigationBar: PtPageFooter(
+        child: PtButton(
+          label: widget.food == null ? l10n.saveAndLog : l10n.save,
+          icon: Icons.check_rounded,
+          expand: true,
+          loading: _saving,
+          onPressed: _saving ? null : _save,
         ),
       ),
     );

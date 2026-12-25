@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../platform_caps.dart';
 import '../theme/plate_theme.dart';
+import 'default_action.dart';
 import 'pressable.dart';
 
 enum PtButtonTone {
@@ -88,7 +90,8 @@ class PtButton extends StatelessWidget {
         fg = const Color(0xFF3A2606);
     }
 
-    final hPad = compact ? 16.0 : 22.0;
+    final desk = PlatformCaps.desktop;
+    final hPad = compact ? Pt.desk(16, 14) : Pt.desk(22, 18);
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -100,8 +103,8 @@ class PtButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
           )
         else if (icon != null)
-          Icon(icon, size: 20, color: fg),
-        if (loading || icon != null) const SizedBox(width: 8),
+          Icon(icon, size: Pt.desk(20, 18), color: fg),
+        if (loading || icon != null) SizedBox(width: Pt.desk(8, 6)),
         Flexible(
           child: Text(
             label,
@@ -110,26 +113,32 @@ class PtButton extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: PtText.button(
               color: fg,
-            ).copyWith(fontSize: compact ? 14.5 : 16),
+            ).copyWith(fontSize: compact ? Pt.desk(14.5, 13) : Pt.desk(16, 14)),
           ),
         ),
       ],
     );
 
-    return Pressable(
+    final button = Pressable(
       onTap: enabled ? onPressed : null,
       enabled: enabled,
       haptic: haptic,
       pressedScale: 0.96,
       semanticLabel: null,
+      shape: tone == PtButtonTone.primary || tone == PtButtonTone.premium
+          ? PressShape.filledPill
+          : PressShape.pill,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: compact ? Pt.tap : 54,
+          minHeight: compact ? Pt.desk(Pt.tap, 32) : Pt.desk(54, 40),
           minWidth: Pt.tap,
         ),
         child: Container(
           width: expand ? double.infinity : null,
-          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: hPad,
+            vertical: Pt.desk(10, 6),
+          ),
           decoration: BoxDecoration(
             color: gradient == null ? bg : null,
             gradient: gradient,
@@ -139,8 +148,8 @@ class PtButton extends StatelessWidget {
                 ? [
                     BoxShadow(
                       color: accent.withValues(alpha: 0.28),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      blurRadius: Pt.desk(14, 8),
+                      offset: Offset(0, Pt.desk(6, 3)),
                     ),
                   ]
                 : null,
@@ -149,6 +158,13 @@ class PtButton extends StatelessWidget {
         ),
       ),
     );
+    final main =
+        tone == PtButtonTone.primary ||
+        tone == PtButtonTone.premium ||
+        tone == PtButtonTone.danger;
+    return desk && main
+        ? DefaultAction(onPressed: enabled ? onPressed : null, child: button)
+        : button;
   }
 
   static Color _darken(Color c) {
@@ -184,6 +200,8 @@ class PtIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final bg = background ?? p.surface;
+    final desk = PlatformCaps.desktop;
+    final size = desk ? (this.size * 0.76).roundToDouble() : this.size;
     return Tooltip(
       message: tooltip,
       child: Pressable(
@@ -191,9 +209,10 @@ class PtIconButton extends StatelessWidget {
         enabled: onPressed != null,
         pressedScale: 0.88,
         semanticLabel: tooltip,
+        shape: PressShape.pill,
         child: SizedBox(
-          width: Pt.tap,
-          height: Pt.tap,
+          width: desk ? size : Pt.tap,
+          height: desk ? size : Pt.tap,
           child: Center(
             child: Container(
               width: size,
@@ -206,7 +225,11 @@ class PtIconButton extends StatelessWidget {
                     ? Border.all(color: p.border)
                     : null,
               ),
-              child: Icon(icon, size: iconSize, color: color ?? p.text),
+              child: Icon(
+                icon,
+                size: desk ? (iconSize * 0.84).roundToDouble() : iconSize,
+                color: color ?? p.text,
+              ),
             ),
           ),
         ),

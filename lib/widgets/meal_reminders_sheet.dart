@@ -1,4 +1,3 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +7,7 @@ import '../models/meal_reminders.dart';
 import '../services/food_store.dart';
 import '../services/notification_service.dart';
 import '../ui/kit.dart';
+import '../utils/system_settings.dart';
 import 'time_tile.dart';
 
 /// Opens the sheet with a switch and a time for every meal.
@@ -77,7 +77,7 @@ class _MealRemindersState extends State<_MealReminders> {
 
   Future<void> _pickTime(MealType meal, TimeOfDay from) async {
     final store = context.read<FoodStore>();
-    final picked = await showTimePicker(context: context, initialTime: from);
+    final picked = await pickTime(context, from);
     if (picked == null) return;
     await store.setMealReminders(
       (store.mealReminders ?? MealReminders()).change(
@@ -132,16 +132,15 @@ class _MealRemindersState extends State<_MealReminders> {
         const SizedBox(height: 4),
         if (_refused) ...[
           Text(
-            l10n.reminderPermissionDenied,
+            l10n.notificationsOff,
             style: PtText.small(color: p.dangerInk),
           ),
           const SizedBox(height: 10),
           PtButton(
-            label: l10n.openSettings,
+            label: l10n.openNotifications,
             icon: Icons.settings_rounded,
             tone: PtButtonTone.soft,
-            onPressed: () =>
-                AppSettings.openAppSettings(type: AppSettingsType.notification),
+            onPressed: openNotificationSettings,
           ),
         ] else
           Text(l10n.mealRemindersNote, style: PtText.small(color: p.textMuted)),

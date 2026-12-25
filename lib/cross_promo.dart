@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'l10n/l10n.dart';
+import 'platform_caps.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,11 +21,11 @@ class ZibaApp {
   const ZibaApp(this.id, this.name, this.tagline, this.appleId, this.androidId,
       this.icon, this.color, this.group);
 
-  /// The App Store on iOS, Play everywhere else. An app with no App Store
-  /// listing is never shown on iOS ([zibaAppsFor]), so the Play fallback
-  /// only ever serves Android.
+  /// The App Store on iOS and the Mac, Play everywhere else. An app with no
+  /// App Store listing is never shown there ([zibaAppsFor]), so the Play
+  /// fallback only ever serves Android.
   String get storeUrl =>
-      defaultTargetPlatform == TargetPlatform.iOS && appleId.isNotEmpty
+      PlatformCaps.appleStore && appleId.isNotEmpty
           ? 'https://apps.apple.com/app/id$appleId'
           : 'https://play.google.com/store/apps/details?id=$androidId';
 
@@ -90,21 +91,22 @@ const List<ZibaApp> kZibaApps = [
 ];
 
 /// The apps to list: everything but [selfId], in [group] when one is given,
-/// and on iOS only those with an App Store listing (an iPhone user is never
-/// sent to Google Play).
+/// and on iOS and the Mac only those with an App Store listing (an iPhone
+/// user is never sent to Google Play).
 List<ZibaApp> zibaAppsFor(
     {required String selfId, ZibaGroup? group, TargetPlatform? platform}) {
-  final ios = (platform ?? defaultTargetPlatform) == TargetPlatform.iOS;
+  final store = platform ?? defaultTargetPlatform;
+  final apple = store == TargetPlatform.iOS || store == TargetPlatform.macOS;
   return [
     for (final a in kZibaApps)
       if (a.id != selfId &&
           (group == null || a.group == group) &&
-          (ios ? a.appleId.isNotEmpty : a.androidId.isNotEmpty))
+          (apple ? a.appleId.isNotEmpty : a.androidId.isNotEmpty))
         a,
   ];
 }
 
-/// Opens PlateSimple's store page (App Store on iOS, Play on Android) so the
+/// Opens PlateSimple's store page (App Store or Google Play) so the
 /// user can leave a review. Never throws.
 Future<void> openSelfStoreListing({InAppReview? review}) async {
   try {

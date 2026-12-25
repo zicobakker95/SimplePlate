@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform_caps.dart';
+
 /// Server-tunable ad settings, backed by Firebase Remote Config.
 ///
 /// Ad load trades revenue against retention, and the only honest way to find
@@ -151,14 +153,16 @@ class AdConfig {
       _bool(kLogInterstitialOncePerSession);
 
   /// Kill switch for banners on the reading screens.
-  bool get bannerEnabled => _bool(kBannerEnabled);
+  bool get bannerEnabled => PlatformCaps.ads && _bool(kBannerEnabled);
 
-  bool get scannerRewardedEnabled => _bool(kScannerRewardedEnabled);
+  bool get scannerRewardedEnabled =>
+      PlatformCaps.ads && _bool(kScannerRewardedEnabled);
 
   int get scannerUnlockDays =>
       _int(kScannerUnlockDays).clamp(1, maxScannerUnlockDays);
 
-  bool get insightsRewardedEnabled => _bool(kInsightsRewardedEnabled);
+  bool get insightsRewardedEnabled =>
+      PlatformCaps.ads && _bool(kInsightsRewardedEnabled);
 
   int get insightsUnlockDays =>
       _int(kInsightsUnlockDays).clamp(1, maxScannerUnlockDays);

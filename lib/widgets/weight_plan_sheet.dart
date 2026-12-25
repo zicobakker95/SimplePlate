@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
 import '../models/user_profile.dart';
 import '../models/weight_plan.dart';
+import '../platform_caps.dart';
 import '../screens/goals/tdee_calculator_sheet.dart';
 import '../services/food_store.dart';
 import '../services/subscription_service.dart';
@@ -208,17 +209,22 @@ class _PlanFormState extends State<_PlanForm> {
     );
   }
 
-  Widget _field(TextEditingController ctrl, String label, IconData icon) =>
-      TextField(
-        controller: ctrl,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          labelText: label,
-          suffixText: _unit.symbol,
-          prefixIcon: Icon(icon),
-        ),
-        onChanged: (_) => setState(() {}),
-      );
+  Widget _field(
+    TextEditingController ctrl,
+    String label,
+    IconData icon, {
+    bool autofocus = false,
+  }) => TextField(
+    controller: ctrl,
+    autofocus: autofocus,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(
+      labelText: label,
+      suffixText: _unit.symbol,
+      prefixIcon: Icon(icon),
+    ),
+    onChanged: (_) => setState(() {}),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +239,12 @@ class _PlanFormState extends State<_PlanForm> {
       children: [
         _field(_nowCtrl, l10n.targetWeightNow, Icons.monitor_weight_outlined),
         const SizedBox(height: 12),
-        _field(_targetCtrl, l10n.targetWeight, Icons.flag_outlined),
+        _field(
+          _targetCtrl,
+          l10n.targetWeight,
+          Icons.flag_outlined,
+          autofocus: PlatformCaps.desktop && _old == null,
+        ),
         AnimatedSize(
           duration: Pt.base,
           curve: Pt.ease,

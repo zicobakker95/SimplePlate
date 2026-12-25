@@ -17,6 +17,7 @@ import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../models/weight_plan.dart';
 import '../models/meal_reminders.dart';
+import '../platform_caps.dart';
 import '../utils/energy_math.dart';
 import '../utils/weight_math.dart';
 import 'analytics_service.dart';
@@ -404,7 +405,7 @@ class FoodStore extends ChangeNotifier {
   /// changed. Called after any change to the entries.
   void _pushDays(Iterable<DateTime> days) {
     _pushWidgetTotals();
-    if (!_storage.healthSyncEnabled) return;
+    if (!healthSyncEnabled) return;
     final sent = <String>{};
     for (final d in days) {
       if (!sent.add(_dayKey(d))) continue;
@@ -717,7 +718,8 @@ class FoodStore extends ChangeNotifier {
   }
 
   // --- Health sync (Premium) ---
-  bool get healthSyncEnabled => _storage.healthSyncEnabled;
+  bool get healthSyncEnabled =>
+      PlatformCaps.health && _storage.healthSyncEnabled;
 
   Future<void> setHealthSyncEnabled(bool enabled) async {
     await _storage.setHealthSyncEnabled(enabled);
@@ -729,7 +731,7 @@ class FoodStore extends ChangeNotifier {
   /// has turned that on. Fire-and-forget, like the widget: the log must
   /// never wait on, or fail because of, a health store.
   void _pushHealthTotals() {
-    if (!_storage.healthSyncEnabled) return;
+    if (!healthSyncEnabled) return;
     final now = DateTime.now();
     HealthSyncService.instance.onDayChanged(now, entriesForDay(now));
   }

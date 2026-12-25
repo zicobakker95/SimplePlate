@@ -1,4 +1,3 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +6,7 @@ import '../models/fast.dart';
 import '../services/food_store.dart';
 import '../services/notification_service.dart';
 import '../ui/kit.dart';
+import '../utils/system_settings.dart';
 import 'fasting_sheet.dart';
 
 /// Turns the fasting timer on and off, with its goal.
@@ -125,17 +125,15 @@ class _FastingSettingState extends State<FastingSetting> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.reminderPermissionDenied,
+                        l10n.notificationsOff,
                         style: PtText.small(color: p.dangerInk),
                       ),
                       const SizedBox(height: 10),
                       PtButton(
-                        label: l10n.openSettings,
+                        label: l10n.openNotifications,
                         icon: Icons.settings_rounded,
                         tone: PtButtonTone.soft,
-                        onPressed: () => AppSettings.openAppSettings(
-                          type: AppSettingsType.notification,
-                        ),
+                        onPressed: openNotificationSettings,
                       ),
                     ],
                   ),

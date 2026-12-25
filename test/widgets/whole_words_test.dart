@@ -71,6 +71,17 @@ void main() {
     expect(tester.getSize(find.byType(WholeWords)).height, lessThan(7));
   });
 
+  // The engine takes a sentence without spaces for one word.
+  testWidgets(
+    'wraps a Chinese sentence on the Mac instead of shrinking it',
+    (tester) async {
+      const sentence = '看看一天下來總共攝取了多少膳食纖維、糖、飽和脂肪和鹽。';
+      expect(await fontSizeAt(tester, 200, text: sentence), 15);
+      expect(await fontSizeAt(tester, 30, text: '膳食纖維'), lessThan(15));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('survives no text and no width', (tester) async {
     await fontSizeAt(tester, 0);
     expect(tester.takeException(), isNull);

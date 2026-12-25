@@ -5,11 +5,14 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
+import '../../platform_caps.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
+import '../../widgets/field_pairs.dart';
 import '../../widgets/restore_sheet.dart';
-import '../home/home_shell.dart';
+import '../home/app_home.dart';
+import '../mac/mac_onboarding.dart';
 
 enum _GoalMode { manual, percentages, macrosToCalories }
 
@@ -23,6 +26,10 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
   int _page = 0;
+
+  /// The Mac's two steps share one frame, and the goals stay filled in when
+  /// somebody goes back.
+  final _goalsPage = GlobalKey<_GoalsPageState>();
 
   // Goal inputs — updated by _GoalsPage via callback
   int _calories = 2000;
@@ -82,11 +89,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     Navigator.of(
       context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
+    ).pushReplacement(
+      PlatformCaps.desktop
+          ? PageRouteBuilder(
+              transitionDuration: context.reduceMotion ? Duration.zero : Pt.slow,
+              pageBuilder: (_, _, _) => appHome(),
+              transitionsBuilder: (_, fade, _, child) =>
+                  FadeTransition(opacity: fade, child: child),
+            )
+          : MaterialPageRoute(builder: (_) => appHome()),
+    );
+  }
+
+  /// A Mac asks for notifications when a reminder is turned on, so there is
+  /// no page about them.
+  Widget _window() {
+    final l10n = context.l10n;
+    void goTo(int page) => setState(() => _page = page);
+    return MacOnboarding(
+      step: _page,
+      steps: 2,
+      onBack: _page == 0 ? null : () => goTo(0),
+      picture: _page == 0
+          ? const _PlatingHero()
+          : MacGoalsPlate(
+              NutritionGoals(
+                dailyCalories: _calories,
+                proteinGrams: _protein,
+                carbsGrams: _carbs,
+                fatGrams: _fat,
+              ),
+            ),
+      title: _page == 0 ? l10n.welcomeTitle : l10n.onbSetGoalsTitle,
+      body: _page == 0 ? l10n.macWelcome : l10n.onbSetGoalsSubtitle,
+      actions: _page == 0
+          ? [
+              PtButton(
+                label: l10n.getStarted,
+                icon: Icons.arrow_forward_rounded,
+                expand: true,
+                onPressed: () => goTo(1),
+              ),
+              PtButton(
+                key: const Key('onboarding_restore'),
+                label: l10n.backupRestore,
+                tone: PtButtonTone.ghost,
+                expand: true,
+                onPressed: () async {
+                  final restored = await restoreBackup(context);
+                  if (restored == null || !mounted) return;
+                  restored.settings?.goals == null ? goTo(1) : _openApp();
+                },
+              ),
+            ]
+          : [
+              PtButton(
+                label: l10n.letsGo,
+                icon: Icons.restaurant_rounded,
+                expand: true,
+                onPressed: () => _goalsPage.currentState?._continue(),
+              ),
+            ],
+      child: Visibility(
+        visible: _page == 1,
+        maintainState: true,
+        child: _GoalsPage(
+          key: _goalsPage,
+          onChanged: (c, p, carbs, f) => setState(() {
+            _calories = c;
+            _protein = p;
+            _carbs = carbs;
+            _fat = f;
+          }),
+          onNext: _finish,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformCaps.desktop) return _window();
     final p = context.pal;
     return Scaffold(
       body: SafeArea(
@@ -265,7 +348,7 @@ class _PlatingHero extends StatelessWidget {
 }
 
 class _GoalsPage extends StatefulWidget {
-  const _GoalsPage({required this.onChanged, required this.onNext});
+  const _GoalsPage({super.key, required this.onChanged, required this.onNext});
   final void Function(int c, int p, int carbs, int f) onChanged;
   final VoidCallback onNext;
 
@@ -466,10 +549,22 @@ class _GoalsPageState extends State<_GoalsPage> {
     );
   }
 
-  Widget _pctHint(String text, Color color) => Padding(
-    padding: const EdgeInsets.only(left: 12, bottom: 2),
-    child: Text(text, style: PtText.tiny(color: color)),
+  /// A field of the percentage mode with what it comes to below it.
+  Widget _pctField(Widget field, String hint, Color ink) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      field,
+      Padding(
+        padding: const EdgeInsets.only(left: 12, bottom: 2),
+        child: Text(hint, style: PtText.tiny(color: ink)),
+      ),
+    ],
   );
+
+  /// Two fields next to each other leave no room for the whole word.
+  String get _carbsLabel => PlatformCaps.desktop
+      ? context.l10n.macroCarbs
+      : context.l10n.fieldCarbohydrates;
 
   Widget _pctSumIndicator() {
     final l10n = context.l10n;
@@ -504,8 +599,116 @@ class _GoalsPageState extends State<_GoalsPage> {
     );
   }
 
+  /// How the goals are given, and the fields for it.
+  List<Widget> _inputs() {
+    final l10n = context.l10n;
+    final p = context.pal;
+    return [
+      // Mode toggle
+      PtSegmented<_GoalMode>(
+        segments: [
+          PtSegment(_GoalMode.manual, l10n.goalModeManual),
+          PtSegment(_GoalMode.percentages, l10n.goalModePercent),
+          PtSegment(_GoalMode.macrosToCalories, l10n.goalModeMacros),
+        ],
+        selected: _mode,
+        onChanged: (m) => setState(() {
+          _mode = m;
+          _notify();
+        }),
+      ),
+      const SizedBox(height: 8),
+      AnimatedSwitcher(
+        duration: Pt.base,
+        layoutBuilder: PlatformCaps.desktop
+            ? (child, old) => Stack(
+                alignment: AlignmentDirectional.topStart,
+                children: [...old, ?child],
+              )
+            : AnimatedSwitcher.defaultLayoutBuilder,
+        child: Text(
+          switch (_mode) {
+            _GoalMode.manual => l10n.goalModeManualDesc,
+            _GoalMode.percentages => l10n.goalModePercentDesc,
+            _GoalMode.macrosToCalories => l10n.goalModeMacrosDesc,
+          },
+          key: ValueKey(_mode),
+          style: PtText.small(color: p.textMuted),
+        ),
+      ),
+      const SizedBox(height: 10),
+
+      // Mode content
+      AnimatedSize(
+        duration: Pt.base,
+        curve: Pt.ease,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: Pt.base,
+          transitionBuilder: (child, anim) =>
+              FadeTransition(opacity: anim, child: child),
+          child: KeyedSubtree(
+            key: ValueKey(_mode),
+            child: switch (_mode) {
+              _GoalMode.manual => FieldPairs([
+                _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
+                _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
+                _field(_carbsLabel, _carbCtrl, p.carbs, 'g'),
+                _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
+              ]),
+              _GoalMode.percentages => Column(
+                children: [
+                  FieldPairs([
+                    _field(
+                      l10n.fieldDailyCalories,
+                      _calPctCtrl,
+                      p.fresh,
+                      'kcal',
+                    ),
+                    _pctField(
+                      _field(l10n.fieldProteinPct, _proPctCtrl, p.protein, '%'),
+                      l10n.pctHintProtein(_calcProteinG),
+                      p.proteinInk,
+                    ),
+                    _pctField(
+                      _field(l10n.fieldCarbsPct, _carbPctCtrl, p.carbs, '%'),
+                      l10n.pctHintCarbs(_calcCarbsG),
+                      p.carbsInk,
+                    ),
+                    _pctField(
+                      _field(l10n.fieldFatPct, _fatPctCtrl, p.fat, '%'),
+                      l10n.pctHintFat(_calcFatG),
+                      p.fatInk,
+                    ),
+                  ]),
+                  _pctSumIndicator(),
+                ],
+              ),
+              _GoalMode.macrosToCalories => FieldPairs([
+                _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
+                _field(_carbsLabel, _carbGCtrl, p.carbs, 'g'),
+                _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
+                _readonlyCard(
+                  l10n.calculatedCalories,
+                  '$_calcCalories kcal',
+                  p.primary,
+                ),
+              ]),
+            },
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (PlatformCaps.desktop) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _inputs(),
+      );
+    }
     final l10n = context.l10n;
     final p = context.pal;
     final (cal, pro, carb, fat) = _values;
@@ -560,91 +763,7 @@ class _GoalsPageState extends State<_GoalsPage> {
           ),
           const SizedBox(height: 18),
 
-          // Mode toggle
-          PtSegmented<_GoalMode>(
-            segments: [
-              PtSegment(_GoalMode.manual, l10n.goalModeManual),
-              PtSegment(_GoalMode.percentages, l10n.goalModePercent),
-              PtSegment(_GoalMode.macrosToCalories, l10n.goalModeMacros),
-            ],
-            selected: _mode,
-            onChanged: (m) => setState(() {
-              _mode = m;
-              _notify();
-            }),
-          ),
-          const SizedBox(height: 8),
-          AnimatedSwitcher(
-            duration: Pt.base,
-            child: Text(
-              switch (_mode) {
-                _GoalMode.manual => l10n.goalModeManualDesc,
-                _GoalMode.percentages => l10n.goalModePercentDesc,
-                _GoalMode.macrosToCalories => l10n.goalModeMacrosDesc,
-              },
-              key: ValueKey(_mode),
-              style: PtText.small(color: p.textMuted),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Mode content
-          AnimatedSize(
-            duration: Pt.base,
-            curve: Pt.ease,
-            alignment: Alignment.topCenter,
-            child: AnimatedSwitcher(
-              duration: Pt.base,
-              transitionBuilder: (child, anim) =>
-                  FadeTransition(opacity: anim, child: child),
-              child: KeyedSubtree(
-                key: ValueKey(_mode),
-                child: switch (_mode) {
-                  _GoalMode.manual => Column(
-                    children: [
-                      _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
-                      _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
-                      _field(l10n.fieldCarbohydrates, _carbCtrl, p.carbs, 'g'),
-                      _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
-                    ],
-                  ),
-                  _GoalMode.percentages => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _field(
-                        l10n.fieldDailyCalories,
-                        _calPctCtrl,
-                        p.fresh,
-                        'kcal',
-                      ),
-                      _field(l10n.fieldProteinPct, _proPctCtrl, p.protein, '%'),
-                      _pctHint(
-                        l10n.pctHintProtein(_calcProteinG),
-                        p.proteinInk,
-                      ),
-                      _field(l10n.fieldCarbsPct, _carbPctCtrl, p.carbs, '%'),
-                      _pctHint(l10n.pctHintCarbs(_calcCarbsG), p.carbsInk),
-                      _field(l10n.fieldFatPct, _fatPctCtrl, p.fat, '%'),
-                      _pctHint(l10n.pctHintFat(_calcFatG), p.fatInk),
-                      _pctSumIndicator(),
-                    ],
-                  ),
-                  _GoalMode.macrosToCalories => Column(
-                    children: [
-                      _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
-                      _field(l10n.fieldCarbohydrates, _carbGCtrl, p.carbs, 'g'),
-                      _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
-                      _readonlyCard(
-                        l10n.calculatedCalories,
-                        '$_calcCalories kcal',
-                        p.primary,
-                      ),
-                    ],
-                  ),
-                },
-              ),
-            ),
-          ),
+          ..._inputs(),
 
           const SizedBox(height: 22),
           PtButton(

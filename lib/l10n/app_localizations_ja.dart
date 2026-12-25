@@ -1706,4 +1706,114 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reportEmptyBody => 'レポートには、今日を除いて3日分以上の食品の記録が必要です。';
+
+  @override
+  String get macSettings => '設定';
+
+  @override
+  String get macPreviousDay => '前の日';
+
+  @override
+  String get macNextDay => '次の日';
+
+  @override
+  String get macSearchHint => '食品名またはバーコードを入力';
+
+  @override
+  String get macSearchEmpty =>
+      'Open Food Factsを検索するか、バーコードの番号を入力してください。\n記録した食品はここに表示されます。';
+
+  @override
+  String get macBarcodeTitle => 'バーコードを入力';
+
+  @override
+  String get macBarcodeHint => 'バーの下の数字';
+
+  @override
+  String get macBarcodeBody =>
+      'バーの下の数字を入力して、returnキーを押してください。USBのバーコードリーダーも使えます。';
+
+  @override
+  String get macBarcodeInvalid =>
+      'バーコードは8、12、13、14桁のいずれかです。番号を確認して、もう一度お試しください。';
+
+  @override
+  String macBarcodeKept(String code) {
+    return '次に $code を入力すると、この食品が表示されます。';
+  }
+
+  @override
+  String get macChoose => '選択';
+
+  @override
+  String get macAddAgain => '前回と同じ量で追加';
+
+  @override
+  String get macBack => '戻る';
+
+  @override
+  String macMoveTo(String meal) {
+    return '$mealに移動';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'すべて表示（$count）';
+  }
+
+  @override
+  String get macNoRecipes => 'まだレシピがありません。よく作る料理をまとめておくと、1つの食品として記録できます。';
+
+  @override
+  String get macWelcome => '速くてすっきりしたカロリー記録。\n一日のすべてを1つのウインドウに。余計なものなし。';
+
+  @override
+  String get macSubsRenew => 'サブスクリプションは自動更新されます。App Storeでいつでもキャンセルできます。';
+
+  @override
+  String get macAppearanceSub => 'Macの設定に合わせるか、表示を選びます。';
+
+  @override
+  String get macReminderBody => 'クリックして記録しましょう。';
+
+  @override
+  String get macRemindersOff =>
+      'PlateSimpleの通知がオフになっています。リマインダーを受け取るには、システム設定で通知をオンにしてください。';
+
+  @override
+  String get macOpenSystemSettings => 'システム設定を開く';
+
+  @override
+  String get macPremiumEverywhere => '1つの登録で、iPhone、iPad、Macのすべてで使えます。';
+
+  @override
+  String get macManageSubscription => 'サブスクリプションを管理';
+
+  @override
+  String get macExportSaved => '書き出しを保存しました';
+
+  @override
+  String get macExportFailed => '書き出しを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get macSaveHere => 'ここに保存';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日間無料',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get macUnsavedTitle => '保存せずに閉じますか？';
+
+  @override
+  String get macUnsavedBody => 'ここに入力した内容は失われます。';
+
+  @override
+  String get macDontSave => '保存しない';
 }

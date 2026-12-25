@@ -1,59 +1,45 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../cross_promo.dart';
+import '../../debug/debug_menu_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
+import '../../platform_caps.dart';
 import '../../screens/goals/tdee_calculator_sheet.dart';
 import '../../screens/premium/premium_screen.dart';
 import '../../services/export_service.dart';
 import '../../services/food_store.dart';
-import '../../services/notification_service.dart';
 import '../../services/subscription_service.dart';
 import '../../ui/kit.dart';
-import '../../ui/theme/appearance.dart';
-import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
-import '../../utils/weight_math.dart';
 import '../../widgets/backup_sheet.dart';
 import '../../widgets/fasting_setting.dart';
+import '../../widgets/field_pairs.dart';
 import '../../widgets/health_sync_setting.dart';
-import '../../widgets/meal_reminders_sheet.dart';
+import '../../widgets/reminder_setting.dart';
 import '../../widgets/restore_sheet.dart';
-import '../../widgets/time_tile.dart';
+import '../../widgets/water_setting.dart';
 import '../../widgets/weight_card.dart';
 import '../../widgets/weight_plan_card.dart';
-import '../../services/consent_gate.dart';
-
-/// The installed version name (pubspec `version:` without the build
-/// number), read once. Null where the platform cannot say (tests), and the
-/// About text then simply leaves the line out.
-final Future<String?> _appVersion = () async {
-  try {
-    return (await PackageInfo.fromPlatform()).version;
-  } catch (_) {
-    return null;
-  }
-}();
-
-/// PlateSimple's privacy policy, linked from settings and the paywall.
-const privacyPolicyUrl =
-    'https://zibaentertainment.com/privacy-policy-platesimple.html';
+import '../../widgets/weight_unit_setting.dart';
+import 'settings_cards.dart';
 
 enum _GoalMode { manual, percentages, macrosToCalories }
 
-class GoalsScreen extends StatefulWidget {
-  const GoalsScreen({super.key});
+/// The daily goals, typed in one of three ways, with a preview of what Save
+/// would store.
+class DailyTargets extends StatefulWidget {
+  const DailyTargets({super.key});
 
   @override
-  State<GoalsScreen> createState() => _GoalsScreenState();
+  State<DailyTargets> createState() => _DailyTargetsState();
 }
 
-class _GoalsScreenState extends State<GoalsScreen> {
+class _DailyTargetsState extends State<DailyTargets>
+    with AutomaticKeepAliveClientMixin {
   // Manual mode controllers
   final _calCtrl = TextEditingController();
   final _proCtrl = TextEditingController();
@@ -80,13 +66,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
   /// The goals the fields were last filled with, or saved from.
   NutritionGoals? _shownGoals;
 
-  // Reminder state
-  bool _reminderEnabled = false;
-  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
-
-  // Water state
-  bool _waterEnabled = false;
-  final TextEditingController _waterGoalCtrl = TextEditingController(text: '8');
+  /// What was typed survives scrolling away.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void didChangeDependencies() {
@@ -95,7 +77,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
     _initialised = true;
 
     final store = _store = context.read<FoodStore>();
-    _loadSettings();
     _fillFields(store.goals);
     store.addListener(_showNewGoals);
 
@@ -116,16 +97,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
     ]) {
       c.addListener(() => setState(() {}));
     }
-  }
-
-  void _loadSettings() {
-    _reminderEnabled = _store.reminderEnabled;
-    _reminderTime = TimeOfDay(
-      hour: _store.reminderHour,
-      minute: _store.reminderMinute,
-    );
-    _waterEnabled = _store.waterEnabled;
-    _waterGoalCtrl.text = _store.waterGoal.toString();
   }
 
   /// Puts [g] in the fields, except those of [keep]: the mode somebody just
@@ -182,7 +153,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
       _proGCtrl,
       _carbGCtrl,
       _fatGCtrl,
-      _waterGoalCtrl,
     ]) {
       c.dispose();
     }
@@ -271,14 +241,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   // ── Widgets ─────────────────────────────────────────────────────────────
 
-  /// The debug entry, or null in release. Spread with `...?` so a release
-  /// build inserts literally nothing.
-  List<Widget>? _debugSection(BuildContext context) {
-    final tile = debugToolsTile(context);
-    if (tile == null) return null;
-    return [const SizedBox(height: 24), tile];
-  }
-
   Widget _field(
     String label,
     TextEditingController ctrl,
@@ -290,6 +252,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       child: TextField(
         controller: ctrl,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onSubmitted: PlatformCaps.desktop ? (_) => _save() : null,
         decoration: InputDecoration(
           labelText: label,
           suffixText: suffix,
@@ -320,13 +283,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
           Text(value, style: PtText.number(18, color: accent)),
         ],
       ),
-    );
-  }
-
-  Widget _pctHint(String text, Color color) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, bottom: 4),
-      child: Text(text, style: PtText.tiny(color: color)),
     );
   }
 
@@ -363,32 +319,70 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
+  /// Two fields next to each other leave no room for the whole word.
+  String get _carbsLabel => PlatformCaps.desktop
+      ? context.l10n.macroCarbs
+      : context.l10n.fieldCarbohydrates;
+
+  /// A field of the percentage mode with what it comes to below it.
+  Widget _pctField(
+    String label,
+    TextEditingController ctrl,
+    Color accent,
+    String hint,
+    Color ink,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _field(label, ctrl, accent, '%'),
+      Padding(
+        padding: const EdgeInsets.only(left: 12, bottom: 4),
+        child: Text(hint, style: PtText.tiny(color: ink)),
+      ),
+    ],
+  );
+
   Widget _manualMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return Column(
-      children: [
-        _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
-        _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
-        _field(l10n.fieldCarbohydrates, _carbCtrl, p.carbs, 'g'),
-        _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
-      ],
-    );
+    return FieldPairs([
+      _field(l10n.fieldCalories, _calCtrl, p.fresh, 'kcal'),
+      _field(l10n.fieldProtein, _proCtrl, p.protein, 'g'),
+      _field(_carbsLabel, _carbCtrl, p.carbs, 'g'),
+      _field(l10n.fieldFat, _fatCtrl, p.fat, 'g'),
+    ]);
   }
 
   Widget _percentagesMode() {
     final l10n = context.l10n;
     final p = context.pal;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _field(l10n.fieldDailyCalories, _calPctCtrl, p.fresh, 'kcal'),
-        _field(l10n.fieldProteinPct, _proPctCtrl, p.protein, '%'),
-        _pctHint(l10n.pctHintProtein(_calcProteinG), p.proteinInk),
-        _field(l10n.fieldCarbsPct, _carbPctCtrl, p.carbs, '%'),
-        _pctHint(l10n.pctHintCarbs(_calcCarbsG), p.carbsInk),
-        _field(l10n.fieldFatPct, _fatPctCtrl, p.fat, '%'),
-        _pctHint(l10n.pctHintFat(_calcFatG), p.fatInk),
+        FieldPairs([
+          _field(l10n.fieldDailyCalories, _calPctCtrl, p.fresh, 'kcal'),
+          _pctField(
+            l10n.fieldProteinPct,
+            _proPctCtrl,
+            p.protein,
+            l10n.pctHintProtein(_calcProteinG),
+            p.proteinInk,
+          ),
+          _pctField(
+            l10n.fieldCarbsPct,
+            _carbPctCtrl,
+            p.carbs,
+            l10n.pctHintCarbs(_calcCarbsG),
+            p.carbsInk,
+          ),
+          _pctField(
+            l10n.fieldFatPct,
+            _fatPctCtrl,
+            p.fat,
+            l10n.pctHintFat(_calcFatG),
+            p.fatInk,
+          ),
+        ]),
         _pctSumIndicator(),
       ],
     );
@@ -397,27 +391,233 @@ class _GoalsScreenState extends State<GoalsScreen> {
   Widget _macrosToCaloriesMode() {
     final l10n = context.l10n;
     final p = context.pal;
-    return Column(
-      children: [
-        _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
-        _field(l10n.fieldCarbohydrates, _carbGCtrl, p.carbs, 'g'),
-        _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
-        _readonlyCard(
-          l10n.calculatedCalories,
-          '$_calcCalories kcal',
-          p.primary,
-        ),
-      ],
+    return FieldPairs([
+      _field(l10n.fieldProtein, _proGCtrl, p.protein, 'g'),
+      _field(_carbsLabel, _carbGCtrl, p.carbs, 'g'),
+      _field(l10n.fieldFat, _fatGCtrl, p.fat, 'g'),
+      _readonlyCard(l10n.calculatedCalories, '$_calcCalories kcal', p.primary),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l10n = context.l10n;
+    final p = context.pal;
+    final calculator = PtButton(
+      label: l10n.goalsCalcTdee,
+      icon: Icons.calculate_outlined,
+      tone: PtButtonTone.soft,
+      expand: !PlatformCaps.desktop,
+      onPressed: () => TdeeCalculatorSheet.show(context),
+    );
+    final save = PtButton(
+      label: l10n.goalsSaveBtn,
+      icon: Icons.check_rounded,
+      expand: !PlatformCaps.desktop,
+      haptic: true,
+      loading: _saving,
+      onPressed: _saving ? null : _save,
+    );
+    return PtCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Preview(_pending),
+          const SizedBox(height: 14),
+          if (!PlatformCaps.desktop) ...[
+            calculator,
+            const SizedBox(height: 14),
+          ],
+          // ── Mode toggle ────────────────────────────────────────
+          PtSegmented<_GoalMode>(
+            segments: [
+              PtSegment(_GoalMode.manual, l10n.goalModeManual),
+              PtSegment(_GoalMode.percentages, l10n.goalModePercent),
+              PtSegment(
+                _GoalMode.macrosToCalories,
+                l10n.goalModeMacros,
+              ),
+            ],
+            selected: _mode,
+            onChanged: (m) => setState(() => _mode = m),
+          ),
+          // ── Mode description ───────────────────────────────────
+          AnimatedSwitcher(
+            duration: Pt.base,
+            child: Padding(
+              key: ValueKey(_mode),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(switch (_mode) {
+                _GoalMode.manual => l10n.goalModeManualDesc,
+                _GoalMode.percentages => l10n.goalModePercentDesc,
+                _GoalMode.macrosToCalories => l10n.goalModeMacrosDesc,
+              }, style: PtText.small(color: p.textMuted)),
+            ),
+          ),
+          // ── Mode content ───────────────────────────────────────
+          AnimatedSize(
+            duration: Pt.base,
+            curve: Pt.ease,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: Pt.base,
+              transitionBuilder: (child, anim) =>
+                  FadeTransition(opacity: anim, child: child),
+              child: KeyedSubtree(
+                key: ValueKey(_mode),
+                child: switch (_mode) {
+                  _GoalMode.manual => _manualMode(),
+                  _GoalMode.percentages => _percentagesMode(),
+                  _GoalMode.macrosToCalories => _macrosToCaloriesMode(),
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (PlatformCaps.desktop)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 10,
+              children: [calculator, save],
+            )
+          else
+            save,
+        ],
+      ),
     );
   }
+}
+
+/// What Save would store: the calories, and how they are divided.
+class _Preview extends StatelessWidget {
+  const _Preview(this.goals);
+
+  final NutritionGoals goals;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
-    final store = context.watch<FoodStore>();
-    final appearance = context.watch<AppearanceController>();
-    final pending = _pending;
+    final (protein, carbs, fat) = (
+      goals.proteinGrams,
+      goals.carbsGrams,
+      goals.fatGrams,
+    );
+    Widget ring(double size) => MacroSplitRing(
+      protein: protein.toDouble(),
+      carbs: carbs.toDouble(),
+      fat: fat.toDouble(),
+      size: size,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            child: Text(
+              '${goals.dailyCalories}',
+              style: PtText.number(Pt.desk(16, 22), color: p.text),
+            ),
+          ),
+          Text('kcal', style: PtText.tiny(color: p.textMuted)),
+        ],
+      ),
+    );
+    if (!PlatformCaps.desktop) {
+      return Row(
+        children: [
+          ring(72),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                PtTag(label: 'P ${protein}g', color: p.proteinInk),
+                PtTag(label: 'C ${carbs}g', color: p.carbsInk),
+                PtTag(label: 'F ${fat}g', color: p.fatInk),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final kcal = protein * 4 + carbs * 4 + fat * 9;
+    final percent = NumberFormat.percentPattern(dateLocaleOf(context));
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          ring(box.maxWidth < 340 ? 96 : 112),
+          SizedBox(width: box.maxWidth < 340 ? 14 : 20),
+          Expanded(
+            child: Column(
+              children: [
+                for (final (label, grams, perGram, color) in [
+                  (l10n.macroProtein, protein, 4, p.protein),
+                  (l10n.macroCarbs, carbs, 4, p.carbs),
+                  (l10n.macroFat, fat, 9, p.fat),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Icon(Icons.circle, size: 10, color: color),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OneLine(
+                            label,
+                            style: PtText.body(color: p.text),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$grams g',
+                          style: PtText.number(14, color: p.text),
+                        ),
+                        SizedBox(
+                          width: 42,
+                          child: Text(
+                            kcal == 0
+                                ? ''
+                                : percent.format(grams * perGram / kcal),
+                            textAlign: TextAlign.end,
+                            style: PtText.small(color: p.textMuted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The debug entry, or null in release. Spread with `...?` so a release build
+/// inserts literally nothing.
+List<Widget>? debugSection(BuildContext context) {
+  final tile = debugToolsTile(context);
+  if (tile == null) return null;
+  return [const SizedBox(height: 24), tile];
+}
+
+/// The goals and settings of the phone. The Mac lays the same parts out over
+/// two sections.
+class GoalsScreen extends StatefulWidget {
+  const GoalsScreen({super.key});
+
+  @override
+  State<GoalsScreen> createState() => _GoalsScreenState();
+}
+
+class _GoalsScreenState extends State<GoalsScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.pal;
 
     var i = 0;
     Widget enter(Widget child) => FadeSlideIn(index: i++, child: child);
@@ -451,179 +651,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
             l10n.goalsDailyTargets,
             subtitle: l10n.goalsChooseHow,
           ),
-          enter(
-            PtCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Live preview of what Save would store.
-                  Row(
-                    children: [
-                      MacroSplitRing(
-                        protein: pending.proteinGrams.toDouble(),
-                        carbs: pending.carbsGrams.toDouble(),
-                        fat: pending.fatGrams.toDouble(),
-                        size: 72,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            FittedBox(
-                              child: Text(
-                                '${pending.dailyCalories}',
-                                style: PtText.number(16, color: p.text),
-                              ),
-                            ),
-                            Text(
-                              'kcal',
-                              style: PtText.tiny(color: p.textMuted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            PtTag(
-                              label: 'P ${pending.proteinGrams}g',
-                              color: p.proteinInk,
-                            ),
-                            PtTag(
-                              label: 'C ${pending.carbsGrams}g',
-                              color: p.carbsInk,
-                            ),
-                            PtTag(
-                              label: 'F ${pending.fatGrams}g',
-                              color: p.fatInk,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  // TDEE calculator shortcut
-                  PtButton(
-                    label: l10n.goalsCalcTdee,
-                    icon: Icons.calculate_outlined,
-                    tone: PtButtonTone.soft,
-                    expand: true,
-                    onPressed: () => TdeeCalculatorSheet.show(context),
-                  ),
-                  const SizedBox(height: 14),
-                  // ── Mode toggle ────────────────────────────────────────
-                  PtSegmented<_GoalMode>(
-                    segments: [
-                      PtSegment(_GoalMode.manual, l10n.goalModeManual),
-                      PtSegment(_GoalMode.percentages, l10n.goalModePercent),
-                      PtSegment(
-                        _GoalMode.macrosToCalories,
-                        l10n.goalModeMacros,
-                      ),
-                    ],
-                    selected: _mode,
-                    onChanged: (m) => setState(() => _mode = m),
-                  ),
-                  // ── Mode description ───────────────────────────────────
-                  AnimatedSwitcher(
-                    duration: Pt.base,
-                    child: Padding(
-                      key: ValueKey(_mode),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(switch (_mode) {
-                        _GoalMode.manual => l10n.goalModeManualDesc,
-                        _GoalMode.percentages => l10n.goalModePercentDesc,
-                        _GoalMode.macrosToCalories => l10n.goalModeMacrosDesc,
-                      }, style: PtText.small(color: p.textMuted)),
-                    ),
-                  ),
-                  // ── Mode content ───────────────────────────────────────
-                  AnimatedSize(
-                    duration: Pt.base,
-                    curve: Pt.ease,
-                    alignment: Alignment.topCenter,
-                    child: AnimatedSwitcher(
-                      duration: Pt.base,
-                      transitionBuilder: (child, anim) =>
-                          FadeTransition(opacity: anim, child: child),
-                      child: KeyedSubtree(
-                        key: ValueKey(_mode),
-                        child: switch (_mode) {
-                          _GoalMode.manual => _manualMode(),
-                          _GoalMode.percentages => _percentagesMode(),
-                          _GoalMode.macrosToCalories => _macrosToCaloriesMode(),
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  PtButton(
-                    label: l10n.goalsSaveBtn,
-                    icon: Icons.check_rounded,
-                    expand: true,
-                    haptic: true,
-                    loading: _saving,
-                    onPressed: _saving ? null : _save,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          enter(const DailyTargets()),
 
           // ── Water tracking ──────────────────────────────────────────────
           PtSectionHeader(
             l10n.waterTrackingTitle,
             subtitle: l10n.waterTrackingSubtitle,
           ),
-          enter(
-            PtCard(
-              padding: EdgeInsets.zero,
-              child: AnimatedSize(
-                duration: Pt.base,
-                curve: Pt.ease,
-                alignment: Alignment.topCenter,
-                child: Column(
-                  children: [
-                    PtSwitchTile(
-                      value: _waterEnabled,
-                      leading: IconBadge(
-                        Icons.water_drop_rounded,
-                        color: p.water,
-                        size: 40,
-                      ),
-                      onChanged: (v) {
-                        setState(() => _waterEnabled = v);
-                        _saveWaterSettings();
-                      },
-                      title: l10n.waterShowTracker,
-                      subtitle: l10n.waterShowTrackerSub,
-                    ),
-                    if (_waterEnabled) ...[
-                      const PtDivider(indent: 0),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                        child: TextField(
-                          controller: _waterGoalCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: l10n.waterDailyGoal,
-                            suffixText: l10n.waterGlassesUnit,
-                            prefixIcon: Icon(
-                              Icons.local_drink_rounded,
-                              color: p.water,
-                            ),
-                          ),
-                          onChanged: (_) => _saveWaterSettings(),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
+          enter(const WaterSetting()),
 
           // ── Fasting ─────────────────────────────────────────────────────
           PtSectionHeader(l10n.fastingTitle, subtitle: l10n.fastingSub),
@@ -631,47 +666,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
           // ── Body weight ─────────────────────────────────────────────────
           PtSectionHeader(l10n.bodyWeight, subtitle: l10n.goalsWeightSubtitle),
-          enter(
-            PtCard(
-              padding: EdgeInsets.zero,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final units = SizedBox(
-                    width: 112,
-                    child: PtSegmented<WeightUnit>(
-                      compact: true,
-                      segments: [
-                        for (final u in WeightUnit.values)
-                          PtSegment(u, u.symbol),
-                      ],
-                      selected: store.weightUnit,
-                      onChanged: store.setWeightUnit,
-                    ),
-                  );
-                  // On a narrow phone with large text the words need the
-                  // width; the switch goes under them.
-                  final beside =
-                      box.maxWidth >=
-                      MediaQuery.textScalerOf(context).scale(300);
-                  return PtTile(
-                    leading: IconBadge(
-                      Icons.straighten_rounded,
-                      color: p.primary,
-                      size: 40,
-                    ),
-                    title: l10n.weightUnitTitle,
-                    titleStyle: PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                    subtitle: l10n.weightUnitSub,
-                    subtitleMaxLines: 6,
-                    trailing: beside ? units : null,
-                    below: beside ? null : units,
-                  );
-                },
-              ),
-            ),
-          ),
+          enter(const WeightUnitSetting()),
           const SizedBox(height: 10),
           enter(const WeightCard()),
           const SizedBox(height: 10),
@@ -686,147 +681,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
           // ── Reminders ───────────────────────────────────────────────────
           PtSectionHeader(l10n.reminderTitle, subtitle: l10n.reminderSubtitle),
-          enter(
-            _ReminderSection(
-              enabled: _reminderEnabled,
-              time: _reminderTime,
-              onToggle: (v) => _setReminder(enabled: v),
-              onTimeTap: _pickReminderTime,
-            ),
-          ),
+          enter(const ReminderSetting()),
 
           // ── Appearance ──────────────────────────────────────────────────
           PtSectionHeader(
             l10n.appearanceTitle,
             subtitle: l10n.appearanceSubtitle,
           ),
-          enter(
-            PtSegmented<ThemeMode>(
-              segments: [
-                PtSegment(
-                  ThemeMode.system,
-                  l10n.themeSystem,
-                  icon: Icons.brightness_auto_rounded,
-                ),
-                PtSegment(
-                  ThemeMode.light,
-                  l10n.themeLight,
-                  icon: Icons.light_mode_rounded,
-                ),
-                PtSegment(
-                  ThemeMode.dark,
-                  l10n.themeDark,
-                  icon: Icons.dark_mode_rounded,
-                ),
-              ],
-              selected: appearance.value,
-              onChanged: appearance.set,
-            ),
-          ),
+          enter(const AppearanceSetting()),
 
           // ── Feedback ────────────────────────────────────────────────────
           PtSectionHeader(l10n.feedbackTitle, subtitle: l10n.feedbackBody),
-          enter(
-            PtCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  PtTile(
-                    key: const Key('settings_feedback'),
-                    leading: IconBadge(
-                      Icons.feedback_rounded,
-                      color: p.primary,
-                      size: 40,
-                    ),
-                    title: l10n.feedbackShare,
-                    titleStyle: PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                    subtitle: 'zibaentertainment.com/feedback',
-                    trailing: Icon(
-                      Icons.open_in_new_rounded,
-                      size: 18,
-                      color: p.textMuted,
-                    ),
-                    onTap: () => openZibaLink(kFeedbackUri),
-                  ),
-                  const PtDivider(indent: 70),
-                  PtTile(
-                    key: const Key('settings_rate'),
-                    leading: IconBadge(
-                      Icons.star_rounded,
-                      color: p.carbs,
-                      size: 40,
-                    ),
-                    title: l10n.rateApp,
-                    titleStyle: PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                    subtitle: l10n.rateAppSub,
-                    trailing: Icon(
-                      Icons.open_in_new_rounded,
-                      size: 18,
-                      color: p.textMuted,
-                    ),
-                    onTap: () => openSelfStoreListing(),
-                  ),
-                  const PtDivider(indent: 70),
-                  PtTile(
-                    leading: IconBadge(
-                      Icons.policy_outlined,
-                      color: p.protein,
-                      size: 40,
-                    ),
-                    title: l10n.privacyPolicy,
-                    titleStyle: PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                    subtitle: l10n.privacyPolicySubtitle,
-                    trailing: Icon(
-                      Icons.open_in_new_rounded,
-                      size: 18,
-                      color: p.textMuted,
-                    ),
-                    onTap: () => launchUrl(
-                      Uri.parse(privacyPolicyUrl),
-                      mode: LaunchMode.externalApplication,
-                    ),
-                  ),
-                  // Required by Google wherever the consent form was shown: a
-                  // way to change or withdraw ad consent later.
-                  ValueListenableBuilder<bool>(
-                    valueListenable:
-                        ConsentGate.instance.privacyOptionsRequired,
-                    builder: (context, required, _) => !required
-                        ? const SizedBox.shrink()
-                        : Column(
-                            children: [
-                              const PtDivider(indent: 70),
-                              PtTile(
-                                leading: IconBadge(
-                                  Icons.privacy_tip_outlined,
-                                  color: p.protein,
-                                  size: 40,
-                                ),
-                                title: l10n.privacyOptions,
-                                titleStyle: PtText.tile(
-                                  color: p.text,
-                                ).copyWith(fontWeight: FontWeight.w600),
-                                subtitle: l10n.privacyOptionsSubtitle,
-                                trailing: Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: p.textMuted,
-                                ),
-                                onTap: () =>
-                                    ConsentGate.instance.showPrivacyOptions(),
-                              ),
-                            ],
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          enter(const FeedbackSetting()),
 
           // ── Backup and export ───────────────────────────────────────────
           PtSectionHeader(
@@ -834,86 +700,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
             subtitle: l10n.dataExportSubtitle,
           ),
           enter(
-            PtCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  Builder(
-                    builder: (tileContext) => PtTile(
-                      key: const Key('settings_backup'),
-                      leading: IconBadge(
-                        Icons.save_alt_rounded,
-                        color: p.primary,
-                        size: 40,
-                      ),
-                      title: l10n.backupCreate,
-                      titleStyle: PtText.tile(
-                        color: p.text,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                      subtitle: l10n.backupCreateSub,
-                      subtitleMaxLines: 6,
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: p.textMuted,
-                      ),
-                      onTap: () => _backUp(tileContext),
-                    ),
-                  ),
-                  const PtDivider(indent: 70),
-                  PtTile(
-                    key: const Key('settings_restore'),
-                    leading: IconBadge(
-                      Icons.settings_backup_restore_rounded,
-                      color: p.carbs,
-                      size: 40,
-                    ),
-                    title: l10n.backupRestore,
-                    titleStyle: PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                    subtitle: l10n.backupRestoreSub,
-                    subtitleMaxLines: 6,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: p.textMuted,
-                    ),
-                    onTap: _restore,
-                  ),
-                  const PtDivider(indent: 70),
-                  Builder(
-                    builder: (tileContext) => PtTile(
-                      leading: IconBadge(
-                        Icons.table_chart_outlined,
-                        color: p.fresh,
-                        size: 40,
-                      ),
-                      title: l10n.exportCsv,
-                      titleStyle: PtText.tile(
-                        color: p.text,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                      subtitle: l10n.exportCsvSub,
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: p.textMuted,
-                      ),
-                      onTap: () => _export(
-                        tileContext,
-                        (origin) => ExportService.exportCsv(
-                          entries: store.allEntries,
-                          weightLog: store.weightLog,
-                          activities: store.activities,
-                          sharePositionOrigin: origin,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            BackupSetting(
+              onBackUp: _backUp,
+              onRestore: _restore,
+              onExport: _exportCsv,
             ),
           ),
           // Debug tools — null in release, so this collapses to nothing in a
           // shipped build.
-          ...?_debugSection(context),
+          ...?debugSection(context),
 
           // ── More from ZiBa ──────────────────────────────────────────────
           const SizedBox(height: 28),
@@ -928,101 +723,17 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
           // ── About ───────────────────────────────────────────────────────
           const SizedBox(height: 24),
-          Row(
-            children: [
-              const Sprout(mood: SproutMood.happy, size: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.aboutTitle.upperFor(context),
-                      style: PtText.label(color: p.textMuted),
-                    ),
-                    const SizedBox(height: 4),
-                    FutureBuilder<String?>(
-                      future: _appVersion,
-                      builder: (context, snap) => Text(
-                        [
-                          if (snap.data case final version?)
-                            l10n.appVersion(version),
-                          l10n.foodDataCredit,
-                        ].join('\n'),
-                        style: PtText.tiny(
-                          color: p.textMuted,
-                        ).copyWith(height: 1.5),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          const AboutPlate(),
         ],
       ),
     );
   }
 
-  Future<void> _saveWaterSettings() async {
-    final goal = int.tryParse(_waterGoalCtrl.text) ?? 8;
-    await context.read<FoodStore>().setWaterSettings(
-      enabled: _waterEnabled,
-      goal: goal.clamp(1, 30),
-    );
-  }
-
-  Future<void> _setReminder({required bool enabled}) async {
-    if (enabled) {
-      final granted =
-          await NotificationService.instance.requestPermissions(context);
-      if (!mounted) return;
-      if (!granted) {
-        // A reminder that can never be shown must not look switched on.
-        setState(() => _reminderEnabled = false);
-        _showNotificationsOffHint();
-        return;
-      }
-    }
-
-    setState(() => _reminderEnabled = enabled);
-    // The home screen plans it.
-    await context.read<FoodStore>().setReminder(
-      enabled: enabled,
-      hour: _reminderTime.hour,
-      minute: _reminderTime.minute,
-    );
-  }
-
-  /// Notification permission is denied: say so, and offer the system
-  /// settings, the only place it can be turned back on.
-  void _showNotificationsOffHint() {
-    final l10n = context.l10n;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.reminderPermissionDenied),
-          duration: const Duration(seconds: 6),
-          action: SnackBarAction(
-            label: l10n.openSettings,
-            onPressed: () => AppSettings.openAppSettings(
-              type: AppSettingsType.notification,
-            ),
-          ),
-        ),
-      );
-  }
-
   Future<void> _restore() async {
     final restored = await restoreBackup(context);
     if (restored == null || !mounted) return;
-    setState(_loadSettings);
-    final wanted = restored.settings;
-    final meals = context.read<FoodStore>().mealReminders?.on ?? const [];
-    if ((wanted?.reminder?.enabled ?? false) && !_reminderEnabled ||
-        (wanted?.mealReminders?.on.isNotEmpty ?? false) && meals.isEmpty) {
-      _showNotificationsOffHint();
+    if (remindersRefused(restored, context.read<FoodStore>())) {
+      showNotificationsOffHint(context);
     }
   }
 
@@ -1084,17 +795,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
-  Future<void> _pickReminderTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _reminderTime,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _reminderTime = picked);
-    await context.read<FoodStore>().setReminder(
-      enabled: _reminderEnabled,
-      hour: picked.hour,
-      minute: picked.minute,
+  Future<void> _exportCsv(BuildContext tileContext) {
+    final store = context.read<FoodStore>();
+    return _export(
+      tileContext,
+      (origin) => ExportService.exportCsv(
+        entries: store.allEntries,
+        weightLog: store.weightLog,
+        activities: store.activities,
+        sharePositionOrigin: origin,
+      ),
     );
   }
 }
@@ -1161,59 +871,6 @@ class _PremiumBanner extends StatelessWidget {
           ),
           if (!isPremium) const Icon(Icons.chevron_right_rounded, color: ink),
         ],
-      ),
-    );
-  }
-}
-
-class _ReminderSection extends StatelessWidget {
-  const _ReminderSection({
-    required this.enabled,
-    required this.time,
-    required this.onToggle,
-    required this.onTimeTap,
-  });
-
-  final bool enabled;
-  final TimeOfDay time;
-  final ValueChanged<bool> onToggle;
-  final VoidCallback onTimeTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final p = context.pal;
-    return PtCard(
-      padding: EdgeInsets.zero,
-      child: AnimatedSize(
-        duration: Pt.base,
-        curve: Pt.ease,
-        alignment: Alignment.topCenter,
-        child: Column(
-          children: [
-            PtSwitchTile(
-              value: enabled,
-              onChanged: onToggle,
-              leading: IconBadge(
-                Icons.notifications_active_rounded,
-                color: p.honey,
-                size: 40,
-              ),
-              title: l10n.reminderEnable,
-              subtitle: l10n.reminderEnableSub,
-            ),
-            if (enabled) ...[
-              const PtDivider(indent: 0),
-              TimeTile(
-                title: l10n.reminderTimeLabel,
-                time: time,
-                onTap: onTimeTap,
-              ),
-            ],
-            const PtDivider(indent: 0),
-            const MealRemindersTile(),
-          ],
-        ),
       ),
     );
   }

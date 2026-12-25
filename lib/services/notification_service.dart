@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../l10n/l10n.dart';
 import '../models/fast.dart';
 import '../models/food_entry.dart';
+import '../platform_caps.dart';
 import '../utils/reminder_plan.dart';
 
 /// The daily "time to log your meals" reminder, those for a meal that isn't
@@ -44,13 +45,17 @@ class NotificationService {
     await _useZoneOfPhone();
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const ios = DarwinInitializationSettings(
+    const apple = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
     await _plugin.initialize(
-      settings: const InitializationSettings(android: android, iOS: ios),
+      settings: const InitializationSettings(
+        android: android,
+        iOS: apple,
+        macOS: apple,
+      ),
       onDidReceiveNotificationResponse: (r) => _tap(r.payload),
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
@@ -118,6 +123,17 @@ class NotificationService {
           IOSFlutterLocalNotificationsPlugin>();
       if (ios != null) {
         return await ios.requestPermissions(
+              alert: true,
+              badge: true,
+              sound: true,
+            ) ??
+            true;
+      }
+
+      final mac = _plugin.resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin>();
+      if (mac != null) {
+        return await mac.requestPermissions(
               alert: true,
               badge: true,
               sound: true,
@@ -214,7 +230,9 @@ class NotificationService {
             MealType.lunch => l10n.mealReminderLunch,
             _ => l10n.mealReminderDinner,
           },
-          body: l10n.mealReminderBody,
+          body: PlatformCaps.desktop
+              ? l10n.macReminderBody
+              : l10n.mealReminderBody,
           payload: r.payload(zone),
         ),
       for (final r in daily)
@@ -282,5 +300,6 @@ class NotificationService {
           priority: Priority.high,
         ),
         iOS: const DarwinNotificationDetails(),
+        macOS: const DarwinNotificationDetails(),
       );
 }

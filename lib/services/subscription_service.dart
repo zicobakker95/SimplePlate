@@ -7,10 +7,13 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
-import 'analytics_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../platform_caps.dart';
+import 'analytics_service.dart';
 
 /// Manages monthly/yearly premium subscriptions via in_app_purchase.
 class SubscriptionService extends ChangeNotifier {
@@ -20,18 +23,17 @@ class SubscriptionService extends ChangeNotifier {
   // ── Product IDs (must match exactly in each store) ─────────────────────────
   // iOS products are registered in App Store Connect under the fully-qualified
   // com.zibaentertainment.simple_plate.* namespace; Android (Play Console) keeps
-  // the short ids. Resolve per platform so queryProductDetails matches.
+  // the short ids. Resolve per platform so queryProductDetails matches. The Mac
+  // sells the iOS products (universal purchase).
   static const _kMonthlyAndroid = 'simple_plate.premium_monthly';
   static const _kYearlyAndroid = 'simple_plate.premium_yearly';
   static const _kMonthlyIOS = 'com.zibaentertainment.simple_plate.premium_monthly';
   static const _kYearlyIOS = 'com.zibaentertainment.simple_plate.premium_yearly';
 
-  static final kMonthlyId = defaultTargetPlatform == TargetPlatform.iOS
-      ? _kMonthlyIOS
-      : _kMonthlyAndroid;
-  static final kYearlyId = defaultTargetPlatform == TargetPlatform.iOS
-      ? _kYearlyIOS
-      : _kYearlyAndroid;
+  static final kMonthlyId =
+      PlatformCaps.appleStore ? _kMonthlyIOS : _kMonthlyAndroid;
+  static final kYearlyId =
+      PlatformCaps.appleStore ? _kYearlyIOS : _kYearlyAndroid;
 
   static const _kCacheKey = 'sp.premium.active';
 
@@ -60,6 +62,10 @@ class SubscriptionService extends ChangeNotifier {
   /// The paywall shows a retry instead of an endless spinner.
   bool _productsError = false;
   List<ProductDetails> _products = const [];
+
+  /// The Mac: the free trials this Apple account can still start, by product
+  /// id and with their length where that is a number of days.
+  Map<String, int?> _macTrials = const {};
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
 
   /// Completed when the purchase stream has handled its next batch; a user
@@ -92,8 +98,12 @@ class SubscriptionService extends ChangeNotifier {
   /// Tests only: stands in for the store's product list so the paywall can
   /// be rendered (and screenshotted) with real-looking plans.
   @visibleForTesting
-  void debugSetProducts(List<ProductDetails> products) {
+  void debugSetProducts(
+    List<ProductDetails> products, {
+    Map<String, int?> macTrials = const {},
+  }) {
     _products = List.of(products);
+    _macTrials = macTrials;
     _loadingProducts = false;
     notifyListeners();
   }
@@ -134,7 +144,8 @@ class SubscriptionService extends ChangeNotifier {
         id: id,
         display: display,
         purchaseTarget: trial ?? display,
-        hasFreeTrial: trial != null,
+        hasFreeTrial: trial != null || _macTrials.containsKey(id),
+        trialDays: _macTrials[id],
       ));
     }
     return result;
@@ -276,6 +287,13 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  /// The Mac: asks again when the paywall opens. A Mac app stays open for
+  /// weeks, and the App Store may not have known the iPhone's purchase yet
+  /// when it started.
+  Future<void> lookForPurchase() async {
+    if (_storeAvailable && !_isPremium) await _reconcilePurchases();
+  }
+
   /// The Android launch reconcile, which also ends a lapsed subscription.
   ///
   /// Play's purchase query returns only what the account owns right now:
@@ -365,6 +383,7 @@ class SubscriptionService extends ChangeNotifier {
       _products = List.of(response.productDetails)
         ..sort((a, b) => a.id == kMonthlyId ? -1 : 1); // monthly first
       _productsError = response.error != null && _products.isEmpty;
+      if (PlatformCaps.isMac) _macTrials = await _findMacTrials();
     } catch (e) {
       debugPrint('[subscriptions] product query failed: $e');
       _productsError = true;
@@ -372,6 +391,41 @@ class SubscriptionService extends ChangeNotifier {
       _loadingProducts = false;
       notifyListeners();
     }
+  }
+
+  /// Which plans start with a free trial for this Apple account. The App
+  /// Store keeps the trial inside the product instead of listing it as an
+  /// offer of its own, and knows who has used it. No answer means no trial is
+  /// promised; the store's own sheet still shows it.
+  Future<Map<String, int?>> _findMacTrials() async {
+    final trials = <String, int?>{};
+    for (final product in _products.whereType<AppStoreProduct2Details>()) {
+      final trial = product.sk2Product.subscription?.promotionalOffers
+          .where((o) =>
+              o.type == SK2SubscriptionOfferType.introductory &&
+              o.paymentMode == SK2SubscriptionOfferPaymentMode.freeTrial)
+          .firstOrNull;
+      if (trial == null) continue;
+      try {
+        if (await SK2Product.isIntroductoryOfferEligible(product.id)) {
+          trials[product.id] = trialDaysOf(trial);
+        }
+      } catch (e) {
+        debugPrint('[subscriptions] trial check failed: $e');
+      }
+    }
+    return trials;
+  }
+
+  /// How long [trial] lasts, or null when it runs in months or years.
+  @visibleForTesting
+  static int? trialDaysOf(SK2SubscriptionOffer trial) {
+    final days = switch (trial.period.unit) {
+      SK2SubscriptionPeriodUnit.day => 1,
+      SK2SubscriptionPeriodUnit.week => 7,
+      _ => null,
+    };
+    return days == null ? null : days * trial.period.value * trial.periodCount;
   }
 
   // ── Purchase ───────────────────────────────────────────────────────────────
@@ -398,20 +452,40 @@ class SubscriptionService extends ChangeNotifier {
     // Re-established by the restore itself if the payment is still open; an
     // expired voucher simply drops out of Play's list.
     _paymentPending = false;
-    final handled = _batchHandled = Completer<void>();
     notifyListeners();
     try {
-      await InAppPurchase.instance.restorePurchases();
-      // Both stores deliver a batch (empty when there is nothing to
-      // restore); don't hang the button if one never comes.
-      await handled.future
-          .timeout(const Duration(seconds: 5), onTimeout: () {});
+      await _restoreAndWait();
+      if (PlatformCaps.isMac && !isPremium && !paymentPending) {
+        // The Mac may not have heard of a purchase made on the iPhone yet.
+        // Only now, because this can ask to sign in to the App Store.
+        _purchasing = true;
+        notifyListeners();
+        await InAppPurchase.instance
+            .getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>()
+            .sync();
+        await _restoreAndWait();
+      }
     } catch (e) {
       debugPrint('[subscriptions] restore failed: $e');
     } finally {
-      if (identical(_batchHandled, handled)) _batchHandled = null;
       _purchasing = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _restoreAndWait() async {
+    final handled = _batchHandled = Completer<void>();
+    try {
+      await InAppPurchase.instance.restorePurchases();
+      // Both stores deliver a batch (empty when there is nothing to
+      // restore); don't hang the button if one never comes. The Mac gets one
+      // batch per purchase, before the call returns, and none without any.
+      await handled.future.timeout(
+        Duration(seconds: PlatformCaps.isMac ? 1 : 5),
+        onTimeout: () {},
+      );
+    } finally {
+      if (identical(_batchHandled, handled)) _batchHandled = null;
     }
   }
 
@@ -580,6 +654,7 @@ class SubscriptionService extends ChangeNotifier {
     _productsError = false;
     _loadingProducts = true;
     _products = const [];
+    _macTrials = const {};
     debugIsOnline = null;
   }
 
@@ -636,6 +711,7 @@ class PlanOption {
     required this.display,
     required this.purchaseTarget,
     required this.hasFreeTrial,
+    this.trialDays,
   });
 
   /// The base product id (monthly / yearly).
@@ -650,6 +726,9 @@ class PlanOption {
 
   /// Whether [purchaseTarget] includes a free trial.
   final bool hasFreeTrial;
+
+  /// The length of the trial, where the store says it (the Mac).
+  final int? trialDays;
 
   String get price => display.price;
 }

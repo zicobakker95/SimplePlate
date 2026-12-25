@@ -1,0 +1,2 @@
+/* es: localized Info.plist values (the App Store reads its language list from these .lproj folders). */
+"CFBundleDisplayName" = "PlateSimple";

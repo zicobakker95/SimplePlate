@@ -239,13 +239,17 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
       final bytes = byteData.buffer.asUint8List();
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/platesimple_day.png');
+      // A Mac makes this folder only when the app asks for it.
+      await file.create(recursive: true);
       await file.writeAsBytes(bytes);
 
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'image/png')],
-        text: shareText,
-        sharePositionOrigin: origin,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          text: shareText,
+          sharePositionOrigin: origin,
+        ),
+      );
     } catch (e) {
       debugPrint('[share] day card failed: $e');
       messenger?.showSnackBar(SnackBar(content: Text(failedText)));
