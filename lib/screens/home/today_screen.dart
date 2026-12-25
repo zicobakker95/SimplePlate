@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../models/food_entry.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../utils/meal_time.dart';
 import '../../widgets/activity_section.dart';
 import '../../widgets/health_card.dart';
 import '../../widgets/meal_section.dart';
@@ -55,7 +56,9 @@ class _TodayScreenState extends State<TodayScreen> {
   void _watch(FoodStore store, double net) {
     final now = DateTime.now();
     final day = '${now.year}-${now.month}-${now.day}';
-    final ids = store.todayEntries.map((e) => e.id).toSet();
+    // Every day, not just today: food logged to an earlier day gets its
+    // toast here too.
+    final ids = {for (final e in store.allEntries) e.id};
     final target = onTarget(net, store.goals.dailyCalories);
     final glasses = store.waterGlasses;
 
@@ -74,14 +77,22 @@ class _TodayScreenState extends State<TodayScreen> {
     if (added.isNotEmpty) {
       _fresh.addAll(added);
       if (added.length == 1) {
-        final e = store.todayEntries.firstWhere((e) => e.id == added.first);
+        final e = store.allEntries.firstWhere((e) => e.id == added.first);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           final l10n = context.l10n;
+          final text = l10n.foodLoggedToast(
+            e.foodName,
+            e.meal.localizedLabel(l10n),
+          );
           showPtToast(
             context,
-            l10n.foodLoggedToast(e.foodName, e.meal.localizedLabel(l10n)),
+            isSameDay(e.loggedAt, DateTime.now())
+                ? text
+                : '$text · ${dayLabelOf(context, e.loggedAt)}',
             leading: Text(e.meal.emoji, style: const TextStyle(fontSize: 20)),
+            actionLabel: l10n.undo,
+            onAction: () => store.deleteEntry(e.id),
           );
         });
       }
@@ -141,7 +152,9 @@ class _TodayScreenState extends State<TodayScreen> {
     final store = context.watch<FoodStore>();
     final l10n = context.l10n;
     final goals = store.goals;
+    final now = DateTime.now();
     final today = store.todayEntries;
+    final yesterday = store.yesterdayEntries;
     final cals = store.todayCalories();
     final burned = store.todayBurned();
     final net = (cals - burned).clamp(0.0, double.infinity);
@@ -217,8 +230,10 @@ class _TodayScreenState extends State<TodayScreen> {
                               label: l10n.logFood,
                               icon: Icons.add_rounded,
                               haptic: true,
-                              onPressed: () =>
-                                  _addFood(context, MealType.snack),
+                              onPressed: () => _addFood(
+                                context,
+                                mealForTime(DateTime.now()),
+                              ),
                             ),
                           ),
                         ),
@@ -233,6 +248,10 @@ class _TodayScreenState extends State<TodayScreen> {
                           fresh: _fresh,
                           onAdd: () => _addFood(context, meal),
                           onDelete: (id) => store.deleteEntry(id),
+                          yesterday: mealHasCome(meal, now)
+                              ? yesterday.where((e) => e.meal == meal).toList()
+                              : const [],
+                          onCopy: (entries) => _copy(context, entries),
                         ),
                       ),
                     PtSectionHeader(_moreLabel(l10n)),
@@ -256,7 +275,7 @@ class _TodayScreenState extends State<TodayScreen> {
           label: l10n.logFood,
           icon: Icons.add_rounded,
           haptic: true,
-          onPressed: () => _addFood(context, MealType.snack),
+          onPressed: () => _addFood(context, mealForTime(DateTime.now())),
         ),
       ),
     );
@@ -276,9 +295,8 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _copyYesterday(BuildContext context) async {
     final store = context.read<FoodStore>();
     final l10n = context.l10n;
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final count = store.entriesForDay(yesterday).length;
-    if (count == 0) {
+    final yesterday = store.yesterdayEntries;
+    if (yesterday.isEmpty) {
       showPtToast(
         context,
         l10n.copyYesterdayNone,
@@ -289,19 +307,28 @@ class _TodayScreenState extends State<TodayScreen> {
     final confirmed = await showPtConfirm(
       context,
       title: l10n.copyYesterdayTitle,
-      body: l10n.copyYesterdayBody(count),
+      body: l10n.copyYesterdayBody(yesterday.length),
       confirmLabel: l10n.copyAction,
       cancelLabel: l10n.cancel,
       icon: Icons.copy_all_rounded,
     );
     if (confirmed != true || !context.mounted) return;
-    final added = await store.copyYesterdayEntries();
+    await _copy(context, yesterday);
+  }
+
+  /// Adds [entries] of yesterday to today and offers to take them back.
+  Future<void> _copy(BuildContext context, List<FoodEntry> entries) async {
+    final store = context.read<FoodStore>();
+    final l10n = context.l10n;
+    final copies = await store.copyEntries(entries);
     if (!context.mounted) return;
     showPtToast(
       context,
-      l10n.copiedSnack(added),
+      l10n.copiedSnack(copies.length),
       icon: Icons.check_circle_rounded,
       tone: PtToastTone.success,
+      actionLabel: l10n.undo,
+      onAction: () => store.deleteEntries({for (final c in copies) c.id}),
     );
   }
 }

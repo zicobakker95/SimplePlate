@@ -1234,4 +1234,41 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'Gıda veritabanına ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get unitServing => 'Porsiyon';
+
+  @override
+  String get yesterday => 'Dün';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get chooseDay => 'Gün seç';
+
+  @override
+  String get sameAsYesterday => 'Dünküyle aynı';
+
+  @override
+  String get copyToToday => 'Bugüne kopyala';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe bugüne kopyalandı.',
+      one: '1 öğe bugüne kopyalandı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories =>
+      'Bu ürünün kalorisi veri tabanında yok. Paketin üzerinden yaz.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle.';
 }

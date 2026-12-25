@@ -2294,6 +2294,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t reach the food database. Check your connection and try again.'**
   String get foodSearchUnreachable;
+
+  /// Unit chip: one serving as the food declares it.
+  ///
+  /// In en, this message translates to:
+  /// **'Serving'**
+  String get unitServing;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @chooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get chooseDay;
+
+  /// No description provided for @sameAsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as yesterday'**
+  String get sameAsYesterday;
+
+  /// No description provided for @copyToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to today'**
+  String get copyToToday;
+
+  /// No description provided for @copiedToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item copied to today.} other{{count} items copied to today.}}'**
+  String copiedToToday(int count);
+
+  /// No description provided for @productWithoutCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no calories in the database. Copy them from the pack.'**
+  String get productWithoutCalories;
+
+  /// No description provided for @recipeWithoutWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredients of this recipe have no weight yet. Edit the recipe first.'**
+  String get recipeWithoutWeight;
 }
 
 class _AppLocalizationsDelegate

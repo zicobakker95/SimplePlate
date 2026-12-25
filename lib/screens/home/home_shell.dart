@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
+import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../widgets/ad_banner.dart';
 import '../goals/goals_screen.dart';
@@ -18,6 +22,39 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   static const _pages = <Widget>[TodayScreen(), HistoryScreen(), GoalsScreen()];
+
+  /// The app often stays open overnight: coming back to it must show the new
+  /// day, not yesterday's food as today's.
+  late final AppLifecycleListener _lifecycle;
+
+  /// The same for an app that is open at midnight.
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _checkDay);
+    _awaitMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _checkDay() {
+    context.read<FoodStore>().checkNewDay();
+    _awaitMidnight();
+  }
+
+  void _awaitMidnight() {
+    final now = DateTime.now();
+    final next = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    _midnight?.cancel();
+    _midnight = Timer(next.difference(now), _checkDay);
+  }
 
   @override
   Widget build(BuildContext context) {

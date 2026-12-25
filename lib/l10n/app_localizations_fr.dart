@@ -1246,4 +1246,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'Impossible de joindre la base de données alimentaire. Vérifie ta connexion et réessaie.';
+
+  @override
+  String get unitServing => 'Portion';
+
+  @override
+  String get yesterday => 'Hier';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get chooseDay => 'Choisir un jour';
+
+  @override
+  String get sameAsYesterday => 'Comme hier';
+
+  @override
+  String get copyToToday => 'Copier vers aujourd\'hui';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments copiés vers aujourd\'hui.',
+      one: '1 élément copié vers aujourd\'hui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories =>
+      'Ce produit n\'a pas de calories dans la base de données. Recopiez-les depuis l\'emballage.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Les ingrédients de cette recette n\'ont pas encore de poids. Modifiez d\'abord la recette.';
 }

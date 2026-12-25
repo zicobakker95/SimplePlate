@@ -1232,6 +1232,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get foodSearchUnreachable => '无法连接食品数据库。请检查网络连接后重试。';
+
+  @override
+  String get unitServing => 'Serving';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get chooseDay => 'Choose a day';
+
+  @override
+  String get sameAsYesterday => 'Same as yesterday';
+
+  @override
+  String get copyToToday => 'Copy to today';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items copied to today.',
+      one: '1 item copied to today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories =>
+      'This product has no calories in the database. Copy them from the pack.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'The ingredients of this recipe have no weight yet. Edit the recipe first.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2416,4 +2453,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get foodSearchUnreachable => '無法連線至食品資料庫。請檢查網路連線後再試一次。';
+
+  @override
+  String get unitServing => '份';
+
+  @override
+  String get yesterday => '昨天';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get chooseDay => '選擇日期';
+
+  @override
+  String get sameAsYesterday => '和昨天一樣';
+
+  @override
+  String get copyToToday => '複製到今天';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 個項目複製到今天。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories => '資料庫中沒有這項產品的卡路里，請依包裝上的標示填寫。';
+
+  @override
+  String get recipeWithoutWeight => '這份食譜的食材還沒有重量，請先編輯食譜。';
 }

@@ -1,3 +1,5 @@
+import 'serving_unit.dart';
+
 /// Which meal of the day this entry belongs to.
 enum MealType { breakfast, lunch, dinner, snack }
 
@@ -50,6 +52,11 @@ class FoodEntry {
   /// declare no serving size.
   final double? servingSizeGrams;
 
+  /// The unit the amount was typed in, so the next log of the same food can
+  /// start on "2 servings" instead of "90 g". Entries from before this was
+  /// recorded, and gram amounts, are [ServingUnit.grams].
+  final ServingUnit unit;
+
   const FoodEntry({
     required this.id,
     required this.foodItemId,
@@ -63,7 +70,37 @@ class FoodEntry {
     required this.meal,
     required this.loggedAt,
     this.servingSizeGrams,
+    this.unit = ServingUnit.grams,
   });
+
+  /// The logged amount in the unit it was typed in.
+  FoodAmount get amount => FoodAmount(
+        servingGrams / unit.gramsEach(servingSizeGrams),
+        unit,
+      );
+
+  FoodEntry copyWith({
+    String? id,
+    double? servingGrams,
+    ServingUnit? unit,
+    MealType? meal,
+    DateTime? loggedAt,
+  }) =>
+      FoodEntry(
+        id: id ?? this.id,
+        foodItemId: foodItemId,
+        foodName: foodName,
+        foodBrand: foodBrand,
+        servingGrams: servingGrams ?? this.servingGrams,
+        caloriesPer100: caloriesPer100,
+        proteinPer100: proteinPer100,
+        carbsPer100: carbsPer100,
+        fatPer100: fatPer100,
+        meal: meal ?? this.meal,
+        loggedAt: loggedAt ?? this.loggedAt,
+        servingSizeGrams: servingSizeGrams,
+        unit: unit ?? this.unit,
+      );
 
   bool get hasServingSize =>
       servingSizeGrams != null && servingSizeGrams! > 0;
@@ -90,6 +127,7 @@ class FoodEntry {
         'meal': meal.name,
         'loggedAt': loggedAt.toIso8601String(),
         'servingSizeGrams': servingSizeGrams,
+        'unit': unit.name,
       };
 
   factory FoodEntry.fromJson(Map<String, dynamic> j) => FoodEntry(
@@ -106,5 +144,6 @@ class FoodEntry {
             orElse: () => MealType.snack),
         loggedAt: DateTime.parse(j['loggedAt'] as String),
         servingSizeGrams: (j['servingSizeGrams'] as num?)?.toDouble(),
+        unit: ServingUnitData.parse(j['unit']) ?? ServingUnit.grams,
       );
 }

@@ -72,6 +72,7 @@ class Recipe {
         fatPer100: gramsPerServing > 0
             ? fatPerServing / gramsPerServing * 100
             : 0,
+        servingSizeGrams: gramsPerServing > 0 ? gramsPerServing : null,
       );
 
   Map<String, dynamic> toJson() => {

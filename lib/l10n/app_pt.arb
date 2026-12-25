@@ -344,7 +344,8 @@
   "featWeightTrendSub": "Gráfico de 30 e 90 dias com média de 7 dias e sua variação no período.",
   "featHealthSyncTitle": "Sincronização com Saúde",
   "featHealthSyncSub": "Calorias e peso registrados vão para o Apple Saúde ou Health Connect; passos e peso voltam.",
-  "privacyOptions": "Opções de privacidade",
+  "privacyOptions": "Opções de privacidade",
+
   "privacyOptionsSubtitle": "Altere seu consentimento para anúncios personalizados",
   "appearanceTitle": "Aparência",
   "appearanceSubtitle": "Siga o telefone ou escolha um visual.",
@@ -369,5 +370,14 @@
   "shareFailed": "Não foi possível compartilhar. Tente novamente.",
   "reminderPermissionDenied": "As notificações do PlateSimple estão desativadas. Ative-as nas Configurações para receber lembretes.",
   "privacyPolicySubtitle": "Como o PlateSimple trata seus dados",
-  "foodSearchUnreachable": "Não foi possível acessar o banco de dados de alimentos. Verifique sua conexão e tente novamente."
+  "foodSearchUnreachable": "Não foi possível acessar o banco de dados de alimentos. Verifique sua conexão e tente novamente.",
+  "unitServing": "Porção",
+  "yesterday": "Ontem",
+  "undo": "Desfazer",
+  "chooseDay": "Escolher um dia",
+  "sameAsYesterday": "Igual a ontem",
+  "copyToToday": "Copiar para hoje",
+  "copiedToToday": "{count, plural, =1{1 item copiado para hoje.} other{{count} itens copiados para hoje.}}",
+  "productWithoutCalories": "Este produto não tem calorias na base de dados. Copie-as da embalagem.",
+  "recipeWithoutWeight": "Os ingredientes desta receita ainda não têm peso. Edite primeiro a receita."
 }

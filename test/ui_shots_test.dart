@@ -310,4 +310,24 @@ void main() {
     await pumpApp(tester, const HomeShell(), textScale: 1.3);
     await shot(tester, '90_today_text13');
   });
+
+  // The smallest iPhone with large text: the day and the meals above the lists
+  // scroll sideways, the amount and its units wrap.
+  testWidgets('logging_small_text13', (tester) async {
+    await pumpApp(tester, const HomeShell(), textScale: 1.3);
+    tester.view.physicalSize = const Size(960, 1704);
+    await push(
+      tester,
+      AddFoodScreen(
+        defaultMeal: MealType.dinner,
+        day: DateUtils.addDaysToDate(DateTime.now(), -1),
+      ),
+    );
+    await shot(tester, '94_add_food_small_text13');
+    await push(
+      tester,
+      const FoodDetailScreen(item: banana, defaultMeal: MealType.snack),
+    );
+    await shot(tester, '95_food_detail_small_text13');
+  });
 }

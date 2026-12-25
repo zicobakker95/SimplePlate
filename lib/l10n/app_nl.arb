@@ -344,7 +344,8 @@
   "featWeightTrendSub": "Grafiek over 30 en 90 dagen met 7-daags gemiddelde en je verandering in die periode.",
   "featHealthSyncTitle": "Health-synchronisatie",
   "featHealthSyncSub": "Gelogde calorieën en gewicht gaan naar Apple Health of Health Connect; stappen en gewicht komen terug.",
-  "privacyOptions": "Privacyopties",
+  "privacyOptions": "Privacyopties",
+
   "privacyOptionsSubtitle": "Wijzig je toestemming voor gepersonaliseerde advertenties",
   "appearanceTitle": "Weergave",
   "appearanceSubtitle": "Volg je telefoon of kies zelf een stijl.",
@@ -369,5 +370,14 @@
   "shareFailed": "Delen lukte niet. Probeer het opnieuw.",
   "reminderPermissionDenied": "Meldingen voor PlateSimple staan uit. Zet ze aan in Instellingen om herinneringen te krijgen.",
   "privacyPolicySubtitle": "Hoe PlateSimple met je gegevens omgaat",
-  "foodSearchUnreachable": "De voedseldatabase is niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
+  "foodSearchUnreachable": "De voedseldatabase is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+  "unitServing": "Portie",
+  "yesterday": "Gisteren",
+  "undo": "Ongedaan maken",
+  "chooseDay": "Kies een dag",
+  "sameAsYesterday": "Zelfde als gisteren",
+  "copyToToday": "Kopieer naar vandaag",
+  "copiedToToday": "{count, plural, =1{1 item naar vandaag gekopieerd.} other{{count} items naar vandaag gekopieerd.}}",
+  "productWithoutCalories": "Van dit product staan geen calorieën in de database. Neem ze over van de verpakking.",
+  "recipeWithoutWeight": "De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept."
 }

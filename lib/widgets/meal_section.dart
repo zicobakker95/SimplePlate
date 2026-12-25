@@ -17,6 +17,8 @@ class MealSection extends StatelessWidget {
     required this.onAdd,
     required this.onDelete,
     this.fresh = const {},
+    this.yesterday = const [],
+    this.onCopy,
   });
 
   final MealType meal;
@@ -26,6 +28,11 @@ class MealSection extends StatelessWidget {
 
   /// Ids logged while the screen was open; they animate in.
   final Set<String> fresh;
+
+  /// What this meal was yesterday. While the meal is still empty the card
+  /// offers to log the same again through [onCopy].
+  final List<FoodEntry> yesterday;
+  final void Function(List<FoodEntry> entries)? onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +113,23 @@ class MealSection extends StatelessWidget {
                 ),
               ),
             ),
+            if (entries.isEmpty && yesterday.isNotEmpty && onCopy != null) ...[
+              const PtDivider(indent: 0),
+              PtTile(
+                onTap: () => onCopy!(yesterday),
+                padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+                leading: Icon(Icons.replay_rounded, color: p.primary, size: 22),
+                title: l10n.sameAsYesterday,
+                titleMaxLines: 1,
+                subtitle: yesterday.map((e) => e.foodName).join(', '),
+                subtitleMaxLines: 1,
+                trailing: Text(
+                  '${yesterday.fold<double>(0, (s, e) => s + e.calories).round()}'
+                  ' kcal',
+                  style: PtText.number(13, color: p.textMuted),
+                ),
+              ),
+            ],
             if (entries.isNotEmpty) PtDivider(indent: 0),
             for (final entry in entries)
               PopIn(

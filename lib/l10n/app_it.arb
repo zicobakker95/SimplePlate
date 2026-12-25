@@ -370,5 +370,14 @@
   "shareFailed": "Condivisione non riuscita. Riprova.",
   "reminderPermissionDenied": "Le notifiche di PlateSimple sono disattivate. Attivale nelle Impostazioni per ricevere i promemoria.",
   "privacyPolicySubtitle": "Come PlateSimple tratta i tuoi dati",
-  "foodSearchUnreachable": "Impossibile raggiungere il database degli alimenti. Controlla la connessione e riprova."
+  "foodSearchUnreachable": "Impossibile raggiungere il database degli alimenti. Controlla la connessione e riprova.",
+  "unitServing": "Porzione",
+  "yesterday": "Ieri",
+  "undo": "Annulla",
+  "chooseDay": "Scegli un giorno",
+  "sameAsYesterday": "Come ieri",
+  "copyToToday": "Copia a oggi",
+  "copiedToToday": "{count, plural, =1{1 elemento copiato a oggi.} other{{count} elementi copiati a oggi.}}",
+  "productWithoutCalories": "Questo prodotto non ha calorie nel database. Copiale dalla confezione.",
+  "recipeWithoutWeight": "Gli ingredienti di questa ricetta non hanno ancora un peso. Modifica prima la ricetta."
 }
