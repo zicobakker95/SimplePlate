@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
 import '../../models/user_profile.dart';
+import '../../platform_caps.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
@@ -19,21 +20,14 @@ class TdeeCalculatorSheet extends StatefulWidget {
   final bool _asking;
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const TdeeCalculatorSheet(),
-    );
+    return showPtModal(context, builder: (_) => const TdeeCalculatorSheet());
   }
 
   /// Asks about age, height, weight and activity without touching the daily
   /// goals. Null when the sheet is closed instead.
   static Future<UserProfile?> askProfile(BuildContext context) {
-    return showModalBottomSheet<UserProfile>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+    return showPtModal<UserProfile>(
+      context,
       builder: (_) => const TdeeCalculatorSheet._ask(),
     );
   }
@@ -245,6 +239,260 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
     final bottomPad = MediaQuery.viewInsetsOf(context).bottom;
     final r = _result;
 
+    final title = widget._asking ? l10n.targetWeight : l10n.tdeeTitle;
+    final subtitle = widget._asking
+        ? l10n.targetWeightNeeds
+        : l10n.tdeeSubtitle;
+    final body = [
+      PtSegmented<BiologicalSex>(
+        segments: [
+          PtSegment(BiologicalSex.male, l10n.sexMale, icon: Icons.male_rounded),
+          PtSegment(
+            BiologicalSex.female,
+            l10n.sexFemale,
+            icon: Icons.female_rounded,
+          ),
+        ],
+        selected: _sex,
+        onChanged: (s) => setState(() {
+          _sex = s;
+          _showResults = false;
+        }),
+      ),
+      const SizedBox(height: 8),
+
+      _numField(l10n.fieldAge, _ageCtrl, l10n.unitYears, Icons.cake_outlined),
+      if (_imperial)
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _numField(
+                l10n.fieldHeight,
+                _heightCtrl,
+                'ft',
+                Icons.height_rounded,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: _numField(null, _inchesCtrl, 'in', null)),
+          ],
+        )
+      else
+        _numField(l10n.fieldHeight, _heightCtrl, 'cm', Icons.height_rounded),
+      _numField(
+        l10n.fieldWeight,
+        _weightCtrl,
+        _unit.symbol,
+        Icons.monitor_weight_outlined,
+      ),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: DropdownButtonFormField<ActivityLevel>(
+          initialValue: _activityLevel,
+          isExpanded: true,
+          // As high as the text: some levels need two lines on a phone.
+          isDense: false,
+          borderRadius: BorderRadius.circular(Pt.rSm),
+          dropdownColor: p.surface,
+          decoration: InputDecoration(
+            labelText: l10n.activityLevelLabel,
+            prefixIcon: const Icon(Icons.directions_run_rounded),
+          ),
+          selectedItemBuilder: (_) => [
+            for (final v in ActivityLevel.values)
+              if (v == _activityLevel)
+                WholeWords(v.localizedLabel(l10n))
+              else
+                const SizedBox.shrink(),
+          ],
+          items: [
+            for (final v in ActivityLevel.values)
+              DropdownMenuItem(
+                value: v,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: WholeWords(v.localizedLabel(l10n)),
+                ),
+              ),
+          ],
+          onChanged: (v) => setState(() {
+            if (v != null) _activityLevel = v;
+            _showResults = false;
+          }),
+        ),
+      ),
+
+      if (!widget._asking) ...[
+        const SizedBox(height: 8),
+        Text(
+          l10n.goalLabel.upperFor(context),
+          style: PtText.label(color: p.textMuted),
+        ),
+        const SizedBox(height: 8),
+        PtSegmented<WeightGoal>(
+          segments: [
+            for (final g in WeightGoal.values)
+              PtSegment(g, g.localizedLabel(l10n)),
+          ],
+          selected: _weightGoal,
+          onChanged: (g) => setState(() {
+            _weightGoal = g;
+            _showResults = false;
+          }),
+        ),
+      ],
+
+      const SizedBox(height: 20),
+      PtButton(
+        label: widget._asking ? l10n.continueLabel : l10n.calculate,
+        icon: widget._asking
+            ? Icons.arrow_forward_rounded
+            : Icons.calculate_rounded,
+        tone: _showResults ? PtButtonTone.soft : PtButtonTone.primary,
+        expand: true,
+        onPressed: _calculate,
+      ),
+
+      AnimatedSize(
+        duration: Pt.slow,
+        curve: Pt.ease,
+        alignment: Alignment.topCenter,
+        child: !_showResults || r == null
+            ? const SizedBox(width: double.infinity)
+            : PopIn(
+                key: ValueKey(r),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.yourResults.upperFor(context),
+                        style: PtText.label(color: p.textMuted),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _Metric(
+                            l10n.bmrLabel,
+                            '${r.bmr.round()}',
+                            'kcal',
+                            p.textMuted,
+                          ),
+                          const SizedBox(width: 8),
+                          _Metric(
+                            l10n.tdeeMaintenance,
+                            '${r.tdee.round()}',
+                            'kcal',
+                            p.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          _Metric(
+                            l10n.bmiLabel,
+                            oneDecimal(r.bmi, dateLocaleOf(context)),
+                            localizedBmiCategory(l10n, r.bmi),
+                            p.proteinInk,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      PtCard(
+                        color: p.freshSoft,
+                        shadow: false,
+                        child: Row(
+                          children: [
+                            MacroSplitRing(
+                              protein: r.suggestedProtein.toDouble(),
+                              carbs: r.suggestedCarbs.toDouble(),
+                              fat: r.suggestedFat.toDouble(),
+                              size: 84,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedCount(
+                                    value: r.suggestedCalories.toDouble(),
+                                    style: PtText.number(17, color: p.text),
+                                  ),
+                                  Text(
+                                    'kcal',
+                                    style: PtText.tiny(color: p.textMuted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.suggestedGoals,
+                                    style: PtText.headline(color: p.primary),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      PtTag(
+                                        label:
+                                            '${l10n.macroProtein} ${r.suggestedProtein} g',
+                                        color: p.proteinInk,
+                                      ),
+                                      PtTag(
+                                        label:
+                                            '${l10n.macroCarbs} ${r.suggestedCarbs} g',
+                                        color: p.carbsInk,
+                                      ),
+                                      PtTag(
+                                        label:
+                                            '${l10n.macroFat} ${r.suggestedFat} g',
+                                        color: p.fatInk,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (r.deficitWithheld) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          r.isMinor
+                              ? l10n.tdeeNoteMinor
+                              : l10n.tdeeNoteUnderweight,
+                          style: PtText.small(color: p.textMuted),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      PtButton(
+                        label: l10n.applyGoals,
+                        icon: Icons.check_rounded,
+                        expand: true,
+                        haptic: true,
+                        onPressed: _applyGoals,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+      ),
+    ];
+
+    if (PlatformCaps.desktop) {
+      return PtSheetFrame(
+        title: title,
+        subtitle: subtitle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: body,
+        ),
+      );
+    }
     return DraggableScrollableSheet(
       initialChildSize: 0.88,
       minChildSize: 0.5,
@@ -255,274 +503,11 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
         padding: EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 24 + bottomPad),
         children: [
           const PtGrabHandle(),
-          Text(
-            widget._asking ? l10n.targetWeight : l10n.tdeeTitle,
-            style: PtText.title(color: p.text),
-          ),
+          Text(title, style: PtText.title(color: p.text)),
           const SizedBox(height: 4),
-          Text(
-            widget._asking ? l10n.targetWeightNeeds : l10n.tdeeSubtitle,
-            style: PtText.small(color: p.textMuted),
-          ),
+          Text(subtitle, style: PtText.small(color: p.textMuted)),
           const SizedBox(height: 18),
-
-          PtSegmented<BiologicalSex>(
-            segments: [
-              PtSegment(
-                BiologicalSex.male,
-                l10n.sexMale,
-                icon: Icons.male_rounded,
-              ),
-              PtSegment(
-                BiologicalSex.female,
-                l10n.sexFemale,
-                icon: Icons.female_rounded,
-              ),
-            ],
-            selected: _sex,
-            onChanged: (s) => setState(() {
-              _sex = s;
-              _showResults = false;
-            }),
-          ),
-          const SizedBox(height: 8),
-
-          _numField(
-            l10n.fieldAge,
-            _ageCtrl,
-            l10n.unitYears,
-            Icons.cake_outlined,
-          ),
-          if (_imperial)
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _numField(
-                    l10n.fieldHeight,
-                    _heightCtrl,
-                    'ft',
-                    Icons.height_rounded,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: _numField(null, _inchesCtrl, 'in', null),
-                ),
-              ],
-            )
-          else
-            _numField(
-              l10n.fieldHeight,
-              _heightCtrl,
-              'cm',
-              Icons.height_rounded,
-            ),
-          _numField(
-            l10n.fieldWeight,
-            _weightCtrl,
-            _unit.symbol,
-            Icons.monitor_weight_outlined,
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: DropdownButtonFormField<ActivityLevel>(
-              initialValue: _activityLevel,
-              isExpanded: true,
-              // As high as the text: some levels need two lines on a phone.
-              isDense: false,
-              borderRadius: BorderRadius.circular(Pt.rSm),
-              dropdownColor: p.surface,
-              decoration: InputDecoration(
-                labelText: l10n.activityLevelLabel,
-                prefixIcon: const Icon(Icons.directions_run_rounded),
-              ),
-              selectedItemBuilder: (_) => [
-                for (final v in ActivityLevel.values)
-                  if (v == _activityLevel)
-                    WholeWords(v.localizedLabel(l10n))
-                  else
-                    const SizedBox.shrink(),
-              ],
-              items: [
-                for (final v in ActivityLevel.values)
-                  DropdownMenuItem(
-                    value: v,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: WholeWords(v.localizedLabel(l10n)),
-                    ),
-                  ),
-              ],
-              onChanged: (v) => setState(() {
-                if (v != null) _activityLevel = v;
-                _showResults = false;
-              }),
-            ),
-          ),
-
-          if (!widget._asking) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.goalLabel.upperFor(context),
-              style: PtText.label(color: p.textMuted),
-            ),
-            const SizedBox(height: 8),
-            PtSegmented<WeightGoal>(
-              segments: [
-                for (final g in WeightGoal.values)
-                  PtSegment(g, g.localizedLabel(l10n)),
-              ],
-              selected: _weightGoal,
-              onChanged: (g) => setState(() {
-                _weightGoal = g;
-                _showResults = false;
-              }),
-            ),
-          ],
-
-          const SizedBox(height: 20),
-          PtButton(
-            label: widget._asking ? l10n.continueLabel : l10n.calculate,
-            icon: widget._asking
-                ? Icons.arrow_forward_rounded
-                : Icons.calculate_rounded,
-            tone: _showResults ? PtButtonTone.soft : PtButtonTone.primary,
-            expand: true,
-            onPressed: _calculate,
-          ),
-
-          AnimatedSize(
-            duration: Pt.slow,
-            curve: Pt.ease,
-            alignment: Alignment.topCenter,
-            child: !_showResults || r == null
-                ? const SizedBox(width: double.infinity)
-                : PopIn(
-                    key: ValueKey(r),
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            l10n.yourResults.upperFor(context),
-                            style: PtText.label(color: p.textMuted),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              _Metric(
-                                l10n.bmrLabel,
-                                '${r.bmr.round()}',
-                                'kcal',
-                                p.textMuted,
-                              ),
-                              const SizedBox(width: 8),
-                              _Metric(
-                                l10n.tdeeMaintenance,
-                                '${r.tdee.round()}',
-                                'kcal',
-                                p.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              _Metric(
-                                l10n.bmiLabel,
-                                oneDecimal(r.bmi, dateLocaleOf(context)),
-                                localizedBmiCategory(l10n, r.bmi),
-                                p.proteinInk,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          PtCard(
-                            color: p.freshSoft,
-                            shadow: false,
-                            child: Row(
-                              children: [
-                                MacroSplitRing(
-                                  protein: r.suggestedProtein.toDouble(),
-                                  carbs: r.suggestedCarbs.toDouble(),
-                                  fat: r.suggestedFat.toDouble(),
-                                  size: 84,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      AnimatedCount(
-                                        value: r.suggestedCalories.toDouble(),
-                                        style: PtText.number(17, color: p.text),
-                                      ),
-                                      Text(
-                                        'kcal',
-                                        style: PtText.tiny(color: p.textMuted),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.suggestedGoals,
-                                        style: PtText.headline(
-                                          color: p.primary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
-                                        children: [
-                                          PtTag(
-                                            label:
-                                                '${l10n.macroProtein} ${r.suggestedProtein} g',
-                                            color: p.proteinInk,
-                                          ),
-                                          PtTag(
-                                            label:
-                                                '${l10n.macroCarbs} ${r.suggestedCarbs} g',
-                                            color: p.carbsInk,
-                                          ),
-                                          PtTag(
-                                            label:
-                                                '${l10n.macroFat} ${r.suggestedFat} g',
-                                            color: p.fatInk,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (r.deficitWithheld) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              r.isMinor
-                                  ? l10n.tdeeNoteMinor
-                                  : l10n.tdeeNoteUnderweight,
-                              style: PtText.small(color: p.textMuted),
-                            ),
-                          ],
-                          const SizedBox(height: 16),
-                          PtButton(
-                            label: l10n.applyGoals,
-                            icon: Icons.check_rounded,
-                            expand: true,
-                            haptic: true,
-                            onPressed: _applyGoals,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-          ),
+          ...body,
         ],
       ),
     );

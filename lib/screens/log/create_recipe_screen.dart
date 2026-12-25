@@ -62,11 +62,8 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     super.dispose();
   }
 
-  double _sum(double Function(FoodItem) per100) => _ingredients.fold(
-    0,
-    (s, i) =>
-        s + per100(i.item) * (i.grams ?? 0) / 100,
-  );
+  double _sum(double Function(FoodItem) per100) =>
+      _ingredients.fold(0, (s, i) => s + per100(i.item) * (i.grams ?? 0) / 100);
 
   double get _totalCalories => _sum((f) => f.caloriesPer100);
   double get _totalProtein => _sum((f) => f.proteinPer100);
@@ -142,12 +139,11 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     final s = _servings.clamp(1, 99);
 
     return Scaffold(
-      appBar: AppBar(
-        title: OneLine(
-          widget.existing == null
-              ? l10n.createRecipeTitle
-              : l10n.editRecipeTitle,
-        ),
+      appBar: ptPageBar(
+        context,
+        title: widget.existing == null
+            ? l10n.createRecipeTitle
+            : l10n.editRecipeTitle,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(

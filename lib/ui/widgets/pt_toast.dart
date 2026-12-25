@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../platform_caps.dart';
 import '../theme/plate_theme.dart';
 import 'whole_words.dart';
 
@@ -37,6 +38,9 @@ void showPtToast(
       SnackBar(
         duration: duration ?? Duration(seconds: hasAction ? 5 : 3),
         persist: hasAction && MediaQuery.accessibleNavigationOf(context),
+        width: PlatformCaps.desktop
+            ? (MediaQuery.sizeOf(context).width - 48).clamp(200, 420)
+            : null,
         action: hasAction
             ? SnackBarAction(
                 label: actionLabel,

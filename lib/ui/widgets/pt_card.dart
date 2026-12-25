@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 
+import '../../platform_caps.dart';
 import '../theme/plate_theme.dart';
 import 'pressable.dart';
 import 'whole_words.dart';
@@ -54,6 +55,7 @@ class PtCard extends StatelessWidget {
             onTap: onTap,
             pressedScale: 0.98,
             semanticLabel: semanticLabel,
+            shape: PressShape(radius: radius, ringGap: 2),
             child: card,
           );
   }
@@ -138,7 +140,8 @@ class PtSectionHeader extends StatelessWidget {
   }
 }
 
-/// List row: badge, title/subtitle, trailing. 56+ dp tall, squishy.
+/// List row: badge, title/subtitle, trailing. 56+ dp tall (44 on the Mac),
+/// squishy.
 class PtTile extends StatelessWidget {
   const PtTile({
     super.key,
@@ -148,7 +151,8 @@ class PtTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.onLongPress,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    this.onContextMenu,
+    this.padding,
     this.titleStyle,
     this.subtitleMaxLines = 4,
     this.titleMaxLines = 2,
@@ -164,7 +168,10 @@ class PtTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final EdgeInsetsGeometry padding;
+
+  /// Mac only: see [Pressable.onContextMenu].
+  final ValueChanged<Offset>? onContextMenu;
+  final EdgeInsetsGeometry? padding;
   final TextStyle? titleStyle;
   final int subtitleMaxLines;
   final int titleMaxLines;
@@ -173,12 +180,17 @@ class PtTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: BoxConstraints(minHeight: Pt.desk(56, 44)),
       child: Padding(
-        padding: padding,
+        padding:
+            padding ??
+            EdgeInsets.symmetric(horizontal: 16, vertical: Pt.desk(12, 8)),
         child: Row(
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 14)],
+            if (leading != null) ...[
+              leading!,
+              SizedBox(width: Pt.desk(14, 12)),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,7 +222,9 @@ class PtTile extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       onLongPress: onLongPress,
+      onContextMenu: onContextMenu,
       pressedScale: 0.98,
+      shape: PressShape.row,
       child: row,
     );
   }
@@ -246,7 +260,36 @@ class PtSwitchTile extends StatelessWidget {
         ).copyWith(fontWeight: FontWeight.w600),
         subtitleMaxLines: 8,
         onTap: onChanged == null ? null : () => onChanged!(!value),
-        trailing: Switch(value: value, onChanged: onChanged),
+        trailing: PtSwitch(value: value, onChanged: onChanged),
+      ),
+    );
+  }
+}
+
+/// The switch at the end of a row that toggles as a whole. Smaller on the
+/// Mac, where the row itself is what Tab stops at.
+class PtSwitch extends StatelessWidget {
+  const PtSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PlatformCaps.desktop) {
+      return Switch(value: value, onChanged: onChanged);
+    }
+    return SizedBox(
+      width: 42,
+      height: 26,
+      child: FittedBox(
+        child: ExcludeFocus(
+          child: Switch(
+            value: value,
+            onChanged: onChanged,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
       ),
     );
   }

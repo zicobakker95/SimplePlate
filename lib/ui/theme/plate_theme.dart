@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../platform_caps.dart';
+
 /// PlateSimple design tokens: the "kitchen table" palette.
 ///
 /// Light is the hero look (linen tablecloth, plate-white cards, herb green);
@@ -232,6 +234,11 @@ class Pt {
   /// Minimum tap target.
   static const double tap = 48;
 
+  /// [phone] everywhere but on the Mac, where type and controls are read from
+  /// further away and hit with a pointer instead of a thumb: [mac] there.
+  static double desk(double phone, double mac) =>
+      PlatformCaps.desktop ? mac : phone;
+
   static const Duration fast = Duration(milliseconds: 120);
   static const Duration base = Duration(milliseconds: 240);
   static const Duration slow = Duration(milliseconds: 420);
@@ -285,7 +292,7 @@ class PtText {
   static TextStyle display({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 30,
+    fontSize: Pt.desk(30, 26),
     fontWeight: FontWeight.w700,
     height: 1.15,
     letterSpacing: -0.6,
@@ -294,7 +301,7 @@ class PtText {
   static TextStyle title({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 22,
+    fontSize: Pt.desk(22, 20),
     fontWeight: FontWeight.w700,
     height: 1.2,
     letterSpacing: -0.3,
@@ -303,7 +310,7 @@ class PtText {
   static TextStyle headline({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 17,
+    fontSize: Pt.desk(17, 15.5),
     fontWeight: FontWeight.w700,
     height: 1.25,
     color: color,
@@ -311,7 +318,7 @@ class PtText {
   static TextStyle tile({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 15,
+    fontSize: Pt.desk(15, 14),
     fontWeight: FontWeight.w500,
     height: 1.25,
     color: color,
@@ -320,7 +327,7 @@ class PtText {
       TextStyle(
         fontFamily: family,
         fontFamilyFallback: debugFontFallback,
-        fontSize: 15,
+        fontSize: Pt.desk(15, 14),
         fontWeight: weight,
         height: 1.4,
         color: color,
@@ -329,7 +336,7 @@ class PtText {
       TextStyle(
         fontFamily: family,
         fontFamilyFallback: debugFontFallback,
-        fontSize: 13,
+        fontSize: Pt.desk(13, 12.5),
         fontWeight: weight,
         height: 1.35,
         color: color,
@@ -338,7 +345,7 @@ class PtText {
       TextStyle(
         fontFamily: family,
         fontFamilyFallback: debugFontFallback,
-        fontSize: 11.5,
+        fontSize: Pt.desk(11.5, 11),
         fontWeight: weight,
         height: 1.3,
         color: color,
@@ -346,7 +353,7 @@ class PtText {
   static TextStyle label({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 12,
+    fontSize: Pt.desk(12, 11),
     fontWeight: FontWeight.w700,
     letterSpacing: 0.8,
     color: color,
@@ -354,7 +361,7 @@ class PtText {
   static TextStyle button({Color? color}) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: debugFontFallback,
-    fontSize: 16,
+    fontSize: Pt.desk(16, 14),
     fontWeight: FontWeight.w700,
     letterSpacing: 0.1,
     color: color,
@@ -450,7 +457,9 @@ ThemeData buildPlateTheme(Brightness brightness) {
     displayColor: p.text,
     fontFamilyFallback: PtText.debugFontFallback,
   );
-  final radiusSm = BorderRadius.circular(Pt.rSm + 2);
+  final desk = PlatformCaps.desktop;
+  final radiusSm = BorderRadius.circular(Pt.desk(Pt.rSm + 2, 10));
+  final button = desk ? const Size(34, 34) : const Size(48, 48);
 
   return base.copyWith(
     textTheme: tt,
@@ -468,7 +477,7 @@ ThemeData buildPlateTheme(Brightness brightness) {
         TargetPlatform.android: PtPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         TargetPlatform.windows: PtPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: PtPageTransitionsBuilder(),
         TargetPlatform.linux: PtPageTransitionsBuilder(),
       },
     ),
@@ -558,7 +567,10 @@ ThemeData buildPlateTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.sunken,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      contentPadding: desk
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12)
+          : const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      isDense: desk,
       border: OutlineInputBorder(
         borderRadius: radiusSm,
         borderSide: BorderSide.none,
@@ -606,15 +618,12 @@ ThemeData buildPlateTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: p.primary,
-        minimumSize: const Size(48, 48),
-        textStyle: PtText.button().copyWith(fontSize: 15),
+        minimumSize: button,
+        textStyle: PtText.button().copyWith(fontSize: Pt.desk(15, 13.5)),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
-        foregroundColor: p.text,
-        minimumSize: const Size(48, 48),
-      ),
+      style: IconButton.styleFrom(foregroundColor: p.text, minimumSize: button),
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
@@ -622,6 +631,25 @@ ThemeData buildPlateTheme(Brightness brightness) {
         borderRadius: BorderRadius.circular(8),
       ),
       textStyle: PtText.small(color: p.isDark ? p.text : p.surface),
+      waitDuration: desk ? const Duration(milliseconds: 500) : null,
     ),
+    // Null leaves the phones their own thin bar.
+    scrollbarTheme: !desk
+        ? null
+        : ScrollbarThemeData(
+            thickness: const WidgetStatePropertyAll(7),
+            radius: const Radius.circular(4),
+            crossAxisMargin: 2,
+            mainAxisMargin: 4,
+            thumbColor: WidgetStateProperty.resolveWith(
+              (s) => p.textFaint.withValues(
+                alpha:
+                    s.contains(WidgetState.hovered) ||
+                        s.contains(WidgetState.dragged)
+                    ? 0.75
+                    : 0.4,
+              ),
+            ),
+          ),
   );
 }

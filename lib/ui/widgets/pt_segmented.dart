@@ -74,16 +74,22 @@ class PtSegmented<T> extends StatelessWidget {
                             : () => onChanged!(s.value),
                         enabled: onChanged != null,
                         pressedScale: 0.94,
+                        shape: const PressShape(
+                          radius: Pt.rPill,
+                          inset: EdgeInsets.symmetric(vertical: 4),
+                        ),
                         child: Semantics(
                           selected: s.value == selected,
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             constraints: BoxConstraints(
-                              minHeight: compact ? 36 : 42,
+                              minHeight: compact
+                                  ? Pt.desk(36, 24)
+                                  : Pt.desk(42, 28),
                             ),
                             padding: EdgeInsets.symmetric(
                               horizontal: compact ? 10 : 12,
-                              vertical: 6,
+                              vertical: Pt.desk(6, 3),
                             ),
                             alignment: Alignment.center,
                             // Unbounded width has no sliding thumb.
@@ -172,13 +178,17 @@ class PtChoiceChip extends StatelessWidget {
       onTap: onTap,
       pressedScale: 0.92,
       haptic: true,
+      shape: selected ? PressShape.filledPill : PressShape.pill,
       child: Semantics(
         selected: selected,
         child: AnimatedContainer(
           duration: Pt.base,
           curve: Pt.ease,
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          constraints: BoxConstraints(minHeight: Pt.desk(44, 32)),
+          padding: EdgeInsets.symmetric(
+            horizontal: Pt.desk(14, 12),
+            vertical: Pt.desk(9, 6),
+          ),
           decoration: BoxDecoration(
             color: selected ? accent : p.sunken,
             borderRadius: BorderRadius.circular(Pt.rPill),
@@ -200,7 +210,10 @@ class PtChoiceChip extends StatelessWidget {
                   scale: selected ? 1.18 : 1,
                   duration: Pt.base,
                   curve: Pt.spring,
-                  child: Text(leading!, style: const TextStyle(fontSize: 16)),
+                  child: Text(
+                    leading!,
+                    style: TextStyle(fontSize: Pt.desk(16, 14)),
+                  ),
                 ),
                 const SizedBox(width: 6),
               ],
