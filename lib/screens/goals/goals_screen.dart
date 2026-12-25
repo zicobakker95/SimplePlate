@@ -478,7 +478,7 @@ class _DailyTargetsState extends State<DailyTargets>
           if (PlatformCaps.desktop)
             Wrap(
               alignment: WrapAlignment.spaceBetween,
-              spacing: 12,
+              spacing: 8,
               runSpacing: 10,
               children: [calculator, save],
             )

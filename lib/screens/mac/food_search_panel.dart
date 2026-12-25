@@ -79,66 +79,71 @@ class FoodSearchField extends StatelessWidget {
               borderRadius: BorderRadius.circular(Pt.rSm),
               boxShadow: Pt.shadow(p, 0.5),
             ),
-            child: TextField(
-              key: const Key('mac_search'),
-              controller: finder.input,
-              focusNode: finder.field,
-              // A letter typed elsewhere lands here and must stay.
-              selectAllOnFocus: false,
-              onTap: finder.reopen,
-              autocorrect: false,
-              style: PtText.body(color: p.text),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: barcode ? l10n.macBarcodeHint : l10n.macSearchHint,
-                hintMaxLines: 1,
-                hintStyle: PtText.body(
-                  color: p.textMuted,
-                ).copyWith(overflow: TextOverflow.ellipsis),
-                fillColor: p.surface,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(Pt.rSm),
-                  borderSide: BorderSide(color: p.border),
-                ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 40),
-                prefixIcon: barcode
-                    ? BarcodeIcon(color: focused ? p.primary : p.textMuted)
-                    : Icon(
-                        Icons.search_rounded,
-                        size: 19,
-                        color: focused ? p.primary : p.textMuted,
-                      ),
-                suffixIconConstraints: const BoxConstraints(),
-                suffixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 4, right: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (clearable)
-                        _FieldButton(
-                          icon: Icons.close_rounded,
-                          tooltip: finder.input.text.isEmpty && !barcode
-                              ? MaterialLocalizations.of(
-                                  context,
-                                ).closeButtonLabel
-                              : MaterialLocalizations.of(
-                                  context,
-                                ).clearButtonTooltip,
-                          onPressed: _clear,
-                        )
-                      else if (!focused && !finder.picking)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 2),
-                          child: MacKey('⌘F'),
+            child: LayoutBuilder(
+              // Where it is narrow the hint needs the room of the shortcut.
+              builder: (context, room) => TextField(
+                key: const Key('mac_search'),
+                controller: finder.input,
+                focusNode: finder.field,
+                // A letter typed elsewhere lands here and must stay.
+                selectAllOnFocus: false,
+                onTap: finder.reopen,
+                autocorrect: false,
+                style: PtText.body(color: p.text),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: barcode ? l10n.macBarcodeHint : l10n.macSearchHint,
+                  hintMaxLines: 1,
+                  hintStyle: PtText.body(
+                    color: p.textMuted,
+                  ).copyWith(overflow: TextOverflow.ellipsis),
+                  fillColor: p.surface,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Pt.rSm),
+                    borderSide: BorderSide(color: p.border),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 40),
+                  prefixIcon: barcode
+                      ? BarcodeIcon(color: focused ? p.primary : p.textMuted)
+                      : Icon(
+                          Icons.search_rounded,
+                          size: 19,
+                          color: focused ? p.primary : p.textMuted,
                         ),
-                      if (!barcode)
-                        _FieldButton(
-                          glyph: BarcodeIcon(color: p.textMuted),
-                          tooltip: l10n.macBarcodeTitle,
-                          onPressed: () => finder.barcodeMode = true,
-                        ),
-                    ],
+                  suffixIconConstraints: const BoxConstraints(),
+                  suffixIcon: Padding(
+                    padding: const EdgeInsets.only(left: 4, right: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (clearable)
+                          _FieldButton(
+                            icon: Icons.close_rounded,
+                            tooltip: finder.input.text.isEmpty && !barcode
+                                ? MaterialLocalizations.of(
+                                    context,
+                                  ).closeButtonLabel
+                                : MaterialLocalizations.of(
+                                    context,
+                                  ).clearButtonTooltip,
+                            onPressed: _clear,
+                          )
+                        else if (room.maxWidth >= 320 &&
+                            !focused &&
+                            !finder.picking)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 2),
+                            child: MacKey('⌘F'),
+                          ),
+                        if (!barcode)
+                          _FieldButton(
+                            glyph: BarcodeIcon(color: p.textMuted),
+                            tooltip: l10n.macBarcodeTitle,
+                            onPressed: () => finder.barcodeMode = true,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

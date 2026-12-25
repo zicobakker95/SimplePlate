@@ -517,7 +517,7 @@
   "macSettings": "Instellingen",
   "macPreviousDay": "Vorige dag",
   "macNextDay": "Volgende dag",
-  "macSearchHint": "Zoek voedsel of typ een barcode",
+  "macSearchHint": "Zoek voedsel of barcode",
   "macSearchEmpty": "Zoek in Open Food Facts of typ een barcode.\nVoedingsmiddelen die je logt, verschijnen hier.",
   "macBarcodeTitle": "Barcode typen",
   "macBarcodeHint": "Cijfers onder de streepjes",

@@ -103,105 +103,125 @@ class _FoodAmountViewState extends State<FoodAmountView> {
     final grams = _amount?.gramsFor(item.servingSizeGrams) ?? 0.0;
     double part(double per100) => per100 * grams / 100;
     final favourite = store.isFavourite(item.id);
+    final hero = _Hero(
+      item: item,
+      kcal: part(item.caloriesPer100),
+      tag: recipe == null
+          ? '${item.caloriesPer100.round()} kcal / 100 g'
+          : l10n.recipeKcalPerServing(recipe.caloriesPerServing.round()),
+    );
 
     return DefaultActionScope(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-            child: Row(
-              children: [
-                _HeadButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l10n.macBack,
-                  onPressed: _finder.back,
-                ),
-                const Spacer(),
-                if (recipe == null)
-                  Bump(
-                    trigger: favourite,
-                    child: _HeadButton(
-                      icon: favourite
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      tooltip: favourite
-                          ? l10n.removeFavourite
-                          : l10n.addToFavourites,
-                      color: favourite ? p.honey : null,
-                      onPressed: () => store.toggleFavourite(item),
+      child: LayoutBuilder(
+        builder: (context, room) {
+          // In the smallest window the name moves up between the buttons, so
+          // that what the amount adds up to is still there without scrolling.
+          final low = room.maxHeight < 440;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                child: Row(
+                  children: [
+                    _HeadButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: l10n.macBack,
+                      onPressed: _finder.back,
                     ),
-                  ),
-                if (recipe != null || store.isCustomFood(item.id)) ...[
-                  _HeadButton(
-                    icon: Icons.edit_outlined,
-                    tooltip: l10n.edit,
-                    onPressed: () => recipe == null
-                        ? editFood(context, _finder, item)
-                        : _editRecipe(recipe),
-                  ),
-                  _HeadButton(
-                    icon: Icons.delete_outline_rounded,
-                    tooltip: l10n.delete,
-                    onPressed: () => recipe == null
-                        ? deleteFood(context, _finder, item)
-                        : deleteRecipe(context, _finder, recipe),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // The button follows what is there, and stays when that scrolls.
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-              children: [
-                _Hero(
-                  item: item,
-                  kcal: part(item.caloriesPer100),
-                  tag: recipe == null
-                      ? '${item.caloriesPer100.round()} kcal / 100 g'
-                      : l10n.recipeKcalPerServing(
-                          recipe.caloriesPerServing.round(),
+                    Expanded(
+                      child: low
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: hero.name(context, lines: 2),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    if (recipe == null)
+                      Bump(
+                        trigger: favourite,
+                        child: _HeadButton(
+                          icon: favourite
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          tooltip: favourite
+                              ? l10n.removeFavourite
+                              : l10n.addToFavourites,
+                          color: favourite ? p.honey : null,
+                          onPressed: () => store.toggleFavourite(item),
                         ),
+                      ),
+                    if (recipe != null || store.isCustomFood(item.id)) ...[
+                      _HeadButton(
+                        icon: Icons.edit_outlined,
+                        tooltip: l10n.edit,
+                        onPressed: () => recipe == null
+                            ? editFood(context, _finder, item)
+                            : _editRecipe(recipe),
+                      ),
+                      _HeadButton(
+                        icon: Icons.delete_outline_rounded,
+                        tooltip: l10n.delete,
+                        onPressed: () => recipe == null
+                            ? deleteFood(context, _finder, item)
+                            : deleteRecipe(context, _finder, recipe),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 16),
-                if (_hasWeight) ...[
-                  AmountEditor(
-                    key: ValueKey(_editor),
-                    initial: _initial,
-                    servingSizeGrams: item.servingSizeGrams,
-                    units: recipe == null ? null : const [ServingUnit.serving],
-                    autofocus: true,
-                    onChanged: (a) => setState(() => _amount = a),
-                  ),
-                  const SizedBox(height: 14),
-                  NutrientRow(
-                    calories: part(item.caloriesPer100),
-                    protein: part(item.proteinPer100),
-                    carbs: part(item.carbsPer100),
-                    fat: part(item.fatPer100),
-                  ),
-                  FoodFactsCard(facts: item.facts, grams: grams, onSheet: true),
-                ] else
-                  Text(
-                    l10n.recipeWithoutWeight,
-                    style: PtText.body(color: p.dangerInk),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: PtButton(
-              label: l10n.addToMeal(_finder.meal.localizedLabel(l10n)),
-              icon: Icons.add_rounded,
-              expand: true,
-              onPressed: _amount == null || !_hasWeight ? null : _add,
-            ),
-          ),
-        ],
+              ),
+              // The button follows what is there, and stays when that scrolls.
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.fromLTRB(16, low ? 10 : 2, 16, 8),
+                  children: [
+                    if (!low) ...[hero, const SizedBox(height: 16)],
+                    if (_hasWeight) ...[
+                      AmountEditor(
+                        key: ValueKey(_editor),
+                        initial: _initial,
+                        servingSizeGrams: item.servingSizeGrams,
+                        units: recipe == null
+                            ? null
+                            : const [ServingUnit.serving],
+                        autofocus: true,
+                        onChanged: (a) => setState(() => _amount = a),
+                      ),
+                      const SizedBox(height: 14),
+                      NutrientRow(
+                        calories: part(item.caloriesPer100),
+                        protein: part(item.proteinPer100),
+                        carbs: part(item.carbsPer100),
+                        fat: part(item.fatPer100),
+                      ),
+                      FoodFactsCard(
+                        facts: item.facts,
+                        grams: grams,
+                        onSheet: true,
+                      ),
+                    ] else
+                      Text(
+                        l10n.recipeWithoutWeight,
+                        style: PtText.body(color: p.dangerInk),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: PtButton(
+                  label: l10n.addToMeal(_finder.meal.localizedLabel(l10n)),
+                  icon: Icons.add_rounded,
+                  expand: true,
+                  onPressed: _amount == null || !_hasWeight ? null : _add,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -271,30 +291,34 @@ class _Hero extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.name,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: PtText.headline(color: p.text),
-              ),
-              if (item.brand.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  item.brand,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: PtText.small(color: p.textMuted),
-                ),
-              ],
-              const SizedBox(height: 4),
-              Text(tag, style: PtText.small(color: p.textMuted)),
-            ],
-          ),
+        Expanded(child: name(context)),
+      ],
+    );
+  }
+
+  /// The words alone. With [lines] the brand makes room as well.
+  Widget name(BuildContext context, {int? lines}) {
+    final p = context.pal;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          item.name,
+          maxLines: lines ?? 3,
+          overflow: TextOverflow.ellipsis,
+          style: PtText.headline(color: p.text),
         ),
+        if (item.brand.isNotEmpty && lines == null) ...[
+          const SizedBox(height: 2),
+          Text(
+            item.brand,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: PtText.small(color: p.textMuted),
+          ),
+        ],
+        const SizedBox(height: 4),
+        Text(tag, style: PtText.small(color: p.textMuted)),
       ],
     );
   }

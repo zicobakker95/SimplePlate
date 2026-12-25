@@ -1803,7 +1803,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get macNextDay => 'Volgende dag';
 
   @override
-  String get macSearchHint => 'Zoek voedsel of typ een barcode';
+  String get macSearchHint => 'Zoek voedsel of barcode';
 
   @override
   String get macSearchEmpty =>

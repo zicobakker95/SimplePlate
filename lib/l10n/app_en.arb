@@ -831,7 +831,7 @@
   "macSettings": "Settings",
   "macPreviousDay": "Previous day",
   "macNextDay": "Next day",
-  "macSearchHint": "Search foods or type a barcode",
+  "macSearchHint": "Search by food or barcode",
   "macSearchEmpty": "Search Open Food Facts or type a barcode.\nFoods you log will show up here.",
   "macBarcodeTitle": "Enter a barcode",
   "macBarcodeHint": "Digits under the bars",

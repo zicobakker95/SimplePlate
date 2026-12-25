@@ -509,7 +509,7 @@
   "macSettings": "Ustawienia",
   "macPreviousDay": "Poprzedni dzień",
   "macNextDay": "Następny dzień",
-  "macSearchHint": "Wpisz produkt lub kod kreskowy",
+  "macSearchHint": "Produkt lub kod kreskowy",
   "macSearchEmpty": "Szukaj w Open Food Facts lub wpisz kod kreskowy.\nTutaj pojawią się zapisane produkty.",
   "macBarcodeTitle": "Wpisz kod kreskowy",
   "macBarcodeHint": "Cyfry pod kreskami",

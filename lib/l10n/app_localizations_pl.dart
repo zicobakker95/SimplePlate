@@ -1828,7 +1828,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get macNextDay => 'Następny dzień';
 
   @override
-  String get macSearchHint => 'Wpisz produkt lub kod kreskowy';
+  String get macSearchHint => 'Produkt lub kod kreskowy';
 
   @override
   String get macSearchEmpty =>

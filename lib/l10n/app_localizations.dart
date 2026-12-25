@@ -3174,7 +3174,7 @@ abstract class AppLocalizations {
   /// No description provided for @macSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search foods or type a barcode'**
+  /// **'Search by food or barcode'**
   String get macSearchHint;
 
   /// No description provided for @macSearchEmpty.
