@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:simple_plate/ui/kit.dart';
+
+/// Labels must never break in the middle of a word: "Lichaamsge / wicht" on
+/// the weight card and "Syste / m" in the theme switch did.
+void main() {
+  Future<double> fontSizeAt(
+    WidgetTester tester,
+    double width, {
+    String text = 'Lichaamsgewicht',
+    double scale = 1,
+  }) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: WholeWords(text, style: const TextStyle(fontSize: 15)),
+            ),
+          ),
+        ),
+      ),
+    );
+    return tester.widget<Text>(find.text(text)).style!.fontSize!;
+  }
+
+  // The test font draws every letter as a square of the font size.
+  testWidgets('keeps its size when the longest word fits', (tester) async {
+    expect(await fontSizeAt(tester, 15.0 * 15), 15);
+    expect(
+      await fontSizeAt(tester, 15.0 * 8, text: 'Maintain weight'),
+      15,
+      reason: 'wrapping between words is fine',
+    );
+  });
+
+  testWidgets('shrinks until the longest word is on one line', (tester) async {
+    for (final scale in [1.0, 1.6, 3.0]) {
+      final size = await fontSizeAt(tester, 100, scale: scale);
+      expect(size, lessThan(15));
+      expect(size * scale * 'Lichaamsgewicht'.length, lessThanOrEqualTo(100));
+      expect(
+        tester.getSize(find.byType(WholeWords)).height,
+        lessThan(size * scale * 2),
+        reason: 'one line at scale $scale',
+      );
+    }
+  });
+
+  testWidgets('survives no text and no width', (tester) async {
+    await fontSizeAt(tester, 0);
+    expect(tester.takeException(), isNull);
+    await fontSizeAt(tester, 50, text: '');
+    expect(tester.takeException(), isNull);
+  });
+}

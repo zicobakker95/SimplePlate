@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/plate_theme.dart';
 import 'pressable.dart';
+import 'whole_words.dart';
 
 class PtSegment<T> {
   const PtSegment(this.value, this.label, {this.icon});
@@ -115,11 +116,10 @@ class PtSegmented<T> extends StatelessWidget {
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                     ),
-                                    child: Text(
+                                    child: WholeWords(
                                       s.label,
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ),
