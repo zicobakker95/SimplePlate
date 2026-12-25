@@ -1348,4 +1348,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Favourites';
+
+  @override
+  String get targetWeight => 'Target weight';
+
+  @override
+  String get targetWeightSub =>
+      'Pick a weight to work towards and see when you\'ll get there.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Your age, height and activity are needed to plan this safely.';
+
+  @override
+  String get targetWeightNow => 'Your weight now';
+
+  @override
+  String get targetWeightPace => 'Change per week';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return '$weight to go';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return 'Around $date';
+  }
+
+  @override
+  String get targetWeightSteady => 'Holding steady';
+
+  @override
+  String kcalADay(int kcal) {
+    return '$kcal kcal a day';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Use as my daily goal';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Your daily goal is $kcal kcal at the moment.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'That\'s below a healthy weight for your height. Choose $weight or more.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'You\'re still growing, so PlateSimple doesn\'t plan weight loss for you. If your weight worries you, talk to a doctor.';
+
+  @override
+  String get targetWeightLimited =>
+      'Eating less than this isn\'t healthy, so it goes slower than the pace you chose. Moving more helps.';
+
+  @override
+  String get targetWeightRemoved => 'Target weight removed';
+
+  @override
+  String get targetWeightReached => 'You\'ve reached your target weight!';
+
+  @override
+  String get targetWeightKeep => 'Keep this weight';
+
+  @override
+  String get targetWeightNew => 'New target';
+
+  @override
+  String get adaptiveGoal => 'Adaptive goal';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Learns what you really burn from your meals and weigh-ins, and checks your daily goal every week.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return '$count of $needed days with meals';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '$count of $needed weigh-ins';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Log your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'You burn about $kcal kcal a day, not counting logged exercise.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Your weight: $change per week.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'New daily goal: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Use this goal';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get adaptiveFits => 'Your daily goal still fits.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Next check: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Your last four weeks show that $kcal kcal a day suits you better.';
+  }
 }

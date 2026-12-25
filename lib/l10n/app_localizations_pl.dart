@@ -1383,4 +1383,127 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Ulubione';
+
+  @override
+  String get targetWeight => 'Waga docelowa';
+
+  @override
+  String get targetWeightSub =>
+      'Wybierz wagę, do której dążysz, i zobacz, kiedy ją osiągniesz.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Aby zaplanować to bezpiecznie, potrzebne są twój wiek, wzrost i aktywność.';
+
+  @override
+  String get targetWeightNow => 'Twoja obecna waga';
+
+  @override
+  String get targetWeightPace => 'Zmiana na tydzień';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return 'Jeszcze $weight';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return 'Około $date';
+  }
+
+  @override
+  String get targetWeightSteady => 'Utrzymanie wagi';
+
+  @override
+  String kcalADay(int kcal) {
+    return '$kcal kcal dziennie';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Ustaw jako cel dzienny';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Twój cel dzienny to teraz $kcal kcal.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'To mniej niż zdrowa waga przy twoim wzroście. Wybierz $weight lub więcej.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'Wciąż rośniesz, dlatego PlateSimple nie planuje dla ciebie odchudzania. Jeśli martwisz się swoją wagą, porozmawiaj z lekarzem.';
+
+  @override
+  String get targetWeightLimited =>
+      'Jedzenie mniej nie byłoby zdrowe, więc potrwa to dłużej, niż wynika z wybranego tempa. Więcej ruchu pomaga.';
+
+  @override
+  String get targetWeightRemoved => 'Usunięto wagę docelową';
+
+  @override
+  String get targetWeightReached => 'Osiągnięto wagę docelową!';
+
+  @override
+  String get targetWeightKeep => 'Utrzymaj tę wagę';
+
+  @override
+  String get targetWeightNew => 'Nowy cel';
+
+  @override
+  String get adaptiveGoal => 'Cel, który się dostosowuje';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Na podstawie posiłków i ważeń uczy się, ile naprawdę spalasz, i co tydzień sprawdza twój cel dzienny.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return 'Dni z posiłkami: $count z $needed';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return 'Ważenia: $count z $needed';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Zapisuj posiłki i zważ się kilka razy. Po dwóch tygodniach PlateSimple będzie wiedzieć, ile naprawdę spalasz.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'Spalasz około $kcal kcal dziennie, nie licząc zapisanych ćwiczeń.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Twoja waga: $change na tydzień.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'Nowy cel dzienny: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Użyj tego celu';
+
+  @override
+  String get notNow => 'Nie teraz';
+
+  @override
+  String get adaptiveFits => 'Twój cel dzienny nadal pasuje.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Następne sprawdzenie: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Ostatnie cztery tygodnie pokazują, że lepiej pasuje ci $kcal kcal dziennie.';
+  }
 }

@@ -104,12 +104,18 @@ class _PremiumScreenState extends State<PremiumScreen> {
         l10n.featWeightTrendSub,
       ),
       (
+        Icons.flag_rounded,
+        p.carbs,
+        l10n.adaptiveGoal,
+        l10n.adaptiveGoalSub,
+      ),
+      (
         Icons.favorite_rounded,
         p.fat,
         l10n.featHealthSyncTitle,
         l10n.featHealthSyncSub,
       ),
-      (Icons.block_rounded, p.carbs, l10n.featAdFreeTitle, l10n.featAdFreeSub),
+      (Icons.block_rounded, p.fresh, l10n.featAdFreeTitle, l10n.featAdFreeSub),
       (
         Icons.volunteer_activism_rounded,
         p.premium,

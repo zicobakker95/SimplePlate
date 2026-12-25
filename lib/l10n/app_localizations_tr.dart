@@ -1347,4 +1347,127 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Favoriler';
+
+  @override
+  String get targetWeight => 'Hedef kilo';
+
+  @override
+  String get targetWeightSub =>
+      'Ulaşmak istediğin kiloyu seç, ne zaman varacağını gör.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Bunu güvenle planlamak için yaşın, boyun ve aktivite düzeyin gerekli.';
+
+  @override
+  String get targetWeightNow => 'Şu anki kilon';
+
+  @override
+  String get targetWeightPace => 'Haftalık değişim';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return '$weight kaldı';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return '$date civarında';
+  }
+
+  @override
+  String get targetWeightSteady => 'Kiloyu koruma';
+
+  @override
+  String kcalADay(int kcal) {
+    return 'Günde $kcal kcal';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Günlük hedefim yap';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Günlük hedefin şu an $kcal kcal.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'Bu, boyun için sağlıklı kilonun altında. $weight veya üzerini seç.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'Hâlâ büyüyorsun, bu yüzden PlateSimple senin için kilo verme planı yapmıyor. Kilon seni endişelendiriyorsa bir doktorla konuş.';
+
+  @override
+  String get targetWeightLimited =>
+      'Bundan az yemek sağlıklı değil, bu yüzden seçtiğinden daha yavaş ilerler. Daha çok hareket etmek yardımcı olur.';
+
+  @override
+  String get targetWeightRemoved => 'Hedef kilo kaldırıldı';
+
+  @override
+  String get targetWeightReached => 'Hedef kilona ulaştın!';
+
+  @override
+  String get targetWeightKeep => 'Bu kiloyu koru';
+
+  @override
+  String get targetWeightNew => 'Yeni hedef';
+
+  @override
+  String get adaptiveGoal => 'Uyarlanan hedef';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Öğünlerinden ve tartılarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return 'Öğün girilen gün: $count/$needed';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return 'Tartılma: $count/$needed';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'Kaydettiğin egzersiz hariç günde yaklaşık $kcal kcal yakıyorsun.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Kilon: haftada $change.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'Yeni günlük hedef: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Bu hedefi kullan';
+
+  @override
+  String get notNow => 'Şimdi değil';
+
+  @override
+  String get adaptiveFits => 'Günlük hedefin hâlâ uygun.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Sonraki kontrol: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Son dört haftan, günde $kcal kcal\'nin sana daha uygun olduğunu gösteriyor.';
+  }
 }

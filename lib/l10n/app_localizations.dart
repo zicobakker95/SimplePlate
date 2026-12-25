@@ -2468,6 +2468,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favourites'**
   String get restoreFavourites;
+
+  /// No description provided for @targetWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight'**
+  String get targetWeight;
+
+  /// No description provided for @targetWeightSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a weight to work towards and see when you\'ll get there.'**
+  String get targetWeightSub;
+
+  /// No description provided for @targetWeightNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age, height and activity are needed to plan this safely.'**
+  String get targetWeightNeeds;
+
+  /// No description provided for @targetWeightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight now'**
+  String get targetWeightNow;
+
+  /// No description provided for @targetWeightPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Change per week'**
+  String get targetWeightPace;
+
+  /// No description provided for @targetWeightToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} to go'**
+  String targetWeightToGo(String weight);
+
+  /// No description provided for @targetWeightAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Around {date}'**
+  String targetWeightAround(String date);
+
+  /// No description provided for @targetWeightSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding steady'**
+  String get targetWeightSteady;
+
+  /// No description provided for @kcalADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal a day'**
+  String kcalADay(int kcal);
+
+  /// No description provided for @targetWeightUseGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as my daily goal'**
+  String get targetWeightUseGoal;
+
+  /// No description provided for @targetWeightGoalNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily goal is {kcal} kcal at the moment.'**
+  String targetWeightGoalNow(int kcal);
+
+  /// No description provided for @targetWeightTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s below a healthy weight for your height. Choose {weight} or more.'**
+  String targetWeightTooLow(String weight);
+
+  /// No description provided for @targetWeightMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still growing, so PlateSimple doesn\'t plan weight loss for you. If your weight worries you, talk to a doctor.'**
+  String get targetWeightMinor;
+
+  /// No description provided for @targetWeightLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating less than this isn\'t healthy, so it goes slower than the pace you chose. Moving more helps.'**
+  String get targetWeightLimited;
+
+  /// No description provided for @targetWeightRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight removed'**
+  String get targetWeightRemoved;
+
+  /// No description provided for @targetWeightReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your target weight!'**
+  String get targetWeightReached;
+
+  /// No description provided for @targetWeightKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this weight'**
+  String get targetWeightKeep;
+
+  /// No description provided for @targetWeightNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New target'**
+  String get targetWeightNew;
+
+  /// No description provided for @adaptiveGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive goal'**
+  String get adaptiveGoal;
+
+  /// No description provided for @adaptiveGoalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Learns what you really burn from your meals and weigh-ins, and checks your daily goal every week.'**
+  String get adaptiveGoalSub;
+
+  /// No description provided for @adaptiveMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {needed} days with meals'**
+  String adaptiveMeals(int count, int needed);
+
+  /// No description provided for @adaptiveWeighIns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {needed} weigh-ins'**
+  String adaptiveWeighIns(int count, int needed);
+
+  /// No description provided for @adaptiveMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.'**
+  String get adaptiveMeasuring;
+
+  /// No description provided for @adaptiveBurns.
+  ///
+  /// In en, this message translates to:
+  /// **'You burn about {kcal} kcal a day, not counting logged exercise.'**
+  String adaptiveBurns(int kcal);
+
+  /// No description provided for @adaptiveChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight: {change} per week.'**
+  String adaptiveChange(String change);
+
+  /// No description provided for @adaptiveNewGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New daily goal: {kcal} kcal'**
+  String adaptiveNewGoal(int kcal);
+
+  /// No description provided for @adaptiveUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this goal'**
+  String get adaptiveUse;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @adaptiveFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily goal still fits.'**
+  String get adaptiveFits;
+
+  /// No description provided for @adaptiveNextCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Next check: {date}'**
+  String adaptiveNextCheck(String date);
+
+  /// No description provided for @adaptiveDueSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last four weeks show that {kcal} kcal a day suits you better.'**
+  String adaptiveDueSub(int kcal);
 }
 
 class _AppLocalizationsDelegate

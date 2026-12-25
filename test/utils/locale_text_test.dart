@@ -29,6 +29,19 @@ void main() {
     expect(week('zh_TW'), '日一二三四五六');
   });
 
+  test('a coming day has the year once it is far away', () {
+    final now = DateTime(2026, 12, 25);
+    String day(DateTime d, [String locale = 'en']) =>
+        comingDay(d, locale, now: now);
+    expect(day(DateTime(2027, 3, 14)), 'March 14');
+    expect(day(DateTime(2027, 3, 14), 'de'), '14. März');
+    expect(day(DateTime(2027, 3, 14), 'nl'), '14 maart');
+    expect(day(DateTime(2027, 3, 14), 'pl'), '14 marca');
+    expect(day(DateTime(2027, 3, 14), 'ja'), '3月14日');
+    expect(day(DateTime(2027, 12, 14)), 'December 14, 2027');
+    expect(day(DateTime(2027, 12, 14), 'zh_TW'), '2027年12月14日');
+  });
+
   test('weights use the decimal separator of the language', () {
     expect(WeightUnit.kg.format(72.46), '72.5 kg');
     expect(WeightUnit.kg.format(72.46, locale: 'de'), '72,5 kg');

@@ -24,3 +24,11 @@ String oneDecimal(double value, String locale) => value
       '.',
       NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
     );
+
+/// A day still to come: "March 14", with the year once the day alone could be
+/// taken for one nearby.
+String comingDay(DateTime day, String locale, {required DateTime now}) =>
+    (day.difference(now).inDays > 300
+            ? DateFormat.yMMMMd(locale)
+            : DateFormat.MMMMd(locale))
+        .format(day);
