@@ -3,6 +3,7 @@ import '../../l10n/l10n.dart';
 
 import '../theme/plate_theme.dart';
 import 'pressable.dart';
+import 'whole_words.dart';
 
 /// Plate-white rounded card with the soft warm shadow (border in dark).
 class PtCard extends StatelessWidget {
@@ -149,7 +150,7 @@ class PtTile extends StatelessWidget {
     this.onLongPress,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     this.titleStyle,
-    this.subtitleMaxLines = 2,
+    this.subtitleMaxLines = 4,
     this.titleMaxLines = 2,
     this.below,
   });
@@ -183,18 +184,16 @@ class PtTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  WholeWords(
                     title,
                     maxLines: titleMaxLines,
-                    overflow: TextOverflow.ellipsis,
                     style: titleStyle ?? PtText.tile(color: p.text),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    WholeWords(
                       subtitle!,
                       maxLines: subtitleMaxLines,
-                      overflow: TextOverflow.ellipsis,
                       style: PtText.small(color: p.textMuted),
                     ),
                   ],
@@ -239,6 +238,7 @@ class PtSwitchTile extends StatelessWidget {
     return MergeSemantics(
       child: PtTile(
         title: title,
+        titleMaxLines: 4,
         subtitle: subtitle,
         leading: leading,
         titleStyle: PtText.tile(
@@ -304,10 +304,8 @@ class PtTag extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Flexible(
-            child: Text(
+            child: OneLine(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: PtText.tiny(color: fg, weight: FontWeight.w700),
             ),
           ),

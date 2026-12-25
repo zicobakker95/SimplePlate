@@ -106,7 +106,7 @@ class PtButton extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: PtText.button(
               color: fg,

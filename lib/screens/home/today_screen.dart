@@ -277,11 +277,17 @@ class _TodayScreenState extends State<TodayScreen> {
       // An empty day already shows its own "Log food" button in the card;
       // the floating one would sit right below it.
       floatingActionButton: today.isEmpty ? null : _HiddenWhileTyping(
-        child: PtButton(
-          label: l10n.logFood,
-          icon: Icons.add_rounded,
-          haptic: true,
-          onPressed: () => _addFood(context, mealForTime(DateTime.now())),
+        // Keeps a long label off the left edge of a narrow phone.
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 2 * kFloatingActionButtonMargin,
+          ),
+          child: PtButton(
+            label: l10n.logFood,
+            icon: Icons.add_rounded,
+            haptic: true,
+            onPressed: () => _addFood(context, mealForTime(DateTime.now())),
+          ),
         ),
       ),
     );
@@ -374,12 +380,12 @@ class _Header extends StatelessWidget {
               children: [
                 Text(
                   '$greeting · $date',
-                  maxLines: 1,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: PtText.small(color: p.textMuted),
                 ),
                 const SizedBox(height: 2),
-                Text('PlateSimple', style: PtText.title(color: p.text)),
+                OneLine('PlateSimple', style: PtText.title(color: p.text)),
               ],
             ),
           ),
