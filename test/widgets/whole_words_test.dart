@@ -10,6 +10,7 @@ void main() {
     double width, {
     String text = 'Lichaamsgewicht',
     double scale = 1,
+    int? maxLines,
   }) async {
     await tester.pumpWidget(
       MediaQuery(
@@ -19,7 +20,11 @@ void main() {
           child: Center(
             child: SizedBox(
               width: width,
-              child: WholeWords(text, style: const TextStyle(fontSize: 15)),
+              child: WholeWords(
+                text,
+                style: const TextStyle(fontSize: 15),
+                maxLines: maxLines,
+              ),
             ),
           ),
         ),
@@ -72,15 +77,22 @@ void main() {
   });
 
   // The engine takes a sentence without spaces for one word.
-  testWidgets(
-    'wraps a Chinese sentence on the Mac instead of shrinking it',
-    (tester) async {
-      const sentence = '看看一天下來總共攝取了多少膳食纖維、糖、飽和脂肪和鹽。';
-      expect(await fontSizeAt(tester, 200, text: sentence), 15);
-      expect(await fontSizeAt(tester, 30, text: '膳食纖維'), lessThan(15));
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
+  const sentence = '看看一天下來總共攝取了多少膳食纖維、糖、飽和脂肪和鹽。';
+  testWidgets('wraps a Chinese sentence instead of shrinking it',
+      (tester) async {
+    expect(await fontSizeAt(tester, 200, text: sentence), 15);
+    expect(await fontSizeAt(tester, 30, text: '膳食纖維'), lessThan(15));
+  });
+
+  testWidgets('shrinks a Chinese sentence only to fit its lines',
+      (tester) async {
+    // 27 characters: 13 on a line of 200, so two lines are one too few.
+    final two = await fontSizeAt(tester, 200, text: sentence, maxLines: 2);
+    expect(two, inInclusiveRange(200 / 15, 14.9));
+    final one = await fontSizeAt(tester, 200, text: sentence, maxLines: 1);
+    expect(one * sentence.length, inInclusiveRange(180, 200));
+    expect(await fontSizeAt(tester, 200, text: sentence, maxLines: 3), 15);
+  });
 
   testWidgets('survives no text and no width', (tester) async {
     await fontSizeAt(tester, 0);

@@ -30,8 +30,10 @@ class PremiumScreen extends StatefulWidget {
   /// than as one number.
   static Future<void> show(BuildContext context, {String source = 'other'}) {
     AnalyticsService.instance.logPaywallView(source);
-    if (PlatformCaps.desktop) {
+    if (PlatformCaps.appleStore) {
       unawaited(SubscriptionService.instance.lookForPurchase());
+    }
+    if (PlatformCaps.desktop) {
       return pushPtPage(
         context,
         width: 880,

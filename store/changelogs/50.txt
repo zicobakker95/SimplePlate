@@ -1,0 +1,65 @@
+<en-US>
+• Long texts in Japanese and Chinese continue on a new line, so they stay easy to read
+• Premium you bought on another device is found sooner
+• Small improvements and fixes
+</en-US>
+
+<nl-NL>
+• Lange teksten in het Japans en Chinees lopen door op een nieuwe regel en blijven goed leesbaar
+• Premium dat je op een ander apparaat hebt gekocht, wordt sneller gevonden
+• Kleine verbeteringen en oplossingen
+</nl-NL>
+
+<de-DE>
+• Lange Texte auf Japanisch und Chinesisch laufen in einer neuen Zeile weiter und bleiben gut lesbar
+• Premium, das du auf einem anderen Gerät gekauft hast, wird schneller gefunden
+• Kleine Verbesserungen und Korrekturen
+</de-DE>
+
+<fr-FR>
+• Les longs textes en japonais et en chinois passent à la ligne et restent faciles à lire
+• Premium acheté sur un autre appareil est retrouvé plus vite
+• Petites améliorations et corrections
+</fr-FR>
+
+<es-ES>
+• Los textos largos en japonés y chino siguen en otra línea y se leen bien
+• Si compraste Premium en otro dispositivo, se encuentra antes
+• Pequeñas mejoras y correcciones
+</es-ES>
+
+<it-IT>
+• I testi lunghi in giapponese e cinese vanno a capo e restano facili da leggere
+• Premium acquistato su un altro dispositivo viene trovato prima
+• Piccoli miglioramenti e correzioni
+</it-IT>
+
+<pt-BR>
+• Textos longos em japonês e chinês continuam em uma nova linha e ficam fáceis de ler
+• O Premium comprado em outro aparelho é encontrado mais rápido
+• Pequenas melhorias e correções
+</pt-BR>
+
+<tr-TR>
+• Japonca ve Çince uzun metinler yeni satırda devam ediyor ve rahat okunuyor
+• Başka bir cihazda satın aldığın Premium daha çabuk bulunuyor
+• Küçük iyileştirmeler ve düzeltmeler
+</tr-TR>
+
+<pl-PL>
+• Długie teksty po japońsku i chińsku przechodzą do nowego wiersza i są czytelne
+• Premium kupione na innym urządzeniu jest szybciej odnajdywane
+• Drobne ulepszenia i poprawki
+</pl-PL>
+
+<ja-JP>
+• 長い文章が縮まずに折り返され、読みやすくなりました
+• ほかのデバイスで購入したプレミアムが、より早く見つかります
+• 細かな改善と修正
+</ja-JP>
+
+<zh-TW>
+• 較長的句子會換行顯示，不再縮小，閱讀更輕鬆
+• 在其他裝置上購買的 Premium 會更快找到
+• 小幅改進與修正
+</zh-TW>
