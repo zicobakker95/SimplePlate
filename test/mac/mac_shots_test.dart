@@ -30,6 +30,9 @@ import '../helpers/ui_harness.dart';
 import 'mac_diary.dart';
 import 'mac_harness.dart';
 
+/// The languages with the longest words, and one without spaces.
+const _longest = ['de', 'fr', 'pl', 'pt', 'ja', 'tr'];
+
 void main() {
   setUpAll(loadMacFonts);
   tearDown(() => SubscriptionService.instance.debugSetPremium(false));
@@ -230,8 +233,8 @@ void main() {
           }, variant: onMac);
         }
       }
-      for (final lang in ['de', 'fr', 'pl', 'pt', 'ja', 'tr']) {
-        for (final size in macSizes.take(2)) {
+      for (final lang in [..._longest, 'es', 'it', 'nl', 'zh_Hant']) {
+        for (final size in macSizes.take(_longest.contains(lang) ? 2 : 1)) {
           final name = '${size.width.toInt()}_$lang';
           testWidgets(name, (tester) async {
             await pumpMac(tester, size: size, lang: lang, prefs: diaryPrefs());
@@ -248,8 +251,7 @@ void main() {
         ('${size.width.toInt()}', size, 'en', false),
         ('${size.width.toInt()}_dark', size, 'en', true),
       ],
-      for (final lang in ['de', 'fr', 'pl', 'pt', 'ja', 'tr'])
-        ('760_$lang', macSizes.first, lang, false),
+      for (final lang in _longest) ('760_$lang', macSizes.first, lang, false),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await pumpMac(

@@ -446,7 +446,9 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.barcodeKept(code),
+                        PlatformCaps.desktop
+                            ? l10n.macBarcodeKept(code)
+                            : l10n.barcodeKept(code),
                         style: PtText.small(color: p.textMuted),
                       ),
                     ),

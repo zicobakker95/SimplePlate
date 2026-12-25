@@ -200,9 +200,40 @@ Future<void> press(
   await settle(tester);
 }
 
-/// Writes the window to build/mac_shots/[name].png with
+/// Words that belong to a phone, in every language of the app.
+final _phoneWords = {
+  'en': r"\btap|(?<!i)phone\b|home screen|swipe|\bscan\b|touch",
+  'de': r'\btipp(?!en durchsucht)|handy|telefon|startbildschirm|(?<!z)wisch|scann',
+  'es': r'\btoca\b|teléfono|móvil|pantalla de inicio|desliza|escane',
+  'fr': r"touche[rz]\b|appuyez|téléphone|écran d.accueil|balay|glissez|scanne",
+  'it': r'\btocca\b|telefono|schermata home|scorri|scansion',
+  'ja': r'タップ|スマホ|携帯|ホーム画面|スワイプ|スキャンし',
+  'nl': r'\btik\b|telefoon|beginscherm|veeg|\bscan\b',
+  'pl': r'stuknij|dotknij|telefon|ekranie głównym|przesuń|zeskanuj',
+  'pt': r'\btoque\b|telemóvel|celular|telefone|tela inicial|deslize|escanei',
+  'tr': r'dokun|telefon|ana ekran|kaydır|tarayın',
+  'zh': r'輕觸|點一下|手機|主畫面|滑動|掃描條碼',
+}.map((lang, words) => MapEntry(lang, RegExp(words, caseSensitive: false)));
+
+/// Nothing on the screen speaks of a phone.
+void expectMacWords(WidgetTester tester) {
+  final lang = Localizations.localeOf(
+    tester.element(find.byType(Overlay).first),
+  ).languageCode;
+  final said = {
+    for (final text in tester.widgetList<RichText>(find.byType(RichText)))
+      text.text.toPlainText(),
+    for (final tip in tester.widgetList<Tooltip>(find.byType(Tooltip)))
+      ?tip.message,
+  };
+  expect(said.where(_phoneWords[lang]!.hasMatch), isEmpty, reason: lang);
+}
+
+/// Checks the words of the window and writes it to build/mac_shots/[name].png
+/// with
 /// `--dart-define=UI_SHOTS=true`, with the window buttons drawn in.
 Future<void> macShot(WidgetTester tester, String name) async {
+  expectMacWords(tester);
   if (!kWriteShots) return;
   final boundary =
       tester.renderObject(find.byKey(shotKey)) as RenderRepaintBoundary;

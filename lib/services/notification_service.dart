@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../l10n/l10n.dart';
 import '../models/fast.dart';
 import '../models/food_entry.dart';
+import '../platform_caps.dart';
 import '../utils/reminder_plan.dart';
 
 /// The daily "time to log your meals" reminder, those for a meal that isn't
@@ -229,7 +230,9 @@ class NotificationService {
             MealType.lunch => l10n.mealReminderLunch,
             _ => l10n.mealReminderDinner,
           },
-          body: l10n.mealReminderBody,
+          body: PlatformCaps.desktop
+              ? l10n.macReminderBody
+              : l10n.mealReminderBody,
           payload: r.payload(zone),
         ),
       for (final r in daily)
