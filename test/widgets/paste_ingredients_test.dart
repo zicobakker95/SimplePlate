@@ -216,6 +216,16 @@ void main() {
     await name(tester, 'Syrup');
     await paste(tester, '5 cm fresh ginger\n100 g sugar');
     expect(gramsOf(tester, 'Fresh ginger'), isEmpty);
+    // It stands out in the list, like a line without a food.
+    bool standsOut(String food) =>
+        tester
+            .widget<PtCard>(
+              find.ancestor(of: find.text(food), matching: find.byType(PtCard)),
+            )
+            .borderColor !=
+        null;
+    expect(standsOut('Fresh ginger'), isTrue);
+    expect(standsOut('Sugar'), isFalse);
     await tap(tester, find.text(_en.save));
     expect(store.recipes, isEmpty);
     expect(find.text('Fresh ginger: ${_en.enterValidNumber}'), findsOneWidget);
@@ -251,6 +261,32 @@ void main() {
     await tap(tester, find.text('Butter'));
     await pickMascarpone(tester);
     expect(gramsOf(tester, 'Mascarpone'), '95');
+  });
+
+  testWidgets('a kilo is not cut to 100 with large text', (tester) async {
+    await open(tester, size: const Size(320, 640) * 3, textScale: 1.6);
+    await paste(tester, '1.25 kg flour');
+    await reach(tester, find.text('Wheat flour'));
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: gramsField('Wheat flour'),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, '1250');
+    final needs = TextPainter(
+      text: TextSpan(text: '1250', style: field.style),
+      textDirection: TextDirection.ltr,
+      textScaler: const TextScaler.linear(1.6),
+    )..layout();
+    final has = tester.getSize(
+      find.descendant(
+        of: gramsField('Wheat flour'),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(has.width, greaterThanOrEqualTo(needs.width));
+    needs.dispose();
   });
 
   for (final locale in AppLocalizations.supportedLocales) {
