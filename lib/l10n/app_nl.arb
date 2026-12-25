@@ -420,9 +420,9 @@
   "targetWeightNew": "Nieuw doel",
   "adaptiveGoal": "Meebewegend doel",
   "adaptiveGoalSub": "Leert van je maaltijden en je gewicht wat je echt verbruikt en controleert elke week je dagdoel.",
-  "adaptiveMeals": "{count} van {needed} dagen met maaltijden",
+  "adaptiveMeals": "{count} van {needed} dagen met al je maaltijden",
   "adaptiveWeighIns": "{count} van {needed} keer gewogen",
-  "adaptiveMeasuring": "Log je maaltijden en weeg jezelf een paar keer. Na twee weken weet PlateSimple wat je echt verbruikt.",
+  "adaptiveMeasuring": "Log al je maaltijden en weeg jezelf een paar keer. Na twee weken weet PlateSimple wat je echt verbruikt.",
   "adaptiveBurns": "Je verbruikt ongeveer {kcal} kcal per dag, gelogde beweging niet meegeteld.",
   "adaptiveChange": "Je gewicht: {change} per week.",
   "adaptiveNewGoal": "Nieuw dagdoel: {kcal} kcal",
@@ -430,7 +430,7 @@
   "notNow": "Niet nu",
   "adaptiveFits": "Je dagdoel klopt nog steeds.",
   "adaptiveNextCheck": "Volgende controle: {date}",
-  "adaptiveDueSub": "Je laatste vier weken laten zien dat {kcal} kcal per dag beter bij je past.",
+  "adaptiveDueSub": "Je laatste weken laten zien dat {kcal} kcal per dag beter bij je past.",
   "nutrientFiber": "Vezels",
   "nutrientSugar": "Suikers",
   "nutrientSaturatedFat": "Verzadigd vet",
@@ -451,5 +451,6 @@
   "deleteFoodTitle": "Dit product verwijderen?",
   "deleteFoodBody": "Wat je ermee hebt gelogd, blijft in je dagboek staan.",
   "foodSaved": "Product opgeslagen",
-  "barcodeKept": "Als je {code} de volgende keer scant, verschijnt dit product."
+  "barcodeKept": "Als je {code} de volgende keer scant, verschijnt dit product.",
+  "adaptiveMealsMissing": "Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal."
 }

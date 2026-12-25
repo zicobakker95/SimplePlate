@@ -134,6 +134,29 @@ void main() {
     expect(store.userProfile!.weightKg, 85);
   });
 
+  test('a weight that was filled in counts as a weigh-in', () async {
+    final store = await _store();
+    await store.logWeight(90, at: _now.subtract(const Duration(days: 9)));
+    await store.saveAnswers(_profile);
+    expect(store.latestWeight!.kg, 85);
+    expect(store.profileNow!.weightKg, 85);
+    expect(store.weightLog.length, 2);
+
+    // The same weight again, or what the field made of it, is none.
+    await store.saveAnswers(_profile);
+    await store.saveAnswers(_profile.copyWith(weightKg: 85.04));
+    expect(store.weightLog.length, 2);
+    await store.saveAnswers(_profile.copyWith(weightKg: 84.9));
+    expect(store.weightLog.length, 3);
+    expect(store.profileNow!.weightKg, 84.9);
+  });
+
+  test('the first answers are the first weigh-in', () async {
+    final store = await _store();
+    await store.saveAnswers(_profile);
+    expect(store.latestWeight!.kg, 85);
+  });
+
   test('the target is reached with a weigh-in', () async {
     final store = await _store();
     await store.saveUserProfile(_profile);
@@ -215,12 +238,24 @@ void main() {
       expect(store.energyCheckAt(_now)!.maintenance, lessThan(before - 100));
     });
 
-    test('looks at the last four weeks only', () async {
+    test('says nothing about a diary with only lunches in it', () async {
+      final store = await _store();
+      await store.saveUserProfile(_profile);
+      await store.setWeightPlan(_plan(), calories: 2200);
+      await _fourWeeks(store, kcal: 800, weeklyLoss: 0);
+      final advice = store.goalAdviceAt(_now)!;
+      expect(advice.check.isReady, isFalse);
+      expect(advice.check.mealDays, 0);
+      expect(advice.calories, isNull);
+      expect(advice.isDue, isFalse);
+    });
+
+    test('looks at the last six weeks only', () async {
       final store = await _store();
       await store.saveUserProfile(_profile);
       await _fourWeeks(store, kcal: 2200, weeklyLoss: 0);
       expect(
-        store.energyCheckAt(_now.add(const Duration(days: 40)))!.mealDays,
+        store.energyCheckAt(_now.add(const Duration(days: 43)))!.mealDays,
         0,
       );
     });

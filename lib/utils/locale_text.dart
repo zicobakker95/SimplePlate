@@ -21,12 +21,15 @@ String weekdayLetter(DateTime day, String locale) => DateFormat.E(
 String oneDecimal(double value, String locale) => decimals(value, 1, locale);
 
 /// [value] with [digits] decimals, in the way of the language.
-String decimals(double value, int digits, String locale) => value
-    .toStringAsFixed(digits)
-    .replaceFirst(
-      '.',
-      NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
-    );
+String decimals(double value, int digits, String locale) =>
+    withDecimalSign(value.toStringAsFixed(digits), locale);
+
+/// [number], written with a point, with the language's own separator. The
+/// app's number fields read both.
+String withDecimalSign(String number, String locale) => number.replaceFirst(
+  '.',
+  NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
+);
 
 /// A day still to come: "March 14", with the year once the day alone could be
 /// taken for one nearby.

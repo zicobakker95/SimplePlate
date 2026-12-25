@@ -412,9 +412,9 @@
   "targetWeightNew": "新目標",
   "adaptiveGoal": "自動調整目標",
   "adaptiveGoalSub": "從你的餐點和體重記錄了解你實際消耗多少，每週檢查一次每日目標。",
-  "adaptiveMeals": "有餐點記錄的天數：{count}/{needed}",
+  "adaptiveMeals": "餐點記錄完整的天數：{count}/{needed}",
   "adaptiveWeighIns": "量體重次數：{count}/{needed}",
-  "adaptiveMeasuring": "記錄餐點，並量幾次體重。兩週後 PlateSimple 就能知道你實際消耗多少。",
+  "adaptiveMeasuring": "記錄所有餐點，並量幾次體重。兩週後 PlateSimple 就能知道你實際消耗多少。",
   "adaptiveBurns": "不計已記錄的運動，你每天大約消耗 {kcal} kcal。",
   "adaptiveChange": "你的體重：每週 {change}",
   "adaptiveNewGoal": "新的每日目標：{kcal} kcal",
@@ -422,7 +422,7 @@
   "notNow": "先不要",
   "adaptiveFits": "你的每日目標仍然合適。",
   "adaptiveNextCheck": "下次檢查：{date}",
-  "adaptiveDueSub": "從你過去四週的記錄來看，每天 {kcal} kcal 更適合你。",
+  "adaptiveDueSub": "從你最近幾週的記錄來看，每天 {kcal} kcal 更適合你。",
   "nutrientFiber": "膳食纖維",
   "nutrientSugar": "糖",
   "nutrientSaturatedFat": "飽和脂肪",
@@ -443,5 +443,6 @@
   "deleteFoodTitle": "要刪除這項食物嗎？",
   "deleteFoodBody": "你用它登錄過的內容會留在日記裡。",
   "foodSaved": "已儲存食物",
-  "barcodeKept": "下次掃描 {code} 時，就會出現這項食物。"
+  "barcodeKept": "下次掃描 {code} 時，就會出現這項食物。",
+  "adaptiveMealsMissing": "你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。"
 }

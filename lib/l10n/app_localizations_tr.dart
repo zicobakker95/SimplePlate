@@ -1425,7 +1425,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return 'Öğün girilen gün: $count/$needed';
+    return 'Tüm öğünlerin girildiği gün: $count/$needed';
   }
 
   @override
@@ -1435,7 +1435,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.';
+      'Tüm öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1468,7 +1468,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Son dört haftan, günde $kcal kcal\'nin sana daha uygun olduğunu gösteriyor.';
+    return 'Son haftaların, günde $kcal kcal\'nin sana daha uygun olduğunu gösteriyor.';
   }
 
   @override
@@ -1547,4 +1547,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String barcodeKept(String code) {
     return '$code kodunu bir daha taradığında bu yiyecek çıkar.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Günlüğündeki kalori bir vücudun ihtiyacından az, yani büyük ihtimalle bazı öğünler eksik. Yediğin ve içtiğin her şeyi kaydet, gerçek değerin ortaya çıksın.';
 }

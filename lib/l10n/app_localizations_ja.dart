@@ -1371,7 +1371,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '食事を記録した日：$count/$needed日';
+    return 'すべての食事を記録した日：$count/$needed日';
   }
 
   @override
@@ -1380,7 +1380,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get adaptiveMeasuring => '食事を記録し、何度か体重を量りましょう。2週間ほどで実際の消費カロリーがわかります。';
+  String get adaptiveMeasuring =>
+      '食事をすべて記録し、何度か体重を量りましょう。2週間ほどで実際の消費カロリーがわかります。';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1413,7 +1414,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'この4週間の記録から、1日$kcal kcalのほうが合っています。';
+    return 'ここ数週間の記録から、1日$kcal kcalのほうが合っています。';
   }
 
   @override
@@ -1486,4 +1487,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String barcodeKept(String code) {
     return '次に $code をスキャンすると、この食品が表示されます。';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      '記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。';
 }

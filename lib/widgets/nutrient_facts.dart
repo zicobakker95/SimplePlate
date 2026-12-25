@@ -25,10 +25,18 @@ extension NutrientText on Nutrient {
 /// Fibre, sugar, saturated fat and salt in [grams] of a food, under the
 /// calories and macros. Nothing at all when the food states none of them.
 class FoodFactsCard extends StatelessWidget {
-  const FoodFactsCard({super.key, required this.facts, required this.grams});
+  const FoodFactsCard({
+    super.key,
+    required this.facts,
+    required this.grams,
+    this.onSheet = false,
+  });
 
   final NutrientFacts? facts;
   final double grams;
+
+  /// On a sheet, which has the colour of a card itself.
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +49,8 @@ class FoodFactsCard extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: PtCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        color: onSheet ? p.sunken : null,
+        shadow: !onSheet,
         child: Column(
           children: [
             for (final n in Nutrient.values) ...[

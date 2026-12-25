@@ -1173,7 +1173,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyOptionsSubtitle =>
-      'Modifie ton consentement aux annonces personnalisées';
+      'Modifiez votre consentement aux annonces personnalisées';
 
   @override
   String get appearanceTitle => 'Apparence';
@@ -1240,18 +1240,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Premium le débloque pour de bon, sans publicité.';
 
   @override
-  String get shareFailed => 'Le partage a échoué. Réessaie.';
+  String get shareFailed => 'Le partage a échoué. Réessayez.';
 
   @override
   String get reminderPermissionDenied =>
-      'Les notifications de PlateSimple sont désactivées. Active-les dans les réglages pour recevoir des rappels.';
+      'Les notifications de PlateSimple sont désactivées. Activez-les dans les réglages pour recevoir des rappels.';
 
   @override
-  String get privacyPolicySubtitle => 'Comment PlateSimple traite tes données';
+  String get privacyPolicySubtitle => 'Comment PlateSimple traite vos données';
 
   @override
   String get foodSearchUnreachable =>
-      'Impossible de joindre la base de données alimentaire. Vérifie ta connexion et réessaie.';
+      'Impossible de joindre la base de données alimentaire. Vérifiez votre connexion et réessayez.';
 
   @override
   String get unitServing => 'Portion';
@@ -1440,7 +1440,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count jours sur $needed avec des repas';
+    return '$count jours sur $needed avec tous les repas';
   }
 
   @override
@@ -1450,7 +1450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Notez vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.';
+      'Notez tous vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1483,7 +1483,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Vos quatre dernières semaines montrent que $kcal kcal par jour vous conviennent mieux.';
+    return 'Vos dernières semaines montrent que $kcal kcal par jour vous conviennent mieux.';
   }
 
   @override
@@ -1563,4 +1563,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String barcodeKept(String code) {
     return 'La prochaine fois que vous scannerez $code, cet aliment s\'affichera.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Votre journal contient moins de calories qu\'il n\'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra.';
 }

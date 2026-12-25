@@ -250,13 +250,14 @@ class MacroDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    final locale = dateLocaleOf(context);
     TextSpan part(String k, double v, Color c) => TextSpan(
       children: [
         TextSpan(
           text: k,
           style: TextStyle(color: c, fontWeight: FontWeight.w700),
         ),
-        TextSpan(text: ' ${v.toStringAsFixed(1)}g'),
+        TextSpan(text: ' ${oneDecimal(v, locale)}g'),
       ],
     );
     return Text.rich(

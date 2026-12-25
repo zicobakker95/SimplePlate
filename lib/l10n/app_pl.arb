@@ -412,9 +412,9 @@
   "targetWeightNew": "Nowy cel",
   "adaptiveGoal": "Cel, który się dostosowuje",
   "adaptiveGoalSub": "Na podstawie posiłków i ważeń uczy się, ile naprawdę spalasz, i co tydzień sprawdza twój cel dzienny.",
-  "adaptiveMeals": "Dni z posiłkami: {count} z {needed}",
+  "adaptiveMeals": "Dni ze wszystkimi posiłkami: {count} z {needed}",
   "adaptiveWeighIns": "Ważenia: {count} z {needed}",
-  "adaptiveMeasuring": "Zapisuj posiłki i zważ się kilka razy. Po dwóch tygodniach PlateSimple będzie wiedzieć, ile naprawdę spalasz.",
+  "adaptiveMeasuring": "Zapisuj wszystkie posiłki i zważ się kilka razy. Po dwóch tygodniach PlateSimple będzie wiedzieć, ile naprawdę spalasz.",
   "adaptiveBurns": "Spalasz około {kcal} kcal dziennie, nie licząc zapisanych ćwiczeń.",
   "adaptiveChange": "Twoja waga: {change} na tydzień.",
   "adaptiveNewGoal": "Nowy cel dzienny: {kcal} kcal",
@@ -422,7 +422,7 @@
   "notNow": "Nie teraz",
   "adaptiveFits": "Twój cel dzienny nadal pasuje.",
   "adaptiveNextCheck": "Następne sprawdzenie: {date}",
-  "adaptiveDueSub": "Ostatnie cztery tygodnie pokazują, że lepiej pasuje ci {kcal} kcal dziennie.",
+  "adaptiveDueSub": "Ostatnie tygodnie pokazują, że lepiej pasuje ci {kcal} kcal dziennie.",
   "nutrientFiber": "Błonnik",
   "nutrientSugar": "Cukry",
   "nutrientSaturatedFat": "Tłuszcze nasycone",
@@ -443,5 +443,6 @@
   "deleteFoodTitle": "Usunąć ten produkt?",
   "deleteFoodBody": "To, co już zapisano, zostanie w dzienniku.",
   "foodSaved": "Produkt zapisany",
-  "barcodeKept": "Gdy następnym razem zeskanujesz {code}, pojawi się ten produkt."
+  "barcodeKept": "Gdy następnym razem zeskanujesz {code}, pojawi się ten produkt.",
+  "adaptiveMealsMissing": "W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik."
 }

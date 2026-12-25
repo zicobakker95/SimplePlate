@@ -49,30 +49,49 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     text: widget.food?.name ?? widget.initialName,
   );
   late final _brandCtrl = TextEditingController(text: widget.food?.brand);
-  late final _calCtrl = _number(widget.food?.caloriesPer100);
-  late final _proteinCtrl = _number(widget.food?.proteinPer100);
-  late final _carbCtrl = _number(widget.food?.carbsPer100);
-  late final _fatCtrl = _number(widget.food?.fatPer100);
-  late final _servingCtrl = _number(widget.food?.servingSizeGrams);
-  late final _factCtrls = {
-    for (final n in Nutrient.values) n: _number(widget.food?.facts?[n]),
+  final _calCtrl = TextEditingController();
+  final _proteinCtrl = TextEditingController();
+  final _carbCtrl = TextEditingController();
+  final _fatCtrl = TextEditingController();
+  final _servingCtrl = TextEditingController();
+  final _factCtrls = {
+    for (final n in Nutrient.values) n: TextEditingController(),
   };
 
   late final _barcode = widget.food?.barcode ?? widget.barcode;
 
+  bool _filled = false;
   bool _saving = false;
 
-  static TextEditingController _number(double? value) => TextEditingController(
-    text: value == null ? null : fieldText(value, decimals: 2),
-  );
-
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Once: the numbers start in the way the language writes them.
+    if (_filled) return;
+    _filled = true;
+    final food = widget.food;
+    if (food != null) {
+      _fill(_calCtrl, food.caloriesPer100);
+      _fill(_proteinCtrl, food.proteinPer100);
+      _fill(_carbCtrl, food.carbsPer100);
+      _fill(_fatCtrl, food.fatPer100);
+      _fill(_servingCtrl, food.servingSizeGrams);
+      for (final n in Nutrient.values) {
+        _fill(_factCtrls[n]!, food.facts?[n]);
+      }
+    }
     // The macro preview ring follows the typing.
     for (final c in [_proteinCtrl, _carbCtrl, _fatCtrl, _calCtrl]) {
       c.addListener(_refresh);
     }
+  }
+
+  void _fill(TextEditingController field, double? value) {
+    if (value == null) return;
+    field.text = withDecimalSign(
+      fieldText(value, decimals: 2),
+      dateLocaleOf(context),
+    );
   }
 
   void _refresh() => setState(() {});
@@ -403,6 +422,8 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
+        left: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Pt.gutter,

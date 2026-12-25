@@ -368,7 +368,13 @@ class _AddFoodScreenState extends State<AddFoodScreen>
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(tabHeight + 10),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8).capped(context),
+            // Not capped(): the app bar keeps the sides safe itself.
+            padding: EdgeInsets.fromLTRB(
+              16 + contentInset(context),
+              0,
+              16 + contentInset(context),
+              8,
+            ),
             child: Container(
               height: tabHeight,
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -555,6 +561,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
             );
       if (usuals.isEmpty && recents.isEmpty) {
         return SingleChildScrollView(
+          padding: EdgeInsets.zero.capped(context),
           child: PtEmptyState(
             mood: SproutMood.hungry,
             title: l10n.searchStartTitle,

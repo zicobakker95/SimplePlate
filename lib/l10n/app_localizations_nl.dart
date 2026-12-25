@@ -1434,7 +1434,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count van $needed dagen met maaltijden';
+    return '$count van $needed dagen met al je maaltijden';
   }
 
   @override
@@ -1444,7 +1444,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Log je maaltijden en weeg jezelf een paar keer. Na twee weken weet PlateSimple wat je echt verbruikt.';
+      'Log al je maaltijden en weeg jezelf een paar keer. Na twee weken weet PlateSimple wat je echt verbruikt.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1477,7 +1477,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Je laatste vier weken laten zien dat $kcal kcal per dag beter bij je past.';
+    return 'Je laatste weken laten zien dat $kcal kcal per dag beter bij je past.';
   }
 
   @override
@@ -1557,4 +1557,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String barcodeKept(String code) {
     return 'Als je $code de volgende keer scant, verschijnt dit product.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal.';
 }

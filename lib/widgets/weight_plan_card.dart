@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -139,14 +140,13 @@ class _Target extends StatelessWidget {
                 ],
               ),
             ),
-            if (!reached)
-              PtIconButton(
-                key: const Key('weight_plan_edit'),
-                icon: Icons.edit_outlined,
-                tooltip: l10n.edit,
-                background: Colors.transparent,
-                onPressed: () => editWeightPlan(context),
-              ),
+            PtIconButton(
+              key: const Key('weight_plan_edit'),
+              icon: Icons.edit_outlined,
+              tooltip: l10n.edit,
+              background: Colors.transparent,
+              onPressed: () => editWeightPlan(context),
+            ),
           ],
         ),
         Padding(
@@ -205,7 +205,10 @@ class _Target extends StatelessWidget {
 
 /// What somebody at their target weight can do next.
 class _Reached extends StatelessWidget {
-  const _Reached();
+  const _Reached({this.onLater});
+
+  /// Leaves the choice for later. Null where that makes no difference.
+  final VoidCallback? onLater;
 
   /// Goes on with staying at this weight, and with what that takes to eat.
   Future<void> _keep(BuildContext context) async {
@@ -261,6 +264,7 @@ class _Reached extends StatelessWidget {
           onYes: () => _keep(context),
           no: l10n.targetWeightNew,
           onNo: () => editWeightPlan(context, startOver: true),
+          onLater: onLater,
         ),
       ],
     );
@@ -307,6 +311,17 @@ class _Adaptive extends StatelessWidget {
       l10n.adaptiveGoal,
       style: PtText.tile(color: p.text).copyWith(fontWeight: FontWeight.w600),
     );
+
+    if (check.mealsMissing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title,
+          const SizedBox(height: 4),
+          Text(l10n.adaptiveMealsMissing, style: small),
+        ],
+      );
+    }
 
     if (!check.isReady) {
       Widget count(String Function(int, int) text, int have, int need) {
@@ -425,16 +440,18 @@ Future<void> _useGoal(BuildContext context, WeightPlan plan, int kcal) async {
   }
 }
 
-/// Two buttons that go under each other when they don't fit side by side.
+/// Buttons that go under each other when they don't fit side by side.
 class _Choices extends StatelessWidget {
   const _Choices({
     required this.yes,
     required this.onYes,
     required this.no,
     required this.onNo,
+    this.onLater,
   });
   final String yes, no;
   final VoidCallback onYes, onNo;
+  final VoidCallback? onLater;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -448,6 +465,13 @@ class _Choices extends StatelessWidget {
         compact: true,
         onPressed: onNo,
       ),
+      if (onLater case final onLater?)
+        PtButton(
+          label: context.l10n.notNow,
+          tone: PtButtonTone.ghost,
+          compact: true,
+          onPressed: onLater,
+        ),
     ],
   );
 }
@@ -466,8 +490,18 @@ class WeightPlanCheckIn extends StatelessWidget {
       listenable: SubscriptionService.instance,
       builder: (context, _) {
         final Widget ask;
+        final plan = store.weightPlan;
+        void later() =>
+            unawaited(store.setWeightPlan(plan!.checked(DateTime.now())));
+
         if (store.targetReached && store.userProfile != null) {
-          ask = const _Reached();
+          // "Not now" holds until the next weigh-in.
+          final answered = plan!.checkedAt;
+          if (answered != null &&
+              !answered.isBefore(store.latestWeight!.loggedAt)) {
+            return const SizedBox.shrink();
+          }
+          ask = _Reached(onLater: later);
         } else {
           if (!SubscriptionService.instance.isPremium) {
             return const SizedBox.shrink();
@@ -475,7 +509,6 @@ class WeightPlanCheckIn extends StatelessWidget {
           final advice = store.goalAdviceAt(DateTime.now());
           if (advice == null || !advice.isDue) return const SizedBox.shrink();
           final kcal = advice.calories!.kcal;
-          final plan = store.weightPlan!;
           ask = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -506,9 +539,9 @@ class WeightPlanCheckIn extends StatelessWidget {
               const SizedBox(height: 12),
               _Choices(
                 yes: l10n.adaptiveUse,
-                onYes: () => _useGoal(context, plan, kcal),
+                onYes: () => _useGoal(context, plan!, kcal),
                 no: l10n.notNow,
-                onNo: () => store.setWeightPlan(plan.checked(DateTime.now())),
+                onNo: later,
               ),
             ],
           );

@@ -297,6 +297,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         ],
       ),
       bottomNavigationBar: SafeArea(
+        left: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Pt.gutter,

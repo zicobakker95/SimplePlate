@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_plate/l10n/app_localizations.dart';
+import 'package:simple_plate/l10n/app_localizations_de.dart';
 import 'package:simple_plate/l10n/app_localizations_en.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
@@ -22,6 +23,7 @@ import 'package:simple_plate/services/food_store.dart';
 import 'package:simple_plate/services/storage_service.dart';
 import 'package:simple_plate/services/subscription_service.dart';
 import 'package:simple_plate/ui/kit.dart';
+import 'package:simple_plate/widgets/edit_entry_sheet.dart';
 import 'package:simple_plate/widgets/nutrient_facts.dart';
 
 import '../helpers/ui_harness.dart';
@@ -195,6 +197,32 @@ void main() {
       await show(tester, detail(_bread(_facts)), locale: const Locale('nl'));
       expect(find.text('0,60 g'), findsOneWidget);
     });
+
+    testWidgets('they are there when you correct what you logged', (
+      tester,
+    ) async {
+      await log(_bread(_facts), 100);
+      await show(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  showEditEntrySheet(context, store.todayEntries.single),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      );
+      await tap(tester, find.text('go'));
+      expect(valueOf(en.nutrientFiber, '14.0 g'), findsOneWidget);
+      await shot(tester, 'nutrients_edit_entry');
+      await tester.enterText(find.byType(TextField).first, '50');
+      await settle(tester);
+      expect(valueOf(en.nutrientFiber, '7.0 g'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await settle(tester);
+    });
   });
 
   group('an own food', () {
@@ -287,6 +315,14 @@ void main() {
       expect(food.id, _own.id);
       expect(food.barcode, _code);
       await shot(tester, 'nutrients_own_saved');
+    });
+
+    testWidgets('starts with the decimal sign of the language', (tester) async {
+      await store.addCustomFood(_own);
+      await show(tester, form(food: _own), locale: const Locale('de'));
+      expect(find.widgetWithText(TextFormField, '1,5'), findsOneWidget);
+      await tap(tester, find.text(AppLocalizationsDe().save));
+      expect(store.customFoods.single.fatPer100, 1.5);
     });
 
     testWidgets('can be deleted, after asking', (tester) async {

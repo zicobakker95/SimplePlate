@@ -192,7 +192,7 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
     if (profile == null) return;
 
     final store = context.read<FoodStore>();
-    await store.saveUserProfile(profile);
+    await store.saveAnswers(profile);
     await store.saveGoals(
       NutritionGoals(
         dailyCalories: profile.suggestedCalories,

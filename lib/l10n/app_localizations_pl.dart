@@ -1461,7 +1461,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return 'Dni z posiłkami: $count z $needed';
+    return 'Dni ze wszystkimi posiłkami: $count z $needed';
   }
 
   @override
@@ -1471,7 +1471,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Zapisuj posiłki i zważ się kilka razy. Po dwóch tygodniach PlateSimple będzie wiedzieć, ile naprawdę spalasz.';
+      'Zapisuj wszystkie posiłki i zważ się kilka razy. Po dwóch tygodniach PlateSimple będzie wiedzieć, ile naprawdę spalasz.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1504,7 +1504,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Ostatnie cztery tygodnie pokazują, że lepiej pasuje ci $kcal kcal dziennie.';
+    return 'Ostatnie tygodnie pokazują, że lepiej pasuje ci $kcal kcal dziennie.';
   }
 
   @override
@@ -1583,4 +1583,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String barcodeKept(String code) {
     return 'Gdy następnym razem zeskanujesz $code, pojawi się ten produkt.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik.';
 }

@@ -1278,7 +1278,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get productWithoutCalories =>
-      'Este produto não tem calorias na base de dados. Copie-as da embalagem.';
+      'Este produto não tem calorias no banco de dados. Copie-as da embalagem.';
 
   @override
   String get recipeWithoutWeight =>
@@ -1434,7 +1434,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count de $needed dias com refeições';
+    return '$count de $needed dias com todas as refeições';
   }
 
   @override
@@ -1444,7 +1444,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Registre suas refeições e se pese algumas vezes. Depois de duas semanas o PlateSimple saberá quanto você realmente gasta.';
+      'Registre todas as suas refeições e se pese algumas vezes. Depois de duas semanas o PlateSimple saberá quanto você realmente gasta.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1477,7 +1477,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Suas últimas quatro semanas mostram que $kcal kcal por dia combinam mais com você.';
+    return 'Suas últimas semanas mostram que $kcal kcal por dia combinam mais com você.';
   }
 
   @override
@@ -1557,4 +1557,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String barcodeKept(String code) {
     return 'Na próxima vez que você escanear $code, este alimento vai aparecer.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Seu diário soma menos do que um corpo precisa, então devem faltar refeições. Registre tudo o que você come e bebe, e seu número real vai aparecer.';
 }

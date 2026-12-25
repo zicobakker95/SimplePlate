@@ -41,6 +41,8 @@ class HistoryScreen extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: SafeArea(
+              left: false,
+              right: false,
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -110,10 +112,13 @@ class HistoryScreen extends StatelessWidget {
           if (dates.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(
-                child: PtEmptyState(
-                  mood: SproutMood.sleepy,
-                  title: l10n.noLoggedDays,
+              child: Padding(
+                padding: EdgeInsets.zero.capped(context),
+                child: Center(
+                  child: PtEmptyState(
+                    mood: SproutMood.sleepy,
+                    title: l10n.noLoggedDays,
+                  ),
                 ),
               ),
             )

@@ -2592,7 +2592,7 @@ abstract class AppLocalizations {
   /// No description provided for @adaptiveMeals.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {needed} days with meals'**
+  /// **'{count} of {needed} days with all your meals'**
   String adaptiveMeals(int count, int needed);
 
   /// No description provided for @adaptiveWeighIns.
@@ -2604,7 +2604,7 @@ abstract class AppLocalizations {
   /// No description provided for @adaptiveMeasuring.
   ///
   /// In en, this message translates to:
-  /// **'Log your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.'**
+  /// **'Log all your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.'**
   String get adaptiveMeasuring;
 
   /// No description provided for @adaptiveBurns.
@@ -2652,7 +2652,7 @@ abstract class AppLocalizations {
   /// No description provided for @adaptiveDueSub.
   ///
   /// In en, this message translates to:
-  /// **'Your last four weeks show that {kcal} kcal a day suits you better.'**
+  /// **'Your last weeks show that {kcal} kcal a day suits you better.'**
   String adaptiveDueSub(int kcal);
 
   /// No description provided for @nutrientFiber.
@@ -2780,6 +2780,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next time you scan {code}, this food comes up.'**
   String barcodeKept(String code);
+
+  /// No description provided for @adaptiveMealsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.'**
+  String get adaptiveMealsMissing;
 }
 
 class _AppLocalizationsDelegate

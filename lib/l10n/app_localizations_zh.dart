@@ -1425,7 +1425,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count of $needed days with meals';
+    return '$count of $needed days with all your meals';
   }
 
   @override
@@ -1435,7 +1435,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Log your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.';
+      'Log all your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1468,7 +1468,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Your last four weeks show that $kcal kcal a day suits you better.';
+    return 'Your last weeks show that $kcal kcal a day suits you better.';
   }
 
   @override
@@ -1547,6 +1547,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String barcodeKept(String code) {
     return 'Next time you scan $code, this food comes up.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2911,7 +2915,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '有餐點記錄的天數：$count/$needed';
+    return '餐點記錄完整的天數：$count/$needed';
   }
 
   @override
@@ -2920,7 +2924,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get adaptiveMeasuring => '記錄餐點，並量幾次體重。兩週後 PlateSimple 就能知道你實際消耗多少。';
+  String get adaptiveMeasuring => '記錄所有餐點，並量幾次體重。兩週後 PlateSimple 就能知道你實際消耗多少。';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -2953,7 +2957,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return '從你過去四週的記錄來看，每天 $kcal kcal 更適合你。';
+    return '從你最近幾週的記錄來看，每天 $kcal kcal 更適合你。';
   }
 
   @override
@@ -3026,4 +3030,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String barcodeKept(String code) {
     return '下次掃描 $code 時，就會出現這項食物。';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      '你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。';
 }

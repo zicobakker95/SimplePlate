@@ -420,9 +420,9 @@
   "targetWeightNew": "Nuovo obiettivo",
   "adaptiveGoal": "Obiettivo adattivo",
   "adaptiveGoalSub": "Impara da pasti e pesate quanto consumi davvero e controlla il tuo obiettivo giornaliero ogni settimana.",
-  "adaptiveMeals": "{count} giorni su {needed} con pasti",
+  "adaptiveMeals": "{count} giorni su {needed} con tutti i pasti",
   "adaptiveWeighIns": "{count} pesate su {needed}",
-  "adaptiveMeasuring": "Registra i pasti e pesati qualche volta. Dopo due settimane PlateSimple saprà quanto consumi davvero.",
+  "adaptiveMeasuring": "Registra tutti i pasti e pesati qualche volta. Dopo due settimane PlateSimple saprà quanto consumi davvero.",
   "adaptiveBurns": "Consumi circa {kcal} kcal al giorno, senza contare l'esercizio registrato.",
   "adaptiveChange": "Il tuo peso: {change} a settimana.",
   "adaptiveNewGoal": "Nuovo obiettivo giornaliero: {kcal} kcal",
@@ -430,7 +430,7 @@
   "notNow": "Non ora",
   "adaptiveFits": "Il tuo obiettivo giornaliero va ancora bene.",
   "adaptiveNextCheck": "Prossimo controllo: {date}",
-  "adaptiveDueSub": "Le ultime quattro settimane mostrano che {kcal} kcal al giorno ti si addicono di più.",
+  "adaptiveDueSub": "Le ultime settimane mostrano che {kcal} kcal al giorno ti si addicono di più.",
   "nutrientFiber": "Fibre",
   "nutrientSugar": "Zuccheri",
   "nutrientSaturatedFat": "Grassi saturi",
@@ -451,5 +451,6 @@
   "deleteFoodTitle": "Eliminare questo alimento?",
   "deleteFoodBody": "Ciò che hai registrato resta nel tuo diario.",
   "foodSaved": "Alimento salvato",
-  "barcodeKept": "La prossima volta che scansioni {code}, comparirà questo alimento."
+  "barcodeKept": "La prossima volta che scansioni {code}, comparirà questo alimento.",
+  "adaptiveMealsMissing": "Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale."
 }
