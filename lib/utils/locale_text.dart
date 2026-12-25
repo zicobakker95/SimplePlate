@@ -1,0 +1,26 @@
+import 'package:intl/intl.dart';
+
+/// Dates in the order each language writes them. A fixed pattern such as
+/// `'MMM d'` keeps the English order everywhere ("Mittwoch, Sept. 23",
+/// "9月 23"), so screens use intl's own skeletons, plus the two below.
+
+/// Full weekday with a short month: "Wednesday, Sep 23",
+/// "Mittwoch, 23. Sept.", "9月23日水曜日".
+DateFormat weekdayAndDate(String locale) => DateFormat(
+  DateFormat.MMMMEEEEd(locale).pattern!.replaceFirst('MMMM', 'MMM'),
+  locale,
+);
+
+/// One-letter weekday for a calendar header. Not the first letter of the
+/// short name: in Traditional Chinese that is "週" for all seven days.
+String weekdayLetter(DateTime day, String locale) => DateFormat.E(
+  locale,
+).dateSymbols.STANDALONENARROWWEEKDAYS[day.weekday % DateTime.daysPerWeek];
+
+/// One decimal with the language's own separator: "72.5" or "72,5".
+String oneDecimal(double value, String locale) => value
+    .toStringAsFixed(1)
+    .replaceFirst(
+      '.',
+      NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
+    );

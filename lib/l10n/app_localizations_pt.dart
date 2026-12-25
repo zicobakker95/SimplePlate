@@ -273,6 +273,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutTitle => 'Sobre o PlateSimple';
 
   @override
+  String get moreFromZiba => 'Mais da ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Dados de alimentos do Open Food Facts (openfoodfacts.org): um banco de dados aberto, feito por todos.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Assinar o Premium';
 
   @override
@@ -874,7 +886,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'de $n meta';
+    return 'meta: $n';
   }
 
   @override
@@ -1011,14 +1023,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Opcional. Mostra as quantidades também como porções, ex. 100 g (2 porções).';
 
   @override
-  String get unlockWithAdToday => 'Vê um anúncio para ver hoje';
+  String get unlockWithAdToday => 'Assista a um anúncio para ver hoje';
 
   @override
   String get unlockedForToday => 'Desbloqueado por hoje';
 
   @override
   String get unlockAdUnavailable =>
-      'Nenhum vídeo disponível agora. Tenta novamente daqui a pouco.';
+      'Nenhum vídeo disponível agora. Tente novamente daqui a pouco.';
 
   @override
   String get retry => 'Tentar novamente';

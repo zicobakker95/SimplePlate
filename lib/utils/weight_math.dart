@@ -1,4 +1,5 @@
 import '../models/weight_entry.dart';
+import 'locale_text.dart';
 
 /// The unit a person weighs themselves in. Everything is stored in kilograms;
 /// this only decides what they type and what they read back.
@@ -19,13 +20,14 @@ enum WeightUnit {
   double toKg(double value) =>
       this == WeightUnit.kg ? value : value / _lbPerKg;
 
-  /// "72.5 kg" / "160 lb": one decimal, trailing ".0" dropped.
-  String format(double kg, {bool signed = false}) {
+  /// "72.5 kg" / "160 lb": one decimal, trailing ".0" dropped, with the
+  /// decimal separator of [locale].
+  String format(double kg, {bool signed = false, String locale = 'en'}) {
     final v = fromKg(kg);
     final rounded = (v * 10).round() / 10;
     var text = rounded == rounded.roundToDouble()
         ? rounded.round().toString()
-        : rounded.toStringAsFixed(1);
+        : oneDecimal(rounded, locale);
     if (signed && rounded > 0) text = '+$text';
     if (signed && rounded < 0) text = '−${text.substring(1)}';
     return '$text $symbol';

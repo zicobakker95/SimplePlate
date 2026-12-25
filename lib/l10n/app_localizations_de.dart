@@ -273,6 +273,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutTitle => 'Über PlateSimple';
 
   @override
+  String get moreFromZiba => 'Mehr von ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Lebensmitteldaten von Open Food Facts (openfoodfacts.org): eine offene Datenbank, von allen gemacht.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Auf Premium upgraden';
 
   @override
@@ -875,7 +887,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'von $n Ziel';
+    return 'Ziel: $n';
   }
 
   @override
@@ -904,7 +916,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get featInsightsSub =>
-      'Sieh deine Kalorien-Sparkline und den 7-Tage-Durchschnitt auf einen Blick.';
+      'Sieh deine Kalorienkurve und den 7-Tage-Durchschnitt auf einen Blick.';
 
   @override
   String get featAdFreeTitle => 'Werbefrei';
@@ -1042,7 +1054,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchEmptyPrompt =>
-      'Durchsuche Open Food Facts oder scanne einen Barcode.\nLebensmittel, die du loggst, erscheinen hier.';
+      'Durchsuche Open Food Facts oder scanne einen Barcode.\nLebensmittel, die du erfasst, erscheinen hier.';
 
   @override
   String noMatchFor(String query) {

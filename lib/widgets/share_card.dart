@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -69,7 +68,7 @@ class ShareCard extends StatelessWidget {
     final locale = dateLocaleOf(context);
     final goalMet =
         calories >= goalCalories * 0.85 && calories <= goalCalories * 1.1;
-    final dateLabel = DateFormat('EEEE, MMM d', locale).format(date);
+    final dateLabel = weekdayAndDate(locale).format(date);
     const p = PlatePalette.light;
 
     // Force the light palette inside the card.
