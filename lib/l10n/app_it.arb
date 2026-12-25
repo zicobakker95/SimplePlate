@@ -492,5 +492,7 @@
   "fastOverlap": "A quell'ora il tuo ultimo digiuno era ancora in corso.",
   "fastNotifTitle": "Hai digiunato per {hours}",
   "fastNotifBody": "Obiettivo raggiunto. Mangia quando vuoi e termina il digiuno nell'app.",
-  "fastDeleted": "Digiuno eliminato"
+  "fastDeleted": "Digiuno eliminato",
+  "sectionBasicFoods": "Alimenti comuni",
+  "basicFoodsHint": "Valori medi, anche offline"
 }

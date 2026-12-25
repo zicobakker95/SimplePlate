@@ -3026,6 +3026,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fast deleted'**
   String get fastDeleted;
+
+  /// Header in the food search over foods without a label that come with the app: apple, boiled rice, fried egg.
+  ///
+  /// In en, this message translates to:
+  /// **'Common foods'**
+  String get sectionBasicFoods;
+
+  /// Under that header.
+  ///
+  /// In en, this message translates to:
+  /// **'Average values, also offline'**
+  String get basicFoodsHint;
 }
 
 class _AppLocalizationsDelegate

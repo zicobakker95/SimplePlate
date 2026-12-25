@@ -1711,4 +1711,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Vastenperiode verwijderd';
+
+  @override
+  String get sectionBasicFoods => 'Alledaagse producten';
+
+  @override
+  String get basicFoodsHint => 'Gemiddelde waarden, ook offline';
 }

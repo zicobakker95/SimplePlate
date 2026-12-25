@@ -1711,4 +1711,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Jejum excluído';
+
+  @override
+  String get sectionBasicFoods => 'Alimentos comuns';
+
+  @override
+  String get basicFoodsHint => 'Valores médios, também off-line';
 }

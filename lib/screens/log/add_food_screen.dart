@@ -11,6 +11,7 @@ import '../../models/recipe.dart';
 import '../../models/serving_unit.dart';
 import '../../services/ad_config.dart';
 import '../../services/ad_service.dart';
+import '../../services/basic_foods.dart';
 import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
@@ -531,12 +532,28 @@ class _AddFoodScreenState extends State<AddFoodScreen>
     );
   }
 
+  /// The basic foods for [query] that aren't in [except] already: one that was
+  /// logged before is among the user's own foods.
+  List<FoodItem> _basicFoods(
+    String query, {
+    required List<FoodItem> except,
+    required int limit,
+  }) {
+    final known = {for (final item in except) item.id};
+    final language = Localizations.localeOf(context).languageCode;
+    return BasicFoods.search(
+      query,
+      language,
+      limit: limit + known.length,
+    ).where((item) => !known.contains(item.id)).take(limit).toList();
+  }
+
   /// Everything under the search field.
   ///
   /// Before typing: what is usually eaten at this meal, then the foods logged
   /// most recently, because the next meal is usually a repeat; each logs with
-  /// one tap. While typing: the user's own matching foods, then the
-  /// live list — with a cached list standing in while a slow mirror answers,
+  /// one tap. While typing: the user's own matching foods, the basic foods that
+  /// come with the app, then the live list — with a cached list standing in while a slow mirror answers,
   /// a retry when nothing answers, and two ways to log a food that was never
   /// going to be found. There is no state that renders as an empty list.
   Widget _searchBody(FoodStore store, AppLocalizations l10n) {
@@ -602,6 +619,11 @@ class _AddFoodScreenState extends State<AddFoodScreen>
 
     final local = store.localMatches(q);
     final showingSearched = _searchedQuery == q;
+    final nothingOnline =
+        showingSearched && !_loading && _results.isEmpty && _error == null;
+    // More of them when there is nothing else to choose from.
+    final alone = nothingOnline || (showingSearched && _error != null);
+    final basics = _basicFoods(q, except: local, limit: alone ? 20 : 5);
     final children = <Widget>[
       if (local.isNotEmpty)
         _FoodGroup(
@@ -609,8 +631,15 @@ class _AddFoodScreenState extends State<AddFoodScreen>
           items: local,
           onTap: _handleItem,
         ),
+      if (basics.isNotEmpty)
+        _FoodGroup(
+          title: l10n.sectionBasicFoods,
+          subtitle: l10n.basicFoodsHint,
+          items: basics,
+          onTap: _handleItem,
+        ),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: PtSectionHeader(
           l10n.sectionOpenFoodFacts,
           trailing: showingSearched && _fromCache
@@ -651,7 +680,25 @@ class _AddFoodScreenState extends State<AddFoodScreen>
           ),
         ),
       );
-    } else if (_results.isEmpty && !_loading) {
+    } else if (nothingOnline && (local.isNotEmpty || basics.isNotEmpty)) {
+      children
+        ..add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Text(
+              l10n.noMatchFor(q),
+              textAlign: TextAlign.center,
+              style: PtText.small(color: p.textMuted),
+            ),
+          ),
+        )
+        ..add(
+          _NotThereFooter(
+            onCustom: _addAsCustomFood,
+            onQuickAdd: widget.pickMode ? null : _quickAdd,
+          ),
+        );
+    } else if (nothingOnline) {
       children.add(
         _NoMatchBlock(
           query: q,
@@ -814,13 +861,14 @@ class _LogTargetBarState extends State<_LogTargetBar> {
 class _FoodGroup extends StatelessWidget {
   const _FoodGroup({
     this.title,
+    this.subtitle,
     required this.items,
     required this.onTap,
     this.onAdd,
     this.meal,
   });
 
-  final String? title;
+  final String? title, subtitle;
   final List<FoodItem> items;
   final void Function(FoodItem) onTap;
 
@@ -836,7 +884,7 @@ class _FoodGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title != null) PtSectionHeader(title!),
+          if (title != null) PtSectionHeader(title!, subtitle: subtitle),
           if (title == null) const SizedBox(height: 4),
           PtCard(
             padding: EdgeInsets.zero,

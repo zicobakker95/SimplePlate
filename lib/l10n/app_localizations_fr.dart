@@ -1717,4 +1717,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Jeûne supprimé';
+
+  @override
+  String get sectionBasicFoods => 'Aliments courants';
+
+  @override
+  String get basicFoodsHint => 'Valeurs moyennes, même hors ligne';
 }

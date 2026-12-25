@@ -492,5 +492,7 @@
   "fastOverlap": "Toen was je nog bezig met de vorige keer.",
   "fastNotifTitle": "Je hebt {hours} gevast",
   "fastNotifBody": "Doel gehaald. Eet wanneer je wilt en stop het vasten in de app.",
-  "fastDeleted": "Vastenperiode verwijderd"
+  "fastDeleted": "Vastenperiode verwijderd",
+  "sectionBasicFoods": "Alledaagse producten",
+  "basicFoodsHint": "Gemiddelde waarden, ook offline"
 }

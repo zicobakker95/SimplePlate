@@ -492,5 +492,7 @@
   "fastOverlap": "その時刻は前回の断食の途中です。",
   "fastNotifTitle": "断食{hours}を達成しました",
   "fastNotifBody": "目標達成です。好きなときに食べて、アプリで断食を終えましょう。",
-  "fastDeleted": "断食を削除しました"
+  "fastDeleted": "断食を削除しました",
+  "sectionBasicFoods": "一般的な食品",
+  "basicFoodsHint": "平均的な数値・オフラインでも使えます"
 }

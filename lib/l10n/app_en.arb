@@ -800,5 +800,9 @@
   "fastNotifTitle": "You've fasted for {hours}",
   "@fastNotifTitle": {"placeholders": {"hours": {"type": "String"}}},
   "fastNotifBody": "Goal reached. Eat when you like, and end your fast in the app.",
-  "fastDeleted": "Fast deleted"
+  "fastDeleted": "Fast deleted",
+  "sectionBasicFoods": "Common foods",
+  "@sectionBasicFoods": {"description": "Header in the food search over foods without a label that come with the app: apple, boiled rice, fried egg."},
+  "basicFoodsHint": "Average values, also offline",
+  "@basicFoodsHint": {"description": "Under that header."}
 }

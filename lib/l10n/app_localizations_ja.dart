@@ -1635,4 +1635,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fastDeleted => '断食を削除しました';
+
+  @override
+  String get sectionBasicFoods => '一般的な食品';
+
+  @override
+  String get basicFoodsHint => '平均的な数値・オフラインでも使えます';
 }

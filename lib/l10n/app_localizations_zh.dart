@@ -1699,6 +1699,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Fast deleted';
+
+  @override
+  String get sectionBasicFoods => 'Common foods';
+
+  @override
+  String get basicFoodsHint => 'Average values, also offline';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3325,4 +3331,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get fastDeleted => '已刪除斷食記錄';
+
+  @override
+  String get sectionBasicFoods => '常見食物';
+
+  @override
+  String get basicFoodsHint => '平均數值，離線也能用';
 }

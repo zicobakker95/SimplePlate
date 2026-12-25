@@ -492,5 +492,7 @@
   "fastOverlap": "Votre dernier jeûne était encore en cours.",
   "fastNotifTitle": "Vous avez jeûné {hours}",
   "fastNotifBody": "Objectif atteint. Mangez quand vous voulez, puis terminez le jeûne dans l'app.",
-  "fastDeleted": "Jeûne supprimé"
+  "fastDeleted": "Jeûne supprimé",
+  "sectionBasicFoods": "Aliments courants",
+  "basicFoodsHint": "Valeurs moyennes, même hors ligne"
 }

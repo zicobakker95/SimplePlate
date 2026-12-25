@@ -484,5 +484,7 @@
   "fastOverlap": "Wtedy trwał jeszcze poprzedni post.",
   "fastNotifTitle": "Za tobą {hours} postu",
   "fastNotifBody": "Cel osiągnięty. Jedz, kiedy chcesz, i zakończ post w aplikacji.",
-  "fastDeleted": "Post usunięty"
+  "fastDeleted": "Post usunięty",
+  "sectionBasicFoods": "Popularne produkty",
+  "basicFoodsHint": "Wartości średnie, także offline"
 }

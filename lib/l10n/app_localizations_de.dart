@@ -1713,4 +1713,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Fastenphase gelöscht';
+
+  @override
+  String get sectionBasicFoods => 'Häufige Lebensmittel';
+
+  @override
+  String get basicFoodsHint => 'Durchschnittswerte, auch offline';
 }
