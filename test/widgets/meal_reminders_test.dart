@@ -199,14 +199,40 @@ void main() {
       expect(phone.waiting, hasLength(14));
     });
 
-    test('leaves the daily reminder alone, and the other way round', () async {
-      await service.scheduleReminder(_en, hour: 20, minute: 0);
+    test('the daily reminder is one for each day of the week', () async {
+      final daily = planDailyReminder(
+        (hour: 20, minute: 0),
+        now: tomorrow,
+        logged: const [],
+      );
+      // The one that came every day, of an earlier version.
+      await service.scheduleDaily(hour: 20, minute: 0);
+      expect(phone.waiting, hasLength(1));
+
+      await service.plan(_en, meals: plan(lunchOn), daily: daily);
+      expect(phone.meals, hasLength(14));
+      expect(phone.waiting, hasLength(21));
+      final evening = [
+        for (final n in phone.waiting.values)
+          if (n['title'] == _en.notifTitle) n,
+      ];
+      expect(evening.map((n) => n['id']), DailyReminder.ids.toSet());
+      for (final n in evening) {
+        expect(n['body'], _en.notifBody);
+        expect(n['scheduledDateTime'], contains('T20:00:00'));
+        expect(
+          n['matchDateTimeComponents'],
+          DateTimeComponents.dayOfWeekAndTime.index,
+        );
+      }
+
+      phone.calls.clear();
+      await service.plan(_en, meals: plan(lunchOn), daily: daily);
+      expect(phone.calls, ['pendingNotificationRequests']);
+
+      await service.plan(_en, daily: daily);
+      expect(phone.waiting, hasLength(7));
       await service.plan(_en, meals: plan(lunchOn));
-      expect(phone.waiting, hasLength(15));
-      await service.plan(_en, meals: const []);
-      expect(phone.titles, [_en.notifTitle]);
-      await service.plan(_en, meals: plan(lunchOn));
-      await service.cancelReminder();
       expect(phone.meals, hasLength(14));
       expect(phone.waiting, hasLength(14));
     });
@@ -353,6 +379,38 @@ void main() {
       expect(phone.meals, isEmpty);
     });
 
+    testWidgets('the daily reminder leaves out a day that is done', (t) async {
+      await usePhoneSurface(t);
+      phone.zone = _zoneOfThisComputer();
+      final store = await pump(t, const HomeShell());
+      bool today() => phone.waiting.values.any(
+        (n) => (n['scheduledDateTime']! as String).startsWith(
+          DateTime.now().toIso8601String().substring(0, 10),
+        ),
+      );
+      // Late, so that it has not passed whenever this test runs.
+      await store.setReminder(enabled: true, hour: 23, minute: 59);
+      await settle(t);
+      expect(phone.waiting, hasLength(7));
+      expect(today(), isTrue);
+
+      await store.logFood(_bread, 80, MealType.lunch, promptReview: false);
+      await settle(t);
+      expect(today(), isTrue, reason: 'dinner is still missing');
+      await store.logFood(_bread, 80, MealType.dinner, promptReview: false);
+      await settle(t);
+      expect(phone.waiting, hasLength(7));
+      expect(today(), isFalse);
+
+      await store.deleteEntry(store.todayEntries.last.id);
+      await settle(t);
+      expect(today(), isTrue, reason: 'deleted again');
+
+      await store.setReminder(enabled: false, hour: 23, minute: 59);
+      await settle(t);
+      expect(phone.waiting, isEmpty);
+    });
+
     Future<void> tap(WidgetTester t, String payload) async {
       await messenger.handlePlatformMessage(
         notifications.name,
@@ -456,7 +514,7 @@ void main() {
     testWidgets('the daily reminder just opens the app', (t) async {
       await usePhoneSurface(t);
       await pump(t, const HomeShell(), reminders: lunchOn);
-      await tap(t, '');
+      await tap(t, DailyReminder(now).payload('Europe/Amsterdam'));
       expect(find.byType(AddFoodScreen), findsNothing);
     });
   });

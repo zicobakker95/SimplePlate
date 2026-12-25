@@ -991,23 +991,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
     }
 
     setState(() => _reminderEnabled = enabled);
-    final store = context.read<FoodStore>();
-    await store.setReminder(
+    // The home screen plans it.
+    await context.read<FoodStore>().setReminder(
       enabled: enabled,
       hour: _reminderTime.hour,
       minute: _reminderTime.minute,
     );
-    if (!mounted) return;
-
-    if (enabled) {
-      await NotificationService.instance.scheduleReminder(
-        context.l10n,
-        hour: _reminderTime.hour,
-        minute: _reminderTime.minute,
-      );
-    } else {
-      await NotificationService.instance.cancelReminder();
-    }
   }
 
   /// Notification permission is denied: say so, and offer the system
@@ -1066,19 +1055,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
     if (picked == null || !mounted) return;
     setState(() => _reminderTime = picked);
-    final store = context.read<FoodStore>();
-    await store.setReminder(
+    await context.read<FoodStore>().setReminder(
       enabled: _reminderEnabled,
       hour: picked.hour,
       minute: picked.minute,
     );
-    if (_reminderEnabled && mounted) {
-      await NotificationService.instance.scheduleReminder(
-        context.l10n,
-        hour: picked.hour,
-        minute: picked.minute,
-      );
-    }
   }
 }
 

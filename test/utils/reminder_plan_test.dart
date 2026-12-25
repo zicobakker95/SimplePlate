@@ -18,6 +18,94 @@ FoodEntry _entry(MealType meal, DateTime at) => FoodEntry(
 );
 
 void main() {
+  group('the daily reminder', () {
+    // A Tuesday.
+    final noon = DateTime(2026, 5, 12, 12);
+    const evening = (hour: 20, minute: 0);
+
+    List<DailyReminder> daily(
+      List<FoodEntry> logged, {
+      DateTime? now,
+      ({int hour, int minute}) time = evening,
+    }) => planDailyReminder(time, now: now ?? noon, logged: logged);
+
+    test('is there for every day of the week', () {
+      final planned = daily(const []);
+      expect(planned.map((r) => r.at), [
+        for (var day = 12; day < 19; day++) DateTime(2026, 5, day, 20),
+      ]);
+      expect(planned.every((r) => r.weekly), isTrue);
+      expect(planned.map((r) => r.id).toSet(), DailyReminder.ids.toSet());
+      expect(planned.every((r) => DailyReminder.owns(r.id)), isTrue);
+      expect(planned.any((r) => PlannedReminder.owns(r.id)), isFalse);
+    });
+
+    test('leaves today out once dinner is in the diary', () {
+      final planned = daily([_entry(MealType.dinner, noon)]);
+      expect(planned.first.at, DateTime(2026, 5, 19, 20));
+      expect(planned.first.weekly, isFalse, reason: 'iOS would do today too');
+      expect(planned.skip(1).every((r) => r.weekly), isTrue);
+      expect(planned.map((r) => r.id).toSet(), DailyReminder.ids.toSet());
+    });
+
+    test('still comes with only breakfast, or yesterday\'s dinner', () {
+      final planned = daily([
+        _entry(MealType.breakfast, noon),
+        _entry(MealType.lunch, noon),
+        _entry(MealType.snack, noon),
+        _entry(MealType.dinner, DateTime(2026, 5, 11, 19)),
+      ]);
+      expect(planned.first.at, DateTime(2026, 5, 12, 20));
+      expect(planned.first.weekly, isTrue);
+    });
+
+    test('looks at the meal of its own time', () {
+      for (final (hour, meal) in [
+        (9, MealType.breakfast),
+        (10, MealType.breakfast),
+        (11, MealType.lunch),
+        (16, MealType.lunch),
+        (17, MealType.dinner),
+        (23, MealType.dinner),
+      ]) {
+        final now = DateTime(2026, 5, 12, 5);
+        for (final logged in MealReminders.meals) {
+          final planned = daily(
+            [_entry(logged, now)],
+            now: now,
+            time: (hour: hour, minute: 0),
+          );
+          expect(planned.first.weekly, logged != meal, reason: '$hour $logged');
+        }
+      }
+    });
+
+    test('is next week when its time has passed', () {
+      final planned = daily(const [], now: DateTime(2026, 5, 12, 20));
+      expect(planned.first.at, DateTime(2026, 5, 19, 20));
+      expect(planned.first.weekly, isTrue);
+      // The same one, so that an Android phone that is late isn't disturbed.
+      expect(planned.first.payload('UTC'), daily(const []).first.payload('UTC'));
+    });
+
+    test('says when something about it has changed', () {
+      final one = daily(const []).first;
+      final skipped = daily([_entry(MealType.dinner, noon)]).first;
+      final later = daily(const [], time: (hour: 20, minute: 30)).first;
+      expect(
+        {
+          one.payload('UTC'),
+          one.payload('Asia/Tokyo'),
+          skipped.payload('UTC'),
+          later.payload('UTC'),
+        },
+        hasLength(4),
+      );
+      expect(PlannedReminder.parse(one.payload('UTC')), isNull);
+      expect(PlannedReminder.parse(skipped.payload('UTC')), isNull);
+    });
+  });
+
   final all = [
     for (final meal in MealReminders.meals) meal,
   ].fold(MealReminders(), (r, meal) => r.change(meal, enabled: true));

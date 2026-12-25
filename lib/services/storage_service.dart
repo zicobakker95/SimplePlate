@@ -117,6 +117,8 @@ class StorageService {
   }
 
   // --- Reminder ---
+  /// Whether somebody ever turned it on, also when it is off again.
+  bool get reminderChosen => _prefs.containsKey(_kReminderEnabled);
   bool get reminderEnabled => _prefs.getBool(_kReminderEnabled) ?? false;
   int get reminderHour => _prefs.getInt(_kReminderHour) ?? 20;
   int get reminderMinute => _prefs.getInt(_kReminderMinute) ?? 0;

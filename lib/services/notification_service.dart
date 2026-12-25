@@ -18,6 +18,8 @@ class NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
 
   static const _channelId = 'sp_reminders';
+
+  /// The daily reminder of 2.4.0 and before, which came every day.
   static const _reminderId = 1001;
   static const _fastId = 1002;
 
@@ -28,7 +30,13 @@ class NotificationService {
   PlannedReminder? _tapped;
 
   /// What to plan next, when the phone is still busy with the plan before.
-  ({AppLocalizations l10n, List<PlannedReminder> meals, Fast? fast})? _nextPlan;
+  ({
+    AppLocalizations l10n,
+    List<PlannedReminder> meals,
+    List<DailyReminder> daily,
+    Fast? fast,
+  })?
+  _nextPlan;
   bool _planning = false;
 
   Future<void> init() async {
@@ -122,20 +130,8 @@ class NotificationService {
     return true;
   }
 
-  /// The daily reminder with the texts of the app, in the language of [l10n].
-  Future<void> scheduleReminder(
-    AppLocalizations l10n, {
-    required int hour,
-    required int minute,
-  }) => scheduleDaily(
-    hour: hour,
-    minute: minute,
-    title: l10n.notifTitle,
-    body: l10n.notifBody,
-    channelName: l10n.notifChannelName,
-    channelDescription: l10n.notifChannelDesc,
-  );
-
+  /// A notification at a time of choice, for the debug menu. The next [plan]
+  /// takes it away.
   Future<void> scheduleDaily({
     required int hour,
     required int minute,
@@ -162,30 +158,34 @@ class NotificationService {
         channelName ?? 'Daily Reminders',
         channelDescription ?? 'Reminds you to log your meals each day',
       ),
-      // Inexact on purpose: a meal reminder does not need to the minute, and
-      // inexact alarms need no SCHEDULE_EXACT_ALARM permission.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
 
-  Future<void> cancelReminder() => _plugin.cancel(id: _reminderId);
+  Future<void> cancelReminder() async {
+    for (final id in [_reminderId, ...DailyReminder.ids]) {
+      await _plugin.cancel(id: id);
+    }
+  }
 
-  /// Makes the notifications waiting on the phone the ones of [meals] and the
-  /// one that says the goal of [fast] is reached, in the language of [l10n].
+  /// Makes the notifications waiting on the phone the ones of [meals] and
+  /// [daily], and the one that says the goal of [fast] is reached, in the
+  /// language of [l10n].
   /// What is right already is left alone, so this can run after every change.
   Future<void> plan(
     AppLocalizations l10n, {
     List<PlannedReminder> meals = const [],
+    List<DailyReminder> daily = const [],
     Fast? fast,
   }) async {
-    _nextPlan = (l10n: l10n, meals: meals, fast: fast);
+    _nextPlan = (l10n: l10n, meals: meals, daily: daily, fast: fast);
     if (_planning) return;
     _planning = true;
     for (var next = _nextPlan; next != null; next = _nextPlan) {
       _nextPlan = null;
       try {
-        await _plan(next.l10n, next.meals, next.fast);
+        await _plan(next.l10n, next.meals, next.daily, next.fast);
       } catch (e) {
         debugPrint('[notifications] planning failed: $e');
       }
@@ -196,16 +196,19 @@ class NotificationService {
   Future<void> _plan(
     AppLocalizations l10n,
     List<PlannedReminder> meals,
+    List<DailyReminder> daily,
     Fast? fast,
   ) async {
     // Somebody who travels wants breakfast at nine over there as well.
     await _useZoneOfPhone();
     final zone = tz.local.name;
+    tz.TZDateTime here(DateTime at) => tz.TZDateTime(
+        tz.local, at.year, at.month, at.day, at.hour, at.minute);
     final wanted = {
       for (final r in meals)
         r.id: (
-          at: tz.TZDateTime(tz.local, r.at.year, r.at.month, r.at.day,
-              r.at.hour, r.at.minute),
+          at: here(r.at),
+          weekly: false,
           title: switch (r.meal) {
             MealType.breakfast => l10n.mealReminderBreakfast,
             MealType.lunch => l10n.mealReminderLunch,
@@ -214,9 +217,18 @@ class NotificationService {
           body: l10n.mealReminderBody,
           payload: r.payload(zone),
         ),
+      for (final r in daily)
+        r.id: (
+          at: here(r.at),
+          weekly: r.weekly,
+          title: l10n.notifTitle,
+          body: l10n.notifBody,
+          payload: r.payload(zone),
+        ),
       if (fast != null)
         _fastId: (
           at: tz.TZDateTime.from(fast.goalAt, tz.local),
+          weekly: false,
           title: l10n.fastNotifTitle(l10n.fastHours(fast.goalHours)),
           body: l10n.fastNotifBody,
           payload: 'fast ${fast.goalAt.toUtc().toIso8601String()} $zone',
@@ -227,7 +239,12 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
     wanted.removeWhere((_, want) => !want.at.isAfter(now));
     for (final there in await _plugin.pendingNotificationRequests()) {
-      if (there.id != _fastId && !PlannedReminder.owns(there.id)) continue;
+      if (there.id != _fastId &&
+          there.id != _reminderId &&
+          !PlannedReminder.owns(there.id) &&
+          !DailyReminder.owns(there.id)) {
+        continue;
+      }
       final want = wanted[there.id];
       if (want?.payload == there.payload && want?.title == there.title) {
         wanted.remove(there.id);
@@ -246,7 +263,11 @@ class NotificationService {
           l10n.notifChannelName,
           l10n.notifChannelDesc,
         ),
+        // Inexact on purpose: a reminder does not need to the minute, and
+        // inexact alarms need no SCHEDULE_EXACT_ALARM permission.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents:
+            want.weekly ? DateTimeComponents.dayOfWeekAndTime : null,
       );
     }
   }
