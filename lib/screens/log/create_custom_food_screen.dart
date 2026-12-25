@@ -225,7 +225,7 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
             ? const TextInputType.numberWithOptions(decimal: true)
             : TextInputType.text,
         decoration: InputDecoration(
-          labelText: label,
+          label: OneLine(label),
           suffixText: suffix.isEmpty ? null : suffix,
           counterText: '',
           errorMaxLines: 4,
@@ -253,7 +253,7 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     final p = context.pal;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: OneLine(
           widget.food == null ? l10n.createCustomFoodTitle : l10n.editFoodTitle,
         ),
       ),

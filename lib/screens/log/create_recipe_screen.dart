@@ -143,7 +143,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: OneLine(
           widget.existing == null
               ? l10n.createRecipeTitle
               : l10n.editRecipeTitle,
@@ -165,7 +165,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                   TextField(
                     controller: _nameCtrl,
                     decoration: InputDecoration(
-                      labelText: l10n.recipeNameLabel,
+                      label: OneLine(l10n.recipeNameLabel),
                       prefixIcon: const Icon(Icons.restaurant_menu_rounded),
                     ),
                     textCapitalization: TextCapitalization.sentences,
@@ -175,7 +175,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                   TextField(
                     controller: _descCtrl,
                     decoration: InputDecoration(
-                      labelText: l10n.recipeDescLabel,
+                      label: OneLine(l10n.recipeDescLabel),
                       prefixIcon: const Icon(Icons.notes_rounded),
                     ),
                     textCapitalization: TextCapitalization.sentences,
@@ -376,10 +376,9 @@ class _IngredientRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WholeWords(
                     ing.item.name,
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: PtText.tile(
                       color: p.text,
                     ).copyWith(fontWeight: FontWeight.w600),

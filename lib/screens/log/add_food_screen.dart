@@ -362,7 +362,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       // bar keeps the list above it.
       bottomNavigationBar: AdBanner.bar(),
       appBar: AppBar(
-        title: Text(
+        title: OneLine(
           widget.pickMode ? l10n.pickIngredientTitle : l10n.addFoodTitle,
         ),
         bottom: PreferredSize(
@@ -387,7 +387,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicatorPadding: const EdgeInsets.symmetric(vertical: 4),
-                labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                 indicator: BoxDecoration(
                   color: p.isDark ? p.surfaceAlt : p.surface,
                   borderRadius: BorderRadius.circular(Pt.rPill),
@@ -1181,9 +1181,7 @@ class _LogAgainTile extends StatelessWidget {
         size: 42,
       ),
       title: item.name,
-      titleMaxLines: 1,
       subtitle: subtitle,
-      subtitleMaxLines: 1,
       trailing: PtIconButton(
         icon: Icons.add_rounded,
         tooltip: l10n.addToMeal(meal.localizedLabel(l10n)),
@@ -1214,11 +1212,9 @@ class _FoodTile extends StatelessWidget {
         size: 42,
       ),
       title: item.name,
-      titleMaxLines: 1,
       subtitle: item.brand.isNotEmpty
           ? '${item.brand}  ·  ${item.caloriesPer100.round()} kcal/100g'
           : '${item.caloriesPer100.round()} kcal / 100 g',
-      subtitleMaxLines: 1,
       trailing: Consumer<FoodStore>(
         builder: (_, store, _) {
           final fav = store.isFavourite(item.id);

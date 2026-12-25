@@ -1,5 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// Text on one line that gets smaller instead of being cut off, for titles
+/// and tags on narrow phones and with large text.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text, maxLines: 1, softWrap: false, style: style),
+  );
+}
+
 /// Text that may wrap between words but never inside one: when its longest
 /// word is wider than the space it gets (German and Dutch labels, large
 /// text), the font shrinks just enough to keep that word in one piece.

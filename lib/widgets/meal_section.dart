@@ -75,7 +75,7 @@ class MealSection extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          WholeWords(
                             meal.localizedLabel(l10n),
                             style: PtText.headline(
                               color: p.text,
@@ -203,13 +203,11 @@ class EntryRow extends StatelessWidget {
           onLongPress: () => showEditEntrySheet(context, entry),
           padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
           title: entry.foodName,
-          titleMaxLines: 1,
           subtitle: gramsWithServings(
             l10n,
             entry.servingGrams,
             entry.servingSizeGrams,
           ),
-          subtitleMaxLines: 1,
           below: MacroDots(
             protein: entry.protein,
             carbs: entry.carbs,
@@ -224,9 +222,18 @@ class EntryRow extends StatelessWidget {
                 style: PtText.number(14, color: p.text),
               ),
               const SizedBox(height: 4),
-              Text(
-                l10n.tapToEdit,
-                style: PtText.tiny(color: p.textMuted).copyWith(fontSize: 9.5),
+              // Wraps where it is long, so the food's name keeps its room.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.textScalerOf(context).scale(70),
+                ),
+                child: WholeWords(
+                  l10n.tapToEdit,
+                  textAlign: TextAlign.end,
+                  style: PtText.tiny(
+                    color: p.textMuted,
+                  ).copyWith(fontSize: 9.5),
+                ),
               ),
             ],
           ),
@@ -260,18 +267,24 @@ class MacroDots extends StatelessWidget {
         TextSpan(text: ' ${oneDecimal(v, locale)}g'),
       ],
     );
-    return Text.rich(
-      TextSpan(
-        style: PtText.tiny(color: p.textMuted),
-        children: [
-          part('P', protein, p.proteinInk),
-          const TextSpan(text: '  '),
-          part('C', carbs, p.carbsInk),
-          const TextSpan(text: '  '),
-          part('F', fat, p.fatInk),
-        ],
+    // Smaller rather than cut off: half a number is a wrong number.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text.rich(
+        TextSpan(
+          style: PtText.tiny(color: p.textMuted),
+          children: [
+            part('P', protein, p.proteinInk),
+            const TextSpan(text: '  '),
+            part('C', carbs, p.carbsInk),
+            const TextSpan(text: '  '),
+            part('F', fat, p.fatInk),
+          ],
+        ),
+        maxLines: 1,
+        softWrap: false,
       ),
-      maxLines: 1,
     );
   }
 }

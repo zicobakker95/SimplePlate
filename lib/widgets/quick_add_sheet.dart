@@ -99,25 +99,44 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
     Navigator.of(context).pop(kcal);
   }
 
-  Widget _field(
-    String label,
-    TextEditingController ctrl,
-    String suffix, {
-    bool autofocus = false,
-    Color? dot,
-  }) {
-    return TextField(
-      controller: ctrl,
-      autofocus: autofocus,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: label,
-        suffixText: suffix,
-        prefixIcon: dot == null
-            ? null
-            : Icon(Icons.circle, size: 12, color: dot),
-        prefixIconConstraints: const BoxConstraints(minWidth: 30),
-      ),
+  /// The name stands above the field: inside it there is no room for
+  /// "Kohlenhydrate" on a phone with three fields next to each other.
+  Widget _macro(String label, TextEditingController ctrl, Color dot) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              Icon(Icons.circle, size: 9, color: dot),
+              const SizedBox(width: 5),
+              Expanded(
+                child: OneLine(
+                  label,
+                  style: PtText.small(
+                    color: context.pal.text,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 5),
+        Semantics(
+          label: label,
+          child: TextField(
+            controller: ctrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              suffixText: 'g',
+              // Shows the "g" in an empty field too.
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              contentPadding: EdgeInsets.all(14),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -160,20 +179,11 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(
-              child: _field(
-                l10n.macroProtein,
-                _proteinCtrl,
-                'g',
-                dot: p.protein,
-              ),
-            ),
+            Expanded(child: _macro(l10n.macroProtein, _proteinCtrl, p.protein)),
             const SizedBox(width: 8),
-            Expanded(
-              child: _field(l10n.macroCarbs, _carbsCtrl, 'g', dot: p.carbs),
-            ),
+            Expanded(child: _macro(l10n.macroCarbs, _carbsCtrl, p.carbs)),
             const SizedBox(width: 8),
-            Expanded(child: _field(l10n.macroFat, _fatCtrl, 'g', dot: p.fat)),
+            Expanded(child: _macro(l10n.macroFat, _fatCtrl, p.fat)),
           ],
         ),
         const SizedBox(height: 16),

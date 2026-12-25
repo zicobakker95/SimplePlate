@@ -134,7 +134,7 @@ class _HealthSyncCardState extends State<HealthSyncCard> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: WholeWords(
                       l10n.healthSync,
                       style: PtText.tile(
                         color: p.text,
