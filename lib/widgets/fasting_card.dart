@@ -54,6 +54,21 @@ class _FastingCardState extends State<FastingCard> {
     if (end != null && mounted) await endFast(context, end);
   }
 
+  /// For somebody who no longer knows when it ended.
+  Future<void> _throwAway(Fast fast) async {
+    final store = context.read<FoodStore>();
+    final l10n = context.l10n;
+    await store.deleteFast(fast);
+    if (!mounted) return;
+    showPtToast(
+      context,
+      l10n.fastDeleted,
+      icon: Icons.delete_outline_rounded,
+      actionLabel: l10n.undo,
+      onAction: () => store.resumeFast(fast),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FoodStore>();
@@ -108,11 +123,22 @@ class _FastingCardState extends State<FastingCard> {
               style: PtText.body(color: p.text),
             ),
             const SizedBox(height: 12),
-            PtButton(
-              label: l10n.fastEnd,
-              icon: Icons.restaurant_rounded,
-              tone: PtButtonTone.soft,
-              onPressed: () => _endEarlier(fast),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                PtButton(
+                  label: l10n.fastEnd,
+                  icon: Icons.restaurant_rounded,
+                  tone: PtButtonTone.soft,
+                  onPressed: () => _endEarlier(fast),
+                ),
+                PtButton(
+                  label: l10n.delete,
+                  tone: PtButtonTone.ghost,
+                  onPressed: () => _throwAway(fast),
+                ),
+              ],
             ),
           ] else ...[
             Text(

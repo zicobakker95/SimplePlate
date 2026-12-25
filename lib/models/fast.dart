@@ -1,6 +1,11 @@
 /// The hours somebody ate nothing, from [start] until [end] or still going on.
 class Fast {
-  const Fast({required this.start, this.end, required this.goalHours});
+  const Fast({
+    required this.start,
+    this.end,
+    required this.goalHours,
+    this.notEaten = const [],
+  });
 
   /// The goals to choose from. Nothing of a day or longer: that takes a
   /// doctor, not an app.
@@ -17,6 +22,10 @@ class Fast {
   /// Null for the one that is still going on.
   final DateTime? end;
   final int goalHours;
+
+  /// The entries in the diary that somebody said don't end it, by id. Only
+  /// means something while it is going on.
+  final List<String> notEaten;
 
   bool get isRunning => end == null;
   DateTime get goalAt => start.add(Duration(hours: goalHours));
@@ -38,10 +47,16 @@ class Fast {
       (other.end?.isAfter(start) ?? true) &&
       (end?.isAfter(other.start) ?? true);
 
-  Fast copyWith({DateTime? start, DateTime? end, int? goalHours}) => Fast(
+  Fast copyWith({
+    DateTime? start,
+    DateTime? end,
+    int? goalHours,
+    List<String>? notEaten,
+  }) => Fast(
     start: start ?? this.start,
     end: end ?? this.end,
     goalHours: goalHours ?? this.goalHours,
+    notEaten: notEaten ?? this.notEaten,
   );
 
   /// The last time the clock showed [hour]:[minute], as seen from [now].
@@ -62,7 +77,8 @@ class Fast {
 
   /// The moment closest to [start] with [hour]:[minute] on the clock that is
   /// not after [now]. Moves a start to the other side of midnight when that
-  /// is what somebody means.
+  /// is what somebody means. With a [start] days ahead, because the clock of
+  /// the phone was put back, it is the last such moment there was.
   static DateTime closestTime(
     int hour,
     int minute, {
@@ -74,10 +90,15 @@ class Fast {
               DateTime(start.year, start.month, start.day + day, hour, minute),
           ]
           .where((at) => !at.isAfter(now))
-          .reduce(
+          .fold<DateTime?>(
+            null,
             (a, b) =>
-                b.difference(start).abs() < a.difference(start).abs() ? b : a,
-          );
+                a == null ||
+                    b.difference(start).abs() < a.difference(start).abs()
+                ? b
+                : a,
+          ) ??
+      lastTime(hour, minute, now);
 
   /// In UTC: somebody who flies home during a fast hasn't fasted an hour more
   /// or less for it.
@@ -85,6 +106,7 @@ class Fast {
     'start': start.toUtc().toIso8601String(),
     'end': ?end?.toUtc().toIso8601String(),
     'goal_hours': goalHours,
+    if (isRunning && notEaten.isNotEmpty) 'not_eaten': notEaten,
   };
 
   factory Fast.fromJson(Map<String, dynamic> json) {
@@ -100,7 +122,15 @@ class Fast {
     if (end != null && !end.isAfter(start)) {
       throw const FormatException('Ends before it starts');
     }
-    return Fast(start: start, end: end, goalHours: goal);
+    return Fast(
+      start: start,
+      end: end,
+      goalHours: goal,
+      notEaten: switch (json['not_eaten']) {
+        final List<dynamic> ids => [...ids.whereType<String>()],
+        _ => const [],
+      },
+    );
   }
 
   @override

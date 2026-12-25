@@ -28,7 +28,8 @@ class _FastingSettingState extends State<FastingSetting> {
       final sure = await showPtConfirm(
         context,
         title: l10n.fastingNoteTitle,
-        body: l10n.fastingNote,
+        // The age as well: without a profile nothing else says it.
+        body: '${l10n.fastingForAdults}\n\n${l10n.fastingNote}',
         confirmLabel: l10n.fastingTurnOn,
         cancelLabel: l10n.cancel,
         icon: Icons.health_and_safety_outlined,

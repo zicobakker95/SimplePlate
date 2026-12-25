@@ -229,6 +229,18 @@ void main() {
       expect(kept.lengthAt(DateTime.now()).inMinutes, closeTo(15 * 60, 1));
       await settle(t, frames: 60);
     });
+
+    testWidgets('throws a forgotten fast away, with a way back', (t) async {
+      await usePhoneSurface(t);
+      final store = await pump(t, card, fasts: [_fast(50)]);
+      await tapText(t, _en.delete);
+      expect(store.runningFast, isNull);
+      expect(store.pastFasts, isEmpty);
+      expect(find.text(_en.fastStart), findsOneWidget);
+      await tapText(t, _en.undo);
+      expect(store.runningFast, isNotNull);
+      await settle(t, frames: 60);
+    });
   });
 
   group('the sheet', () {
@@ -319,7 +331,11 @@ void main() {
       await usePhoneSurface(t);
       final store = await pump(t, setting, settings: null);
       await tap(t, toggle(0));
-      expect(find.text(_en.fastingNote), findsOneWidget);
+      // Also from what age, for who has no profile.
+      expect(
+        find.text('${_en.fastingForAdults}\n\n${_en.fastingNote}'),
+        findsOneWidget,
+      );
       await tapText(t, _en.cancel);
       expect(store.fasting.enabled, isFalse);
       await tap(t, toggle(0));
