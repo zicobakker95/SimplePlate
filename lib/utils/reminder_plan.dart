@@ -41,6 +41,33 @@ class PlannedReminder {
   }
 }
 
+/// The daily reminder on one day of the week. iOS can't leave out one day of a
+/// notification that comes every day, so there is one for each weekday.
+class DailyReminder {
+  const DailyReminder(this.at, {this.weekly = true});
+
+  /// The first time, on the clock of wherever the phone is.
+  final DateTime at;
+
+  /// Every week from then on, or only that once.
+  final bool weekly;
+
+  static const _firstId = 3000;
+
+  int get id => _firstId + at.weekday - 1;
+
+  /// Whether a notification with this [id] is one of these.
+  static bool owns(int id) => id >= _firstId && id < _firstId + 7;
+
+  static Iterable<int> get ids => Iterable.generate(7, (i) => _firstId + i);
+
+  /// To know when the time, the [zone] or a skipped day has changed.
+  String payload(String zone) {
+    final time = at.toIso8601String();
+    return 'daily ${weekly ? time.substring(11, 16) : time} $zone';
+  }
+}
+
 /// How many days ahead reminders are planned. Somebody who doesn't open the
 /// app for this long isn't reminded any more, and with three meals a day it
 /// stays well below the 64 that iOS keeps.
@@ -77,3 +104,31 @@ List<PlannedReminder> planMealReminders(
       .where((r) => r.at.isAfter(now) && !(fast?.goalAt.isAfter(r.at) ?? false))
       .toList();
 }
+
+/// The daily reminder at [time], as it has to be waiting at [now]. It doesn't
+/// come today when the meal of that time is in the diary already ([logged]),
+/// but is back a week later even if nobody opens the app until then.
+List<DailyReminder> planDailyReminder(
+  ({int hour, int minute}) time, {
+  required DateTime now,
+  required Iterable<FoodEntry> logged,
+}) {
+  final meal = _mealBefore(time.hour);
+  final done = logged.any((e) => e.meal == meal && isSameDay(e.loggedAt, now));
+  DateTime inDays(int days) =>
+      DateTime(now.year, now.month, now.day + days, time.hour, time.minute);
+  return [
+    if (done)
+      DailyReminder(inDays(7), weekly: false)
+    else
+      DailyReminder(inDays(inDays(0).isAfter(now) ? 0 : 7)),
+    for (var day = 1; day < 7; day++) DailyReminder(inDays(day)),
+  ];
+}
+
+/// The main meal somebody has usually had, or is about to have, by [hour].
+MealType _mealBefore(int hour) => switch (hour) {
+  < 11 => MealType.breakfast,
+  < 17 => MealType.lunch,
+  _ => MealType.dinner,
+};

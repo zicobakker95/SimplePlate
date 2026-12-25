@@ -92,12 +92,9 @@ Future<String?> _pickFile() async {
   return file?.readAsString();
 }
 
-/// Plans the daily reminder that came with the backup, or drops the one this
-/// phone had. The home screen does the same for the meals and the fasting
-/// goal. The permission belongs to the phone, so that is asked again.
+/// The home screen plans the reminders that came with the backup. The
+/// permission belongs to the phone, so that is asked again.
 Future<void> _applyReminders(BuildContext context, FoodStore store) async {
-  final l10n = context.l10n;
-  final notifications = NotificationService.instance;
   final (hour, minute) = (store.reminderHour, store.reminderMinute);
   final meals = store.mealReminders;
   final fasting = store.fasting;
@@ -106,18 +103,14 @@ Future<void> _applyReminders(BuildContext context, FoodStore store) async {
       (meals?.on.isNotEmpty ?? false) ||
       fasting.notify;
   try {
-    if (any && !await notifications.requestPermissions(context)) {
+    if (any &&
+        !await NotificationService.instance.requestPermissions(context)) {
       // A reminder that can never be shown must not look switched on.
       await store.setReminder(enabled: false, hour: hour, minute: minute);
       if (meals != null) await store.setMealReminders(meals.silent);
       if (fasting.notify) {
         await store.setFasting(fasting.copyWith(notify: false));
       }
-    }
-    if (store.reminderEnabled) {
-      await notifications.scheduleReminder(l10n, hour: hour, minute: minute);
-    } else {
-      await notifications.cancelReminder();
     }
   } catch (e) {
     debugPrint('[backup] reminder failed: $e');

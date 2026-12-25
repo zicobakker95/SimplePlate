@@ -523,7 +523,8 @@ class FoodStore extends ChangeNotifier {
       [for (final f in _fasts) if (!f.isRunning) f];
 
   /// Whether there is anything to plan notifications from.
-  bool get plansReminders => _mealReminders != null || _fasting != null;
+  bool get plansReminders =>
+      _storage.reminderChosen || _mealReminders != null || _fasting != null;
 
   /// Turning the timer off ends the fast that is going on.
   Future<void> setFasting(FastingSettings settings) async {

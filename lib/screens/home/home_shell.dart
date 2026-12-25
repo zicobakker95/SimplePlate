@@ -113,15 +113,24 @@ class _HomeShellState extends State<HomeShell> {
   void _planReminders() {
     if (!_store.plansReminders || !mounted) return;
     final fast = _store.runningFast;
+    final now = DateTime.now();
     unawaited(
       NotificationService.instance.plan(
         context.l10n,
         meals: planMealReminders(
           _store.mealReminders ?? MealReminders(),
-          now: DateTime.now(),
+          now: now,
           logged: _store.todayEntries,
           fast: fast,
         ),
+        daily: [
+          if (_store.reminderEnabled)
+            ...planDailyReminder(
+              (hour: _store.reminderHour, minute: _store.reminderMinute),
+              now: now,
+              logged: _store.todayEntries,
+            ),
+        ],
         fast: _store.fasting.notify ? fast : null,
       ),
     );
@@ -150,6 +159,15 @@ class _HomeShellState extends State<HomeShell> {
                 child: TabFadeIn(visible: i == _index, child: _pages[i]),
               ),
             ),
+          // The headers scroll along with the pages; what is below them must
+          // not end up behind the clock.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top,
+            child: IgnorePointer(child: ColoredBox(color: context.pal.bg)),
+          ),
         ],
       ),
       // One banner for all three tabs, sitting directly above the nav bar.

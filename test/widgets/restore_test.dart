@@ -169,7 +169,7 @@ void main() {
     expect(store.goals.dailyCalories, 1750);
     expect(store.recipes, hasLength(1));
     expect(appearance.value, ThemeMode.dark);
-    expect(notified, contains('zonedSchedule'));
+    expect(notified, contains('requestNotificationsPermission'));
     expect(restored!.settings, isNotNull);
     await settle(t, frames: 40);
   });
