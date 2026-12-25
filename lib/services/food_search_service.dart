@@ -4,6 +4,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart';
 
 import '../models/food_item.dart';
+import '../models/nutrient_facts.dart';
 import 'database.dart';
 import 'food_cache.dart';
 import 'openfoodfacts_service.dart';
@@ -108,7 +109,8 @@ class FoodSearchService {
   /// the product is unknown locally and Open Food Facts could not be reached.
   ///
   /// A product without a calorie figure is not kept: somebody may add it on
-  /// Open Food Facts tomorrow, and a month of "0 kcal" would hide that.
+  /// Open Food Facts tomorrow, and a month of "0 kcal" would hide that. One
+  /// that was kept before the app read fibre and salt is looked up again.
   Future<FoodItem?> lookupBarcode(String barcode) async {
     final code = barcode.trim();
     if (code.isEmpty) return null;
@@ -118,7 +120,7 @@ class FoodSearchService {
     } catch (e) {
       debugPrint('FoodSearchService: barcode cache read failed ($e)');
     }
-    if (hit != null && hit.hasKnownCalories) return hit;
+    if (hit != null && hit.hasKnownCalories && hit.facts != null) return hit;
 
     final FoodItem? item;
     try {
@@ -137,6 +139,24 @@ class FoodSearchService {
     }
     return item;
   }
+
+  /// The facts of [item], for one saved before the app read them. Null when
+  /// there is nothing to look up, no answer, or an answer about something
+  /// with other calories; this never throws.
+  Future<NutrientFacts?> factsFor(FoodItem item) async {
+    if (item.facts != null || !_barcode.hasMatch(item.id)) return null;
+    try {
+      final found = await lookupBarcode(item.id);
+      return found != null && found.sameProductAs(item) ? found.facts : null;
+    } catch (e) {
+      debugPrint('FoodSearchService: no facts for ${item.id} ($e)');
+      return null;
+    }
+  }
+
+  /// Foods from Open Food Facts carry their barcode as id. The app's own
+  /// (custom foods, recipes, quick adds) start with a word.
+  static final _barcode = RegExp(r'^\d{6,14}$');
 
   Future<List<FoodItem>?> _safeCached(String q) async {
     try {

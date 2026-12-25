@@ -9,6 +9,7 @@ import '../../utils/meal_time.dart';
 import '../../widgets/activity_section.dart';
 import '../../widgets/health_card.dart';
 import '../../widgets/meal_section.dart';
+import '../../widgets/nutrient_facts.dart';
 import '../../widgets/share_card.dart';
 import '../../widgets/water_card.dart';
 import '../../widgets/weight_card.dart';
@@ -255,6 +256,8 @@ class _TodayScreenState extends State<TodayScreen> {
                           onCopy: (entries) => _copy(context, entries),
                         ),
                       ),
+                    if (today.isNotEmpty)
+                      enter(DayNutrientsCard(entries: today)),
                     PtSectionHeader(_moreLabel(l10n)),
                     enter(const WeightCard()),
                     const SizedBox(height: 14),

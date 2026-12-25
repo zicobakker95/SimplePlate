@@ -1470,4 +1470,81 @@ class AppLocalizationsTr extends AppLocalizations {
   String adaptiveDueSub(int kcal) {
     return 'Son dört haftan, günde $kcal kcal\'nin sana daha uygun olduğunu gösteriyor.';
   }
+
+  @override
+  String get nutrientFiber => 'Lif';
+
+  @override
+  String get nutrientSugar => 'Şeker';
+
+  @override
+  String get nutrientSaturatedFat => 'Doymuş yağ';
+
+  @override
+  String get nutrientSalt => 'Tuz';
+
+  @override
+  String get nutrientsTitle => 'Lif, şeker ve tuz';
+
+  @override
+  String get nutrientsSub =>
+      'Bir günde toplam ne kadar lif, şeker, doymuş yağ ve tuz aldığını gör.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'en az $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'en fazla $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'bilinmiyor';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return '$total yiyeceğin $known tanesinde belirtilmiş. Gerçek toplam daha yüksek olabilir.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'Bu günün yiyeceklerinde bu değerler belirtilmemiş.';
+
+  @override
+  String get nutrientsReference =>
+      'Günlük miktarlar ortalama bir yetişkin için kullanılan değerlerdir.';
+
+  @override
+  String get moreFromLabel => 'Etiketteki diğer değerler';
+
+  @override
+  String get moreFromLabelHint =>
+      'İsteğe bağlı. Etikette olmayanları boş bırak.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Şeker karbonhidratın bir parçasıdır, ondan fazla olamaz.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Doymuş yağ yağın bir parçasıdır, ondan fazla olamaz.';
+
+  @override
+  String get editFoodTitle => 'Yiyeceği düzenle';
+
+  @override
+  String get deleteFoodTitle => 'Bu yiyecek silinsin mi?';
+
+  @override
+  String get deleteFoodBody => 'Bununla kaydettiklerin günlüğünde kalır.';
+
+  @override
+  String get foodSaved => 'Yiyecek kaydedildi';
+
+  @override
+  String barcodeKept(String code) {
+    return '$code kodunu bir daha taradığında bu yiyecek çıkar.';
+  }
 }

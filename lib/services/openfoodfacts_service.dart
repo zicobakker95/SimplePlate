@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/food_item.dart';
+import '../models/nutrient_facts.dart';
 
 /// Thrown when a request to Open Food Facts fails due to network issues,
 /// timeouts, or an unexpected server response — as opposed to a normal
@@ -332,6 +333,17 @@ class OpenFoodFactsService {
     final fat = stated('fat_100g', 100);
     final image = _text(p['image_front_url']);
 
+    // More sugar than carbs is a typing mistake in one of the two.
+    double? part(double? grams, double? whole) =>
+        grams == null || whole == null || NutrientFacts.fits(grams, whole)
+            ? grams
+            : null;
+    // Salt is sodium times 2.5, and some labels only state sodium.
+    double? salt() {
+      final sodium = stated('sodium_100g', 40);
+      return stated('salt_100g', 100) ?? (sodium == null ? null : sodium * 2.5);
+    }
+
     return FoodItem(
       id: id.isEmpty ? 'off-${p.hashCode}' : id,
       name: _text(p['product_name']),
@@ -346,6 +358,12 @@ class OpenFoodFactsService {
           protein != null &&
           carbs != null &&
           fat != null,
+      facts: NutrientFacts(
+        fiber: stated('fiber_100g', 100),
+        sugar: part(stated('sugars_100g', 100), carbs),
+        saturatedFat: part(stated('saturated-fat_100g', 100), fat),
+        salt: salt(),
+      ),
     );
   }
 

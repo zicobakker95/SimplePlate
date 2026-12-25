@@ -1,3 +1,5 @@
+import 'nutrient_facts.dart';
+
 /// A food product from the Open Food Facts database or custom user entry.
 /// All macro values are per 100 g / 100 ml.
 class FoodItem {
@@ -25,6 +27,15 @@ class FoodItem {
   /// macro bars will actually move. Custom foods are always complete.
   final bool hasCompleteNutrition;
 
+  /// Fibre, sugar, saturated fat and salt. Null when nobody has looked yet:
+  /// the food was saved before the app knew about them. A label that states
+  /// none of them gives facts that are empty.
+  final NutrientFacts? facts;
+
+  /// The barcode one of the user's own foods was typed in for, so the next
+  /// scan of it finds that food. Other foods have theirs as [id].
+  final String? barcode;
+
   const FoodItem({
     required this.id,
     required this.name,
@@ -38,6 +49,8 @@ class FoodItem {
     this.isCustom = false,
     this.servingSizeGrams,
     this.hasCompleteNutrition = true,
+    this.facts,
+    this.barcode,
   });
 
   /// True when this food can express an amount in servings.
@@ -62,7 +75,13 @@ class FoodItem {
   /// stated as zero, is known.
   bool get hasKnownCalories => caloriesPer100 > 0 || hasCompleteNutrition;
 
-  FoodItem copyWith({String? name, bool? isFavourite}) => FoodItem(
+  /// Whether this is still the product [other] was, going by its calories.
+  /// Makers change what is in a packet and keep the barcode.
+  bool sameProductAs(FoodItem other) =>
+      id == other.id && (caloriesPer100 - other.caloriesPer100).abs() < 1;
+
+  FoodItem copyWith({String? name, bool? isFavourite, NutrientFacts? facts}) =>
+      FoodItem(
         id: id,
         name: name ?? this.name,
         brand: brand,
@@ -75,6 +94,8 @@ class FoodItem {
         isCustom: isCustom,
         servingSizeGrams: servingSizeGrams,
         hasCompleteNutrition: hasCompleteNutrition,
+        facts: facts ?? this.facts,
+        barcode: barcode,
       );
 
   Map<String, dynamic> toJson() => {
@@ -90,6 +111,8 @@ class FoodItem {
         'isCustom': isCustom,
         'servingSizeGrams': servingSizeGrams,
         'hasCompleteNutrition': hasCompleteNutrition,
+        'facts': ?facts?.toJson(),
+        'barcode': ?barcode,
       };
 
   factory FoodItem.fromJson(Map<String, dynamic> j) => FoodItem(
@@ -107,6 +130,8 @@ class FoodItem {
         // null already means.
         servingSizeGrams: (j['servingSizeGrams'] as num?)?.toDouble(),
         hasCompleteNutrition: (j['hasCompleteNutrition'] as bool?) ?? true,
+        facts: NutrientFacts.fromJson(j['facts']),
+        barcode: j['barcode'] as String?,
       );
 
   @override

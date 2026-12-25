@@ -1471,4 +1471,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String adaptiveDueSub(int kcal) {
     return 'Your last four weeks show that $kcal kcal a day suits you better.';
   }
+
+  @override
+  String get nutrientFiber => 'Fibre';
+
+  @override
+  String get nutrientSugar => 'Sugar';
+
+  @override
+  String get nutrientSaturatedFat => 'Saturated fat';
+
+  @override
+  String get nutrientSalt => 'Salt';
+
+  @override
+  String get nutrientsTitle => 'Fibre, sugar and salt';
+
+  @override
+  String get nutrientsSub =>
+      'See how much fibre, sugar, saturated fat and salt your day adds up to.';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return 'at least $grams g';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return 'at most $grams g';
+  }
+
+  @override
+  String get nutrientUnknown => 'unknown';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return 'Stated for $known of $total foods. The real total can be higher.';
+  }
+
+  @override
+  String get nutrientsNoneKnown =>
+      'The foods of this day don\'t state these values.';
+
+  @override
+  String get nutrientsReference =>
+      'The daily amounts are the usual ones for an average adult.';
+
+  @override
+  String get moreFromLabel => 'More from the label';
+
+  @override
+  String get moreFromLabelHint =>
+      'Optional. Leave empty what the label doesn\'t say.';
+
+  @override
+  String get sugarAboveCarbs =>
+      'Sugar is part of the carbohydrates, so it can\'t be more.';
+
+  @override
+  String get saturatedAboveFat =>
+      'Saturated fat is part of the fat, so it can\'t be more.';
+
+  @override
+  String get editFoodTitle => 'Edit food';
+
+  @override
+  String get deleteFoodTitle => 'Delete this food?';
+
+  @override
+  String get deleteFoodBody => 'What you logged with it stays in your diary.';
+
+  @override
+  String get foodSaved => 'Food saved';
+
+  @override
+  String barcodeKept(String code) {
+    return 'Next time you scan $code, this food comes up.';
+  }
 }

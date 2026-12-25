@@ -214,18 +214,24 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => const BarcodeScreen()));
     if (barcode == null || !mounted) return;
+    // The user's own food for this barcode comes first: they typed it in
+    // because the database didn't have it, or not right.
+    final own = context.read<FoodStore>().customFoodFor(barcode);
+    if (own != null) return _handleItem(own);
     setState(() => _scanning = true);
     try {
       final item = await _source.lookupBarcode(barcode);
       if (!mounted) return;
       if (item == null) {
-        _scanMessage(context.l10n.productNotFound, offerCustomFood: true);
+        _scanMessage(context.l10n.productNotFound, newFood: barcode);
       } else if (item.hasKnownCalories) {
         _handleItem(item);
       } else {
         // The database knows this product but not what is in it. Logging it
         // as 0 kcal would be wrong, so its label goes into a custom food.
-        if (!widget.pickMode) _createCustomFood(name: item.name);
+        if (!widget.pickMode) {
+          _createCustomFood(name: item.name, barcode: barcode);
+        }
         _scanMessage(context.l10n.productWithoutCalories);
       }
     } catch (e) {
@@ -241,8 +247,9 @@ class _AddFoodScreenState extends State<AddFoodScreen>
 
   /// What came of a scan, when it wasn't a food to log. A message and not a
   /// line in the search results: those only show once something is typed.
-  void _scanMessage(String text, {bool offerCustomFood = false}) {
-    final offer = offerCustomFood && !widget.pickMode;
+  /// [newFood] is a barcode nobody knows, which can become a food.
+  void _scanMessage(String text, {String? newFood}) {
+    final offer = newFood != null && !widget.pickMode;
     // The message stays when you go back, and its button has to work then too.
     final navigator = Navigator.of(context);
     showPtToast(
@@ -250,7 +257,9 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       text,
       icon: Icons.info_outline_rounded,
       actionLabel: offer ? context.l10n.createCustomFood : null,
-      onAction: offer ? () => _createCustomFood(on: navigator) : null,
+      onAction: offer
+          ? () => _createCustomFood(on: navigator, barcode: newFood)
+          : null,
       duration: const Duration(seconds: 6),
     );
   }
@@ -261,19 +270,24 @@ class _AddFoodScreenState extends State<AddFoodScreen>
     } else {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) =>
-              FoodDetailScreen(item: item, defaultMeal: _meal, day: _day),
+          builder: (_) => FoodDetailScreen(
+            item: item,
+            defaultMeal: _meal,
+            day: _day,
+            searchService: widget.searchService,
+          ),
         ),
       );
     }
   }
 
-  void _createCustomFood({String? name, NavigatorState? on}) {
+  void _createCustomFood({String? name, String? barcode, NavigatorState? on}) {
     (on ?? Navigator.of(context)).push(
       MaterialPageRoute(
         builder: (_) => CreateCustomFoodScreen(
           defaultMeal: _meal,
           initialName: name,
+          barcode: barcode,
           day: _day,
         ),
       ),
@@ -286,6 +300,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
   /// breakfast is three taps. Today's toast confirms it and offers Undo.
   Future<void> _logAgain(FoodItem item) async {
     final store = context.read<FoodStore>();
+    final source = _source;
     final amount = store.amountFor(item);
     _loggedHere = true;
     await store.logFood(
@@ -297,6 +312,7 @@ class _AddFoodScreenState extends State<AddFoodScreen>
       // More taps are likely to follow; nothing should come up in between.
       promptReview: false,
     );
+    await store.lookUpFacts(item, source);
   }
 
   Future<void> _pickDay() async {

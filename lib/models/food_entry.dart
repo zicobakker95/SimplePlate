@@ -1,3 +1,4 @@
+import 'nutrient_facts.dart';
 import 'serving_unit.dart';
 
 /// Which meal of the day this entry belongs to.
@@ -57,6 +58,10 @@ class FoodEntry {
   /// recorded, and gram amounts, are [ServingUnit.grams].
   final ServingUnit unit;
 
+  /// Fibre, sugar, saturated fat and salt of the food, per 100 g like the
+  /// values above. Null as in [FoodItem.facts].
+  final NutrientFacts? facts;
+
   const FoodEntry({
     required this.id,
     required this.foodItemId,
@@ -71,6 +76,7 @@ class FoodEntry {
     required this.loggedAt,
     this.servingSizeGrams,
     this.unit = ServingUnit.grams,
+    this.facts,
   });
 
   /// The logged amount in the unit it was typed in.
@@ -85,6 +91,7 @@ class FoodEntry {
     ServingUnit? unit,
     MealType? meal,
     DateTime? loggedAt,
+    NutrientFacts? facts,
   }) =>
       FoodEntry(
         id: id ?? this.id,
@@ -100,6 +107,7 @@ class FoodEntry {
         loggedAt: loggedAt ?? this.loggedAt,
         servingSizeGrams: servingSizeGrams,
         unit: unit ?? this.unit,
+        facts: facts ?? this.facts,
       );
 
   bool get hasServingSize =>
@@ -113,6 +121,12 @@ class FoodEntry {
   double get protein => proteinPer100 * servingGrams / 100;
   double get carbs => carbsPer100 * servingGrams / 100;
   double get fat => fatPer100 * servingGrams / 100;
+
+  /// How much of [n] this amount holds, or null when the food doesn't say.
+  double? gramsOf(Nutrient n) => switch (facts?[n]) {
+        final per100? => per100 * servingGrams / 100,
+        null => null,
+      };
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -128,6 +142,7 @@ class FoodEntry {
         'loggedAt': loggedAt.toIso8601String(),
         'servingSizeGrams': servingSizeGrams,
         'unit': unit.name,
+        'facts': ?facts?.toJson(),
       };
 
   factory FoodEntry.fromJson(Map<String, dynamic> j) => FoodEntry(
@@ -145,5 +160,6 @@ class FoodEntry {
         loggedAt: DateTime.parse(j['loggedAt'] as String),
         servingSizeGrams: (j['servingSizeGrams'] as num?)?.toDouble(),
         unit: ServingUnitData.parse(j['unit']) ?? ServingUnit.grams,
+        facts: NutrientFacts.fromJson(j['facts']),
       );
 }

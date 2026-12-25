@@ -18,8 +18,11 @@ String weekdayLetter(DateTime day, String locale) => DateFormat.E(
 ).dateSymbols.STANDALONENARROWWEEKDAYS[day.weekday % DateTime.daysPerWeek];
 
 /// One decimal with the language's own separator: "72.5" or "72,5".
-String oneDecimal(double value, String locale) => value
-    .toStringAsFixed(1)
+String oneDecimal(double value, String locale) => decimals(value, 1, locale);
+
+/// [value] with [digits] decimals, in the way of the language.
+String decimals(double value, int digits, String locale) => value
+    .toStringAsFixed(digits)
     .replaceFirst(
       '.',
       NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,

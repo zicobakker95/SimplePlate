@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/food_entry.dart';
+import '../models/nutrient_facts.dart';
 import '../models/weight_entry.dart';
 import '../models/activity_entry.dart';
 import 'backup.dart';
@@ -24,14 +25,11 @@ class ExportService {
     return origin.isEmpty ? null : origin;
   }
 
-  static Future<void> exportCsv({
-    required List<FoodEntry> entries,
-    required List<WeightEntry> weightLog,
-    required List<ActivityEntry> activities,
-    Rect? sharePositionOrigin,
-  }) async {
+  /// The food table: a heading and a row for each of [entries].
+  @visibleForTesting
+  static List<List<dynamic>> foodRows(List<FoodEntry> entries) {
     final rows = <List<dynamic>>[
-      ['date', 'meal', 'food', 'brand', 'grams', 'calories', 'protein_g', 'carbs_g', 'fat_g'],
+      ['date', 'meal', 'food', 'brand', 'grams', 'calories', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'sugar_g', 'saturated_fat_g', 'salt_g'],
     ];
     for (final e in entries) {
       rows.add([
@@ -44,10 +42,21 @@ class ExportService {
         e.protein.toStringAsFixed(1),
         e.carbs.toStringAsFixed(1),
         e.fat.toStringAsFixed(1),
+        // Empty where the food doesn't say, which is not the same as 0.
+        for (final n in Nutrient.values)
+          e.gramsOf(n)?.toStringAsFixed(n == Nutrient.salt ? 2 : 1) ?? '',
       ]);
     }
+    return rows;
+  }
 
-    final csv = const ListToCsvConverter().convert(rows);
+  static Future<void> exportCsv({
+    required List<FoodEntry> entries,
+    required List<WeightEntry> weightLog,
+    required List<ActivityEntry> activities,
+    Rect? sharePositionOrigin,
+  }) async {
+    final csv = const ListToCsvConverter().convert(foodRows(entries));
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/platesimple_food_log.csv');
     await file.writeAsString(csv);

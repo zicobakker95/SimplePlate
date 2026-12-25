@@ -110,6 +110,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
         l10n.adaptiveGoalSub,
       ),
       (
+        Icons.grass_rounded,
+        p.fresh,
+        l10n.nutrientsTitle,
+        l10n.nutrientsSub,
+      ),
+      (
         Icons.favorite_rounded,
         p.fat,
         l10n.featHealthSyncTitle,

@@ -1415,4 +1415,75 @@ class AppLocalizationsJa extends AppLocalizations {
   String adaptiveDueSub(int kcal) {
     return 'この4週間の記録から、1日$kcal kcalのほうが合っています。';
   }
+
+  @override
+  String get nutrientFiber => '食物繊維';
+
+  @override
+  String get nutrientSugar => '糖類';
+
+  @override
+  String get nutrientSaturatedFat => '飽和脂肪酸';
+
+  @override
+  String get nutrientSalt => '食塩';
+
+  @override
+  String get nutrientsTitle => '食物繊維・糖類・食塩';
+
+  @override
+  String get nutrientsSub => '食物繊維、糖類、飽和脂肪酸、食塩の1日の合計がわかります。';
+
+  @override
+  String nutrientAtLeast(String grams) {
+    return '$grams g以上';
+  }
+
+  @override
+  String nutrientAtMost(String grams) {
+    return '$grams g以下';
+  }
+
+  @override
+  String get nutrientUnknown => '不明';
+
+  @override
+  String nutrientsKnown(int known, int total) {
+    return '$total品中$known品に記載があります。実際の合計はこれより多い場合があります。';
+  }
+
+  @override
+  String get nutrientsNoneKnown => 'この日の食品には、これらの値の記載がありません。';
+
+  @override
+  String get nutrientsReference => '1日の量は、平均的な大人の一般的な目安です。';
+
+  @override
+  String get moreFromLabel => 'そのほかの成分表示';
+
+  @override
+  String get moreFromLabelHint => '任意です。表示がない項目は空欄のままにしてください。';
+
+  @override
+  String get sugarAboveCarbs => '糖類は炭水化物の一部なので、それより多くはなりません。';
+
+  @override
+  String get saturatedAboveFat => '飽和脂肪酸は脂質の一部なので、それより多くはなりません。';
+
+  @override
+  String get editFoodTitle => '食品を編集';
+
+  @override
+  String get deleteFoodTitle => 'この食品を削除しますか？';
+
+  @override
+  String get deleteFoodBody => 'これまでの記録はそのまま残ります。';
+
+  @override
+  String get foodSaved => '食品を保存しました';
+
+  @override
+  String barcodeKept(String code) {
+    return '次に $code をスキャンすると、この食品が表示されます。';
+  }
 }

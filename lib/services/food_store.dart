@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../models/activity_entry.dart';
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
+import '../models/nutrient_facts.dart';
 import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
 import '../models/serving_unit.dart';
@@ -18,6 +19,7 @@ import '../utils/energy_math.dart';
 import '../utils/weight_math.dart';
 import 'analytics_service.dart';
 import 'backup.dart';
+import 'food_search_service.dart';
 import 'health_sync_service.dart';
 import 'storage_service.dart';
 import 'widget_service.dart';
@@ -225,6 +227,7 @@ class FoodStore extends ChangeNotifier {
       carbsPer100: e.carbsPer100,
       fatPer100: e.fatPer100,
       servingSizeGrams: e.servingSizeGrams,
+      facts: e.facts,
     );
   }
 
@@ -341,6 +344,7 @@ class FoodStore extends ChangeNotifier {
       // meant on the day it was logged.
       servingSizeGrams: item.servingSizeGrams,
       unit: unit,
+      facts: item.facts,
     );
     _allEntries = [..._allEntries, entry];
     await _storage.saveEntries(_allEntries);
@@ -582,16 +586,122 @@ class FoodStore extends ChangeNotifier {
     HealthSyncService.instance.onDayChanged(now, entriesForDay(now));
   }
 
+  /// Looks up the facts of [item] when it was saved before the app knew about
+  /// them, or those of its ingredients when it is a recipe, and gives it back
+  /// with what was found.
+  Future<FoodItem> lookUpFacts(FoodItem item, FoodSearchService source) async {
+    if (item.facts != null) return item;
+    final recipe =
+        _recipes.where((r) => r.toFoodItem().id == item.id).firstOrNull;
+    if (recipe == null) {
+      final facts = await source.factsFor(item);
+      if (facts == null) return item;
+      await learnFacts(item, facts);
+      return item.copyWith(facts: facts);
+    }
+    for (final i in recipe.ingredients) {
+      final facts = await source.factsFor(i.item);
+      if (facts != null) await learnFacts(i.item, facts);
+    }
+    final now = _current(item);
+    if (now.facts case final facts?) await learnFacts(now, facts);
+    return now;
+  }
+
+  /// Fills in [facts] for [item] wherever it was saved without them: the
+  /// diary, the recents, the favourites and the recipes. Where it was saved
+  /// with other calories it was another product then, and stays unknown.
+  Future<void> learnFacts(FoodItem item, NutrientFacts facts) async {
+    bool entry(FoodEntry e) =>
+        e.facts == null &&
+        e.foodItemId == item.id &&
+        (e.caloriesPer100 - item.caloriesPer100).abs() < 1;
+    bool food(FoodItem i) => i.facts == null && i.sameProductAs(item);
+    FoodItem taught(FoodItem i) => food(i) ? i.copyWith(facts: facts) : i;
+
+    if (_allEntries.any(entry)) {
+      _allEntries = [
+        for (final e in _allEntries) entry(e) ? e.copyWith(facts: facts) : e,
+      ];
+      await _storage.saveEntries(_allEntries);
+    }
+    if (_recents.any(food)) {
+      _recents = _recents.map(taught).toList();
+      await _storage.saveRecents(_recents);
+    }
+    if (_favourites.any(food)) {
+      _favourites = _favourites.map(taught).toList();
+      await _storage.saveFavourites(_favourites);
+    }
+    await _changeIngredients(food, taught);
+    notifyListeners();
+  }
+
+  /// Replaces the ingredients [where] says so in every recipe.
+  Future<void> _changeIngredients(
+      bool Function(FoodItem) where, FoodItem Function(FoodItem) by) async {
+    if (!_recipes.any((r) => r.ingredients.any((i) => where(i.item)))) return;
+    _recipes = [
+      for (final r in _recipes)
+        r.withIngredients([
+          for (final i in r.ingredients)
+            where(i.item)
+                ? RecipeIngredient(item: by(i.item), grams: i.grams)
+                : i,
+        ]),
+    ];
+    await _storage.saveRecipes(_recipes);
+  }
+
   // --- Custom foods ---
+  /// The user's own food for a scanned [barcode]. Scanners differ in whether
+  /// they give a leading zero.
+  FoodItem? customFoodFor(String barcode) {
+    String digits(String code) =>
+        code.trim().replaceFirst(RegExp('^0+'), '');
+    final wanted = digits(barcode);
+    if (wanted.isEmpty) return null;
+    for (final f in _customFoods) {
+      if (f.barcode case final own? when digits(own) == wanted) return f;
+    }
+    return null;
+  }
+
+  /// Whether [id] is one of the user's own foods, which can be changed.
+  bool isCustomFood(String id) => _customFoods.any((f) => f.id == id);
+
   Future<void> addCustomFood(FoodItem item) async {
     _customFoods = [item, ..._customFoods];
     await _storage.saveCustomFoods(_customFoods);
     notifyListeners();
   }
 
-  Future<void> deleteCustomFood(String id) async {
-    _customFoods = _customFoods.where((f) => f.id != id).toList();
+  /// Changes one of the user's own foods, also where a recipe uses it. What
+  /// was logged with it stays as it was.
+  Future<void> updateCustomFood(FoodItem item) async {
+    final idx = _customFoods.indexWhere((f) => f.id == item.id);
+    if (idx < 0) return;
+    _customFoods = [..._customFoods]..[idx] = item;
     await _storage.saveCustomFoods(_customFoods);
+    await _changeIngredients((i) => i.id == item.id, (_) => item);
+    // The diary only learns what it didn't know: the fibre of a food that was
+    // typed in before there was a field for it.
+    if (item.facts case final facts? when !facts.isEmpty) {
+      await learnFacts(item, facts);
+    }
+    notifyListeners();
+  }
+
+  /// Takes one of the user's own foods out of every list. The diary and the
+  /// recipes keep the copy they have.
+  Future<void> deleteCustomFood(String id) async {
+    bool other(FoodItem f) => f.id != id;
+    _customFoods = _customFoods.where(other).toList();
+    _recents = _recents.where(other).toList();
+    _favourites = _favourites.where(other).toList();
+    await _storage.saveCustomFoods(_customFoods);
+    await _storage.saveRecents(_recents);
+    await _storage.saveFavourites(_favourites);
     notifyListeners();
   }
 

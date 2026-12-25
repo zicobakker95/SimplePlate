@@ -5,18 +5,23 @@ import 'package:uuid/uuid.dart';
 import '../../l10n/l10n.dart';
 import '../../models/food_entry.dart';
 import '../../models/food_item.dart';
+import '../../models/nutrient_facts.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
+import '../../widgets/nutrient_facts.dart';
 import 'food_detail_screen.dart';
 
-/// Screen for creating a custom food item.
-/// After saving, opens FoodDetailScreen so the user can log a serving immediately.
+/// Screen for creating a custom food item, or for changing [food].
+/// After saving a new one, opens FoodDetailScreen so the user can log a
+/// serving immediately. A changed one is given back to the screen before.
 class CreateCustomFoodScreen extends StatefulWidget {
   const CreateCustomFoodScreen({
     super.key,
     required this.defaultMeal,
     this.initialName,
+    this.barcode,
+    this.food,
     this.day,
   });
   final MealType defaultMeal;
@@ -24,6 +29,12 @@ class CreateCustomFoodScreen extends StatefulWidget {
   /// Pre-fills the name — the search screen passes the query that found
   /// nothing, so "Add as custom food" starts with the typing already done.
   final String? initialName;
+
+  /// The scanned barcode this food is for, when the database didn't know it.
+  final String? barcode;
+
+  /// The user's own food to change; null makes a new one.
+  final FoodItem? food;
 
   /// The day to log to; null means today.
   final DateTime? day;
@@ -34,15 +45,26 @@ class CreateCustomFoodScreen extends StatefulWidget {
 
 class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameCtrl = TextEditingController(text: widget.initialName ?? '');
-  final _brandCtrl = TextEditingController();
-  final _calCtrl = TextEditingController();
-  final _proteinCtrl = TextEditingController();
-  final _carbCtrl = TextEditingController();
-  final _fatCtrl = TextEditingController();
-  final _servingCtrl = TextEditingController();
+  late final _nameCtrl = TextEditingController(
+    text: widget.food?.name ?? widget.initialName,
+  );
+  late final _brandCtrl = TextEditingController(text: widget.food?.brand);
+  late final _calCtrl = _number(widget.food?.caloriesPer100);
+  late final _proteinCtrl = _number(widget.food?.proteinPer100);
+  late final _carbCtrl = _number(widget.food?.carbsPer100);
+  late final _fatCtrl = _number(widget.food?.fatPer100);
+  late final _servingCtrl = _number(widget.food?.servingSizeGrams);
+  late final _factCtrls = {
+    for (final n in Nutrient.values) n: _number(widget.food?.facts?[n]),
+  };
+
+  late final _barcode = widget.food?.barcode ?? widget.barcode;
 
   bool _saving = false;
+
+  static TextEditingController _number(double? value) => TextEditingController(
+    text: value == null ? null : fieldText(value, decimals: 2),
+  );
 
   @override
   void initState() {
@@ -64,6 +86,9 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     _carbCtrl.dispose();
     _fatCtrl.dispose();
     _servingCtrl.dispose();
+    for (final c in _factCtrls.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -83,12 +108,39 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
 
   double _num(TextEditingController c) => _parse(c.text) ?? 0;
 
+  /// What is wrong with what was typed for [n], or null. Blank is fine and
+  /// means that the label doesn't say.
+  String? _factError(Nutrient n, String? text) {
+    if (text == null || text.trim().isEmpty) return null;
+    final grams = parseDecimal(text);
+    if (grams == null || grams > 100) return context.l10n.enterValidNumber;
+    return switch (n) {
+      Nutrient.sugar when !NutrientFacts.fits(grams, _num(_carbCtrl)) =>
+        context.l10n.sugarAboveCarbs,
+      Nutrient.saturatedFat when !NutrientFacts.fits(grams, _num(_fatCtrl)) =>
+        context.l10n.saturatedAboveFat,
+      _ => null,
+    };
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    final wrong = _formKey.currentState!.validateGranularly();
+    if (wrong.isNotEmpty) {
+      // The first field to correct may be far above the button.
+      await Scrollable.ensureVisible(
+        wrong.first.context,
+        alignment: 0.2,
+        duration: Pt.base,
+        curve: Pt.ease,
+      );
+      return;
+    }
     setState(() => _saving = true);
 
+    double? fact(Nutrient n) => parseDecimal(_factCtrls[n]!.text);
+    final old = widget.food;
     final item = FoodItem(
-      id: 'custom-${const Uuid().v4()}',
+      id: old?.id ?? 'custom-${const Uuid().v4()}',
       name: _nameCtrl.text.trim(),
       brand: _brandCtrl.text.trim(),
       caloriesPer100: _num(_calCtrl),
@@ -100,9 +152,22 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
       // size", which is what null already says -- better than a zero that
       // would divide every amount into infinity servings.
       servingSizeGrams: _parsedServingSize,
+      facts: NutrientFacts(
+        fiber: fact(Nutrient.fiber),
+        sugar: fact(Nutrient.sugar),
+        saturatedFat: fact(Nutrient.saturatedFat),
+        salt: fact(Nutrient.salt),
+      ),
+      barcode: _barcode,
     );
 
-    await context.read<FoodStore>().addCustomFood(item);
+    final store = context.read<FoodStore>();
+    if (old != null) {
+      await store.updateCustomFood(item);
+      if (mounted) Navigator.of(context).pop(item);
+      return;
+    }
+    await store.addCustomFood(item);
     if (!mounted) return;
     setState(() => _saving = false);
 
@@ -127,6 +192,7 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     bool decimal = true,
     IconData? icon,
     Color? iconColor,
+    FormFieldValidator<String>? validator,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -143,18 +209,21 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
           labelText: label,
           suffixText: suffix.isEmpty ? null : suffix,
           counterText: '',
+          errorMaxLines: 4,
           prefixIcon: icon == null ? null : Icon(icon, color: iconColor),
         ),
-        validator: required
-            ? (v) {
-                final s = v?.trim() ?? '';
-                if (s.isEmpty) return context.l10n.fieldRequired;
-                if (decimal && _parse(s) == null) {
-                  return context.l10n.enterValidNumber;
-                }
-                return null;
-              }
-            : null,
+        validator:
+            validator ??
+            (required
+                ? (v) {
+                    final s = v?.trim() ?? '';
+                    if (s.isEmpty) return context.l10n.fieldRequired;
+                    if (decimal && _parse(s) == null) {
+                      return context.l10n.enterValidNumber;
+                    }
+                    return null;
+                  }
+                : null),
       ),
     );
   }
@@ -164,121 +233,173 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     final l10n = context.l10n;
     final p = context.pal;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createCustomFoodTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.food == null ? l10n.createCustomFoodTitle : l10n.editFoodTitle,
+        ),
+      ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        // Not a ListView: a field that is scrolled away has to stay in the
+        // form, or saving would not check it.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             Pt.gutter,
             4,
             Pt.gutter,
             24,
           ).capped(context),
-          children: [
-            FadeSlideIn(
-              child: PtCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.foodDetailsSection,
-                      style: PtText.headline(color: p.text),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.valuesPer100,
-                      style: PtText.small(color: p.textMuted),
-                    ),
-                    const SizedBox(height: 10),
-                    _field(
-                      l10n.foodNameLabel,
-                      _nameCtrl,
-                      decimal: false,
-                      icon: Icons.restaurant_rounded,
-                    ),
-                    _field(
-                      l10n.brandOptional,
-                      _brandCtrl,
-                      required: false,
-                      decimal: false,
-                      icon: Icons.storefront_outlined,
-                    ),
-                  ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FadeSlideIn(
+                child: PtCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.foodDetailsSection,
+                        style: PtText.headline(color: p.text),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.valuesPer100,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                      const SizedBox(height: 10),
+                      _field(
+                        l10n.foodNameLabel,
+                        _nameCtrl,
+                        decimal: false,
+                        icon: Icons.restaurant_rounded,
+                      ),
+                      _field(
+                        l10n.brandOptional,
+                        _brandCtrl,
+                        required: false,
+                        decimal: false,
+                        icon: Icons.storefront_outlined,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            FadeSlideIn(
-              index: 1,
-              child: PtCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.nutritionPer100,
-                            style: PtText.headline(color: p.text),
+              const SizedBox(height: 14),
+              FadeSlideIn(
+                index: 1,
+                child: PtCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.nutritionPer100,
+                              style: PtText.headline(color: p.text),
+                            ),
                           ),
+                          // Live split of what has been typed so far.
+                          MacroSplitRing(
+                            protein: _num(_proteinCtrl),
+                            carbs: _num(_carbCtrl),
+                            fat: _num(_fatCtrl),
+                            size: 40,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      _field(
+                        l10n.fieldCalories,
+                        _calCtrl,
+                        suffix: 'kcal',
+                        icon: Icons.local_fire_department_rounded,
+                        iconColor: p.fresh,
+                      ),
+                      _field(
+                        l10n.fieldProtein,
+                        _proteinCtrl,
+                        suffix: 'g',
+                        icon: Icons.circle,
+                        iconColor: p.protein,
+                      ),
+                      _field(
+                        l10n.fieldCarbohydrates,
+                        _carbCtrl,
+                        suffix: 'g',
+                        icon: Icons.circle,
+                        iconColor: p.carbs,
+                      ),
+                      _field(
+                        l10n.fieldFat,
+                        _fatCtrl,
+                        suffix: 'g',
+                        icon: Icons.circle,
+                        iconColor: p.fat,
+                      ),
+                      const SizedBox(height: 6),
+                      // Optional, and the only way a custom food can show
+                      // servings -- scanned foods get this from Open Food Facts.
+                      _field(
+                        l10n.gramsPerServingLabel,
+                        _servingCtrl,
+                        suffix: 'g',
+                        required: false,
+                        icon: Icons.scale_outlined,
+                      ),
+                      Text(
+                        l10n.gramsPerServingHint,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              FadeSlideIn(
+                index: 2,
+                child: PtCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.moreFromLabel,
+                        style: PtText.headline(color: p.text),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.moreFromLabelHint,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                      const SizedBox(height: 8),
+                      for (final n in Nutrient.values)
+                        _field(
+                          n.label(l10n),
+                          _factCtrls[n]!,
+                          suffix: 'g',
+                          validator: (v) => _factError(n, v),
                         ),
-                        // Live split of what has been typed so far.
-                        MacroSplitRing(
-                          protein: _num(_proteinCtrl),
-                          carbs: _num(_carbCtrl),
-                          fat: _num(_fatCtrl),
-                          size: 40,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    _field(
-                      l10n.fieldCalories,
-                      _calCtrl,
-                      suffix: 'kcal',
-                      icon: Icons.local_fire_department_rounded,
-                      iconColor: p.fresh,
-                    ),
-                    _field(
-                      l10n.fieldProtein,
-                      _proteinCtrl,
-                      suffix: 'g',
-                      icon: Icons.circle,
-                      iconColor: p.protein,
-                    ),
-                    _field(
-                      l10n.fieldCarbohydrates,
-                      _carbCtrl,
-                      suffix: 'g',
-                      icon: Icons.circle,
-                      iconColor: p.carbs,
-                    ),
-                    _field(
-                      l10n.fieldFat,
-                      _fatCtrl,
-                      suffix: 'g',
-                      icon: Icons.circle,
-                      iconColor: p.fat,
-                    ),
-                    const SizedBox(height: 6),
-                    // Optional, and the only way a custom food can show
-                    // servings -- scanned foods get this from Open Food Facts.
-                    _field(
-                      l10n.gramsPerServingLabel,
-                      _servingCtrl,
-                      suffix: 'g',
-                      required: false,
-                      icon: Icons.scale_outlined,
-                    ),
-                    Text(
-                      l10n.gramsPerServingHint,
-                      style: PtText.small(color: p.textMuted),
+                    ],
+                  ),
+                ),
+              ),
+              if (_barcode case final code?) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Icon(Icons.qr_code_rounded, size: 20, color: p.textMuted),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.barcodeKept(code),
+                        style: PtText.small(color: p.textMuted),
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -290,7 +411,7 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
             12,
           ).capped(context),
           child: PtButton(
-            label: l10n.saveAndLog,
+            label: widget.food == null ? l10n.saveAndLog : l10n.save,
             icon: Icons.check_rounded,
             expand: true,
             loading: _saving,
