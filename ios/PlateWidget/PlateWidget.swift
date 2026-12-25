@@ -6,8 +6,7 @@ import WidgetKit
 
 struct DayEntry: TimelineEntry {
   let date: Date
-  /// nil until the app has been opened once.
-  let day: WidgetDay?
+  let saved: WidgetDay.Saved
 }
 
 struct DayProvider: TimelineProvider {
@@ -19,26 +18,35 @@ struct DayProvider: TimelineProvider {
     fat: .init(eaten: 41, goal: 65))
 
   func placeholder(in context: Context) -> DayEntry {
-    DayEntry(date: Date(), day: Self.sample)
+    DayEntry(date: Date(), saved: .day(Self.sample))
   }
 
   func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) {
     let now = Date()
-    let day = WidgetDay.load()?.on(now) ?? (context.isPreview ? Self.sample : nil)
-    completion(DayEntry(date: now, day: day))
+    let saved = WidgetDay.load()
+    if case .day(let day) = saved {
+      completion(DayEntry(date: now, saved: .day(day.on(now))))
+    } else {
+      completion(DayEntry(date: now, saved: context.isPreview ? .day(Self.sample) : saved))
+    }
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
     let now = Date()
-    guard let saved = WidgetDay.load() else {
-      let again = now.addingTimeInterval(15 * 60)
-      completion(Timeline(entries: [DayEntry(date: now, day: nil)], policy: .after(again)))
+    let saved = WidgetDay.load()
+    guard case .day(let day) = saved else {
+      // The app reloads the widget when it writes a day. Nobody tells it that
+      // the phone has been unlocked, so it looks again soon.
+      var minutes = 15.0
+      if case .locked = saved { minutes = 1 }
+      let again = now.addingTimeInterval(minutes * 60)
+      completion(Timeline(entries: [DayEntry(date: now, saved: saved)], policy: .after(again)))
       return
     }
     // At midnight an empty plate, even if the app stays closed.
     let calendar = Calendar.current
     let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
-    let entries = [now, midnight].map { DayEntry(date: $0, day: saved.on($0)) }
+    let entries = [now, midnight].map { DayEntry(date: $0, saved: .day(day.on($0))) }
     completion(Timeline(entries: entries, policy: .atEnd))
   }
 }
@@ -47,7 +55,7 @@ struct PlateWidgetView: View {
   @Environment(\.widgetFamily) private var family
   let entry: DayEntry
 
-  var body: some View { DayView(family: family, day: entry.day) }
+  var body: some View { DayView(family: family, saved: entry.saved) }
 }
 
 @main

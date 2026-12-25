@@ -53,14 +53,24 @@ extension WidgetDay {
     return SecItemAdd(new as CFDictionary, nil)
   }
 
-  /// nil until the app has been opened once, and after a restart of the phone
-  /// until it is unlocked.
-  static func load() -> WidgetDay? {
+  enum Saved {
+    case day(WidgetDay)
+    /// The app has not been opened yet.
+    case nothing
+    /// The phone has been restarted and not unlocked since: the day is there,
+    /// but nobody can read it yet.
+    case locked
+  }
+
+  static func load() -> Saved {
     var query = item
     query[kSecReturnData] = true
     var found: CFTypeRef?
-    guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess, let data = found as? Data
-    else { return nil }
-    return try? JSONDecoder().decode(WidgetDay.self, from: data)
+    let status = SecItemCopyMatching(query as CFDictionary, &found)
+    if status == errSecInteractionNotAllowed { return .locked }
+    guard status == errSecSuccess, let data = found as? Data,
+      let day = try? JSONDecoder().decode(WidgetDay.self, from: data)
+    else { return .nothing }
+    return .day(day)
   }
 }
