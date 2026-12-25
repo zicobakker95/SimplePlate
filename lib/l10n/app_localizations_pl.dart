@@ -1817,4 +1817,101 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj.';
+
+  @override
+  String get macSettings => 'Ustawienia';
+
+  @override
+  String get macPreviousDay => 'Poprzedni dzień';
+
+  @override
+  String get macNextDay => 'Następny dzień';
+
+  @override
+  String get macSearchHint => 'Wpisz produkt lub kod kreskowy';
+
+  @override
+  String get macSearchEmpty =>
+      'Szukaj w Open Food Facts lub wpisz kod kreskowy.\nTutaj pojawią się zapisane produkty.';
+
+  @override
+  String get macBarcodeTitle => 'Wpisz kod kreskowy';
+
+  @override
+  String get macBarcodeHint => 'Cyfry pod kreskami';
+
+  @override
+  String get macBarcodeBody =>
+      'Wpisz cyfry spod kresek i naciśnij Return. Możesz też użyć czytnika USB.';
+
+  @override
+  String get macBarcodeInvalid =>
+      'Kod kreskowy ma 8, 12, 13 lub 14 cyfr. Sprawdź numer i spróbuj ponownie.';
+
+  @override
+  String macBarcodeKept(String code) {
+    return 'Gdy następnym razem wpiszesz $code, pojawi się ten produkt.';
+  }
+
+  @override
+  String get macChoose => 'Wybierz';
+
+  @override
+  String get macAddAgain => 'Tak jak ostatnio';
+
+  @override
+  String get macBack => 'Wstecz';
+
+  @override
+  String macMoveTo(String meal) {
+    return 'Przenieś do: $meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'Pokaż wszystko ($count)';
+  }
+
+  @override
+  String get macNoRecipes =>
+      'Brak przepisów. Złóż w jedną całość to, co często gotujesz, i zapisuj jako jeden produkt.';
+
+  @override
+  String get macWelcome =>
+      'Szybkie, przejrzyste liczenie kalorii.\nCały dzień w jednym oknie. Bez bałaganu.';
+
+  @override
+  String get macSubsRenew =>
+      'Subskrypcje odnawiają się automatycznie. Możesz anulować w dowolnym momencie w App Store.';
+
+  @override
+  String get macAppearanceSub =>
+      'Zgodnie z ustawieniem Maca lub wybierz motyw.';
+
+  @override
+  String get macReminderBody => 'Kliknij, aby dodać do dziennika.';
+
+  @override
+  String get macRemindersOff =>
+      'Powiadomienia dla PlateSimple są wyłączone. Włącz je w Ustawieniach systemowych, aby otrzymywać przypomnienia.';
+
+  @override
+  String get macOpenSystemSettings => 'Otwórz Ustawienia systemowe';
+
+  @override
+  String get macPremiumEverywhere =>
+      'Jedna subskrypcja na iPhone’a, iPada i Maca.';
+
+  @override
+  String get macManageSubscription => 'Zarządzaj subskrypcją';
+
+  @override
+  String get macExportSaved => 'Eksport zapisany';
+
+  @override
+  String get macExportFailed =>
+      'Nie udało się zapisać eksportu. Spróbuj ponownie.';
+
+  @override
+  String get macSaveHere => 'Zapisz tutaj';
 }

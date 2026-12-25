@@ -1779,6 +1779,101 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'A report needs at least 3 days with food in your diary, not counting today.';
+
+  @override
+  String get macSettings => 'Settings';
+
+  @override
+  String get macPreviousDay => 'Previous day';
+
+  @override
+  String get macNextDay => 'Next day';
+
+  @override
+  String get macSearchHint => 'Search foods or type a barcode';
+
+  @override
+  String get macSearchEmpty =>
+      'Search Open Food Facts or type a barcode.\nFoods you log will show up here.';
+
+  @override
+  String get macBarcodeTitle => 'Enter a barcode';
+
+  @override
+  String get macBarcodeHint => 'Digits under the bars';
+
+  @override
+  String get macBarcodeBody =>
+      'Type the digits under the bars and press Return. A USB scanner works too.';
+
+  @override
+  String get macBarcodeInvalid =>
+      'A barcode has 8, 12, 13 or 14 digits. Check the number and try again.';
+
+  @override
+  String macBarcodeKept(String code) {
+    return 'Next time you enter $code, this food comes up.';
+  }
+
+  @override
+  String get macChoose => 'Choose';
+
+  @override
+  String get macAddAgain => 'Add as last time';
+
+  @override
+  String get macBack => 'Back';
+
+  @override
+  String macMoveTo(String meal) {
+    return 'Move to $meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get macNoRecipes =>
+      'No recipes yet. Put together what you cook often and log it as one food.';
+
+  @override
+  String get macWelcome =>
+      'Fast, clean calorie tracking.\nYour whole day in one window. No clutter.';
+
+  @override
+  String get macSubsRenew =>
+      'Subscriptions renew automatically. Cancel anytime in the App Store.';
+
+  @override
+  String get macAppearanceSub => 'Follow your Mac\'s setting or pick a look.';
+
+  @override
+  String get macReminderBody => 'Click to add it to your diary.';
+
+  @override
+  String get macRemindersOff =>
+      'Notifications are off for PlateSimple. Turn them on in System Settings to get reminders.';
+
+  @override
+  String get macOpenSystemSettings => 'Open System Settings';
+
+  @override
+  String get macPremiumEverywhere =>
+      'One subscription for your iPhone, iPad and Mac.';
+
+  @override
+  String get macManageSubscription => 'Manage subscription';
+
+  @override
+  String get macExportSaved => 'Export saved';
+
+  @override
+  String get macExportFailed => 'Couldn\'t save the export. Please try again.';
+
+  @override
+  String get macSaveHere => 'Save here';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3476,4 +3571,91 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get reportEmptyBody => '報告至少需要 3 天的食物紀錄，今天不算在內。';
+
+  @override
+  String get macSettings => '設定';
+
+  @override
+  String get macPreviousDay => '前一天';
+
+  @override
+  String get macNextDay => '後一天';
+
+  @override
+  String get macSearchHint => '搜尋食物或輸入條碼';
+
+  @override
+  String get macSearchEmpty => '搜尋 Open Food Facts 或輸入條碼。\n你記錄過的食物會顯示在這裡。';
+
+  @override
+  String get macBarcodeTitle => '輸入條碼';
+
+  @override
+  String get macBarcodeHint => '條紋下方的數字';
+
+  @override
+  String get macBarcodeBody => '輸入條紋下方的數字，再按 Return 鍵。也可以使用 USB 掃描器。';
+
+  @override
+  String get macBarcodeInvalid => '條碼有 8、12、13 或 14 位數字。請檢查號碼後再試一次。';
+
+  @override
+  String macBarcodeKept(String code) {
+    return '下次輸入 $code 時，就會出現這項食物。';
+  }
+
+  @override
+  String get macChoose => '選擇';
+
+  @override
+  String get macAddAgain => '照上次的份量加入';
+
+  @override
+  String get macBack => '返回';
+
+  @override
+  String macMoveTo(String meal) {
+    return '移到$meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return '全部顯示（$count）';
+  }
+
+  @override
+  String get macNoRecipes => '還沒有任何食譜。把常煮的料理組合起來，就能當成一項食物記錄。';
+
+  @override
+  String get macWelcome => '快速、簡潔的卡路里記錄。\n一整天都在同一個視窗裡，清爽不雜亂。';
+
+  @override
+  String get macSubsRenew => '訂閱會自動續訂，你可以隨時在 App Store 取消。';
+
+  @override
+  String get macAppearanceSub => '跟隨 Mac 設定，或自行選擇外觀。';
+
+  @override
+  String get macReminderBody => '按一下就能記錄。';
+
+  @override
+  String get macRemindersOff => 'PlateSimple 的通知已關閉。請在「系統設定」中開啟，才能收到提醒。';
+
+  @override
+  String get macOpenSystemSettings => '開啟「系統設定」';
+
+  @override
+  String get macPremiumEverywhere => '一次訂閱，iPhone、iPad 和 Mac 都能使用。';
+
+  @override
+  String get macManageSubscription => '管理訂閱';
+
+  @override
+  String get macExportSaved => '已儲存匯出檔案';
+
+  @override
+  String get macExportFailed => '無法儲存匯出檔案，請再試一次。';
+
+  @override
+  String get macSaveHere => '儲存在這裡';
 }

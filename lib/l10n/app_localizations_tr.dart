@@ -1772,4 +1772,100 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir.';
+
+  @override
+  String get macSettings => 'Ayarlar';
+
+  @override
+  String get macPreviousDay => 'Önceki gün';
+
+  @override
+  String get macNextDay => 'Sonraki gün';
+
+  @override
+  String get macSearchHint => 'Yemek ara ya da barkod yaz';
+
+  @override
+  String get macSearchEmpty =>
+      'Open Food Facts\'te ara veya bir barkod yaz.\nKaydettiğin yemekler burada görünür.';
+
+  @override
+  String get macBarcodeTitle => 'Barkod yaz';
+
+  @override
+  String get macBarcodeHint => 'Çizgilerin altındaki rakamlar';
+
+  @override
+  String get macBarcodeBody =>
+      'Çizgilerin altındaki rakamları yaz ve Return tuşuna bas. USB barkod okuyucu da çalışır.';
+
+  @override
+  String get macBarcodeInvalid =>
+      'Bir barkod 8, 12, 13 veya 14 rakamdan oluşur. Numarayı kontrol edip tekrar dene.';
+
+  @override
+  String macBarcodeKept(String code) {
+    return '$code kodunu bir daha yazdığında bu yiyecek çıkar.';
+  }
+
+  @override
+  String get macChoose => 'Seç';
+
+  @override
+  String get macAddAgain => 'Son seferki gibi ekle';
+
+  @override
+  String get macBack => 'Geri';
+
+  @override
+  String macMoveTo(String meal) {
+    return 'Taşı: $meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'Tümünü göster ($count)';
+  }
+
+  @override
+  String get macNoRecipes =>
+      'Henüz tarif yok. Sık pişirdiğin yemeği bir araya getir ve tek bir yiyecek olarak kaydet.';
+
+  @override
+  String get macWelcome =>
+      'Hızlı ve sade kalori takibi.\nBütün günün tek pencerede. Gereksiz kalabalık yok.';
+
+  @override
+  String get macSubsRenew =>
+      'Abonelikler otomatik olarak yenilenir. İstediğin zaman App Store\'dan iptal edebilirsin.';
+
+  @override
+  String get macAppearanceSub =>
+      'Mac\'inin ayarını takip et ya da bir görünüm seç.';
+
+  @override
+  String get macReminderBody => 'Günlüğüne eklemek için tıkla.';
+
+  @override
+  String get macRemindersOff =>
+      'PlateSimple için bildirimler kapalı. Hatırlatma almak için Sistem Ayarları\'ndan aç.';
+
+  @override
+  String get macOpenSystemSettings => 'Sistem Ayarları\'nı aç';
+
+  @override
+  String get macPremiumEverywhere => 'iPhone, iPad ve Mac için tek abonelik.';
+
+  @override
+  String get macManageSubscription => 'Aboneliği yönet';
+
+  @override
+  String get macExportSaved => 'Dışa aktarma kaydedildi';
+
+  @override
+  String get macExportFailed =>
+      'Dışa aktarma kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get macSaveHere => 'Buraya kaydet';
 }

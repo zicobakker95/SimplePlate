@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../models/serving_unit.dart';
+import '../platform_caps.dart';
 import '../ui/kit.dart';
 import '../utils/serving_format.dart';
 
 /// "How much?": a number with minus and plus buttons, and the units this food
 /// can be counted in. Shared by the log screen and the edit sheet, so an
-/// amount is entered the same way in both.
+/// amount is entered the same way in both. On the Mac the up and down arrows
+/// do what the buttons do.
 ///
 /// Reports every change through [onChanged], with null for an amount that
 /// can't be logged (empty, zero, not a number, far too much).
@@ -43,8 +46,23 @@ class _AmountEditorState extends State<AmountEditor> {
   /// that is chosen now.
   bool _typed = false;
 
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // On the Mac the search field next to it still has the focus, and
+    // autofocus never takes it from another.
+    if (PlatformCaps.desktop && widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _focus.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -101,6 +119,20 @@ class _AmountEditorState extends State<AmountEditor> {
     );
   }
 
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final direction = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => 1,
+      LogicalKeyboardKey.arrowDown => -1,
+      _ => 0,
+    };
+    if (!PlatformCaps.desktop || direction == 0 || event is KeyUpEvent) {
+      return KeyEventResult.ignored;
+    }
+    final next = _stepped(direction);
+    if (next != null) _set(next);
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -109,6 +141,9 @@ class _AmountEditorState extends State<AmountEditor> {
     final grams = amount?.gramsFor(widget.servingSizeGrams);
     final units =
         widget.units ?? ServingUnitData.forServingSize(widget.servingSizeGrams);
+
+    // In line with the field, which is lower on the Mac.
+    final buttonInset = EdgeInsets.only(top: Pt.desk(6, 8));
 
     Widget stepButton(IconData icon, String sign, int direction) {
       final next = _stepped(direction);
@@ -129,46 +164,53 @@ class _AmountEditorState extends State<AmountEditor> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: buttonInset,
               child: stepButton(Icons.remove_rounded, '−', -1),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Semantics(
                 label: l10n.servingSizeLabel,
-                child: TextField(
-                  controller: _ctrl,
-                  autofocus: widget.autofocus,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: PtText.number(22, color: p.text),
-                  decoration: InputDecoration(
-                    suffix: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 110),
-                      child: Text(
-                        _unit == ServingUnit.grams
-                            ? 'g'
-                            : _unit.localizedLabel(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: PtText.small(color: p.textMuted),
-                      ),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onKeyEvent: _onKey,
+                  child: TextField(
+                    controller: _ctrl,
+                    focusNode: _focus,
+                    autofocus: widget.autofocus,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    errorText: amount == null && _ctrl.text.trim().isNotEmpty
-                        ? l10n.enterValidNumber
-                        : null,
+                    style: PtText.number(22, color: p.text),
+                    decoration: InputDecoration(
+                      suffix: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 110),
+                        child: Text(
+                          _unit == ServingUnit.grams
+                              ? 'g'
+                              : _unit.localizedLabel(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PtText.small(color: p.textMuted),
+                        ),
+                      ),
+                      errorText: amount == null && _ctrl.text.trim().isNotEmpty
+                          ? l10n.enterValidNumber
+                          : null,
+                    ),
+                    onChanged: (_) {
+                      _typed = true;
+                      _changed();
+                    },
                   ),
-                  onChanged: (_) {
-                    _typed = true;
-                    _changed();
-                  },
                 ),
               ),
             ),
             const SizedBox(width: 10),
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: buttonInset,
               child: stepButton(Icons.add_rounded, '+', 1),
             ),
           ],

@@ -1792,4 +1792,100 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld.';
+
+  @override
+  String get macSettings => 'Instellingen';
+
+  @override
+  String get macPreviousDay => 'Vorige dag';
+
+  @override
+  String get macNextDay => 'Volgende dag';
+
+  @override
+  String get macSearchHint => 'Zoek voedsel of typ een barcode';
+
+  @override
+  String get macSearchEmpty =>
+      'Zoek in Open Food Facts of typ een barcode.\nVoedingsmiddelen die je logt, verschijnen hier.';
+
+  @override
+  String get macBarcodeTitle => 'Barcode typen';
+
+  @override
+  String get macBarcodeHint => 'Cijfers onder de streepjes';
+
+  @override
+  String get macBarcodeBody =>
+      'Typ de cijfers onder de streepjes en druk op Return. Een USB-scanner werkt ook.';
+
+  @override
+  String get macBarcodeInvalid =>
+      'Een barcode heeft 8, 12, 13 of 14 cijfers. Controleer het nummer en probeer het opnieuw.';
+
+  @override
+  String macBarcodeKept(String code) {
+    return 'Als je $code de volgende keer typt, verschijnt dit product.';
+  }
+
+  @override
+  String get macChoose => 'Kiezen';
+
+  @override
+  String get macAddAgain => 'Zelfde als vorige keer';
+
+  @override
+  String get macBack => 'Terug';
+
+  @override
+  String macMoveTo(String meal) {
+    return 'Verplaats naar $meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'Toon alles ($count)';
+  }
+
+  @override
+  String get macNoRecipes =>
+      'Nog geen recepten. Stel samen wat je vaak kookt en log het als één product.';
+
+  @override
+  String get macWelcome =>
+      'Snel, overzichtelijk calorieën tellen.\nJe hele dag in één venster. Geen rommel.';
+
+  @override
+  String get macSubsRenew =>
+      'Abonnementen worden automatisch verlengd. Annuleer altijd in de App Store.';
+
+  @override
+  String get macAppearanceSub => 'Volg je Mac of kies zelf een stijl.';
+
+  @override
+  String get macReminderBody => 'Klik om het in je dagboek te zetten.';
+
+  @override
+  String get macRemindersOff =>
+      'Meldingen voor PlateSimple staan uit. Zet ze aan in Systeeminstellingen om herinneringen te krijgen.';
+
+  @override
+  String get macOpenSystemSettings => 'Open Systeeminstellingen';
+
+  @override
+  String get macPremiumEverywhere =>
+      'Eén abonnement voor je iPhone, iPad en Mac.';
+
+  @override
+  String get macManageSubscription => 'Abonnement beheren';
+
+  @override
+  String get macExportSaved => 'Export bewaard';
+
+  @override
+  String get macExportFailed =>
+      'Export bewaren lukte niet. Probeer het opnieuw.';
+
+  @override
+  String get macSaveHere => 'Bewaar hier';
 }

@@ -1780,4 +1780,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'A report needs at least 3 days with food in your diary, not counting today.';
+
+  @override
+  String get macSettings => 'Settings';
+
+  @override
+  String get macPreviousDay => 'Previous day';
+
+  @override
+  String get macNextDay => 'Next day';
+
+  @override
+  String get macSearchHint => 'Search foods or type a barcode';
+
+  @override
+  String get macSearchEmpty =>
+      'Search Open Food Facts or type a barcode.\nFoods you log will show up here.';
+
+  @override
+  String get macBarcodeTitle => 'Enter a barcode';
+
+  @override
+  String get macBarcodeHint => 'Digits under the bars';
+
+  @override
+  String get macBarcodeBody =>
+      'Type the digits under the bars and press Return. A USB scanner works too.';
+
+  @override
+  String get macBarcodeInvalid =>
+      'A barcode has 8, 12, 13 or 14 digits. Check the number and try again.';
+
+  @override
+  String macBarcodeKept(String code) {
+    return 'Next time you enter $code, this food comes up.';
+  }
+
+  @override
+  String get macChoose => 'Choose';
+
+  @override
+  String get macAddAgain => 'Add as last time';
+
+  @override
+  String get macBack => 'Back';
+
+  @override
+  String macMoveTo(String meal) {
+    return 'Move to $meal';
+  }
+
+  @override
+  String macShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get macNoRecipes =>
+      'No recipes yet. Put together what you cook often and log it as one food.';
+
+  @override
+  String get macWelcome =>
+      'Fast, clean calorie tracking.\nYour whole day in one window. No clutter.';
+
+  @override
+  String get macSubsRenew =>
+      'Subscriptions renew automatically. Cancel anytime in the App Store.';
+
+  @override
+  String get macAppearanceSub => 'Follow your Mac\'s setting or pick a look.';
+
+  @override
+  String get macReminderBody => 'Click to add it to your diary.';
+
+  @override
+  String get macRemindersOff =>
+      'Notifications are off for PlateSimple. Turn them on in System Settings to get reminders.';
+
+  @override
+  String get macOpenSystemSettings => 'Open System Settings';
+
+  @override
+  String get macPremiumEverywhere =>
+      'One subscription for your iPhone, iPad and Mac.';
+
+  @override
+  String get macManageSubscription => 'Manage subscription';
+
+  @override
+  String get macExportSaved => 'Export saved';
+
+  @override
+  String get macExportFailed => 'Couldn\'t save the export. Please try again.';
+
+  @override
+  String get macSaveHere => 'Save here';
 }
