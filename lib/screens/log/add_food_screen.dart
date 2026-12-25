@@ -242,12 +242,14 @@ class _AddFoodScreenState extends State<AddFoodScreen>
   /// line in the search results: those only show once something is typed.
   void _scanMessage(String text, {bool offerCustomFood = false}) {
     final offer = offerCustomFood && !widget.pickMode;
+    // The message stays when you go back, and its button has to work then too.
+    final navigator = Navigator.of(context);
     showPtToast(
       context,
       text,
       icon: Icons.info_outline_rounded,
       actionLabel: offer ? context.l10n.createCustomFood : null,
-      onAction: offer ? _createCustomFood : null,
+      onAction: offer ? () => _createCustomFood(on: navigator) : null,
       duration: const Duration(seconds: 6),
     );
   }
@@ -265,8 +267,8 @@ class _AddFoodScreenState extends State<AddFoodScreen>
     }
   }
 
-  void _createCustomFood({String? name}) {
-    Navigator.of(context).push(
+  void _createCustomFood({String? name, NavigatorState? on}) {
+    (on ?? Navigator.of(context)).push(
       MaterialPageRoute(
         builder: (_) => CreateCustomFoodScreen(
           defaultMeal: _meal,
