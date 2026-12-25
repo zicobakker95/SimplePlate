@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
+import '../../platform_caps.dart';
 import '../../services/subscription_service.dart';
 import '../../services/analytics_service.dart';
 import '../../ui/kit.dart';
@@ -25,6 +30,15 @@ class PremiumScreen extends StatefulWidget {
   /// than as one number.
   static Future<void> show(BuildContext context, {String source = 'other'}) {
     AnalyticsService.instance.logPaywallView(source);
+    if (PlatformCaps.desktop) {
+      unawaited(SubscriptionService.instance.lookForPurchase());
+      return pushPtPage(
+        context,
+        width: 880,
+        height: 572,
+        builder: (_) => const PremiumScreen(),
+      );
+    }
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
@@ -121,13 +135,20 @@ class _PremiumScreenState extends State<PremiumScreen> {
         l10n.nutrientsTitle,
         l10n.nutrientsSub,
       ),
-      (
-        Icons.favorite_rounded,
-        p.fat,
-        l10n.featHealthSyncTitle,
-        l10n.featHealthSyncSub,
-      ),
-      (Icons.block_rounded, p.fresh, l10n.featAdFreeTitle, l10n.featAdFreeSub),
+      if (PlatformCaps.health)
+        (
+          Icons.favorite_rounded,
+          p.fat,
+          l10n.featHealthSyncTitle,
+          l10n.featHealthSyncSub,
+        ),
+      if (PlatformCaps.ads)
+        (
+          Icons.block_rounded,
+          p.fresh,
+          l10n.featAdFreeTitle,
+          l10n.featAdFreeSub,
+        ),
       (
         Icons.volunteer_activism_rounded,
         p.premium,
@@ -136,6 +157,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       ),
     ];
 
+    if (PlatformCaps.desktop) return _dialog(svc, features);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -167,45 +189,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                         ),
                       ),
                     ),
-                    Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        PopIn(
-                          child: Container(
-                            width: 112,
-                            height: 112,
-                            decoration: BoxDecoration(
-                              color: p.plate,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: p.premium, width: 5),
-                              boxShadow: Pt.shadow(p),
-                            ),
-                          ),
-                        ),
-                        const Sprout(mood: SproutMood.celebrate, size: 78),
-                        Positioned(
-                          top: -10,
-                          right: -6,
-                          child: PopIn(
-                            delay: const Duration(milliseconds: 250),
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                gradient: Pt.premiumGradient(p),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.workspace_premium_rounded,
-                                color: Color(0xFF3A2606),
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const _Mascot(),
                     const SizedBox(height: 14),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -274,64 +258,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   const SizedBox(height: 22),
 
                   // ── Plans ─────────────────────────────────────────────
-                  if (svc.loadingProducts)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    )
-                  else if (svc.products.isEmpty) ...[
-                    // A failed or empty product query (offline, Play Store
-                    // updating) gets a way out instead of a dead end.
-                    Text(
-                      l10n.loadPricingError,
-                      textAlign: TextAlign.center,
-                      style: PtText.small(color: p.textMuted),
-                    ),
-                    const SizedBox(height: 6),
-                    Center(
-                      child: PtButton(
-                        label: l10n.tryAgain,
-                        icon: Icons.refresh_rounded,
-                        tone: PtButtonTone.ghost,
-                        compact: true,
-                        onPressed: svc.reloadProducts,
-                      ),
-                    ),
-                  ]
-                  else ...[
-                    Text(
-                      l10n.choosePlan.upperFor(context),
-                      style: PtText.label(color: p.textMuted),
-                    ),
-                    const SizedBox(height: 10),
-                    for (final plan in svc.planOptions)
-                      _PlanCard(
-                        plan: plan,
-                        isSelected: _selectedId == plan.id,
-                        isBestValue: plan.id == SubscriptionService.kYearlyId,
-                        onTap: () => setState(() => _selectedId = plan.id),
-                      ),
-                  ],
+                  ..._plans(svc),
 
                   const SizedBox(height: 18),
 
                   // ── Subscribe button ──────────────────────────────────
-                  PtButton(
-                    label: svc.isPremium ? l10n.alreadyPremium : l10n.subscribe,
-                    icon: svc.isPremium
-                        ? Icons.verified_rounded
-                        : Icons.workspace_premium_rounded,
-                    tone: PtButtonTone.premium,
-                    expand: true,
-                    haptic: true,
-                    loading: svc.purchasing,
-                    onPressed:
-                        svc.purchasing || svc.isPremium || _selectedId == null
-                        ? null
-                        : _purchase,
-                  ),
+                  _subscribe(svc),
                   if (svc.paymentPending) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -342,30 +274,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   ],
                   const SizedBox(height: 6),
 
-                  // ── Restore ───────────────────────────────────────────
-                  Center(
-                    child: PtButton(
-                      label: l10n.restorePurchases,
-                      tone: PtButtonTone.ghost,
-                      compact: true,
-                      color: p.textMuted,
-                      onPressed: svc.purchasing ? null : _restore,
-                    ),
-                  ),
-
-                  // ── Legal ─────────────────────────────────────────────
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 4,
-                    children: [
-                      _LegalLink(
-                        label: l10n.privacyPolicy,
-                        url:
-                            'https://zibaentertainment.com/privacy-policy-platesimple.html',
-                      ),
-                      _LegalLink(label: l10n.termsOfUse, url: termsOfUseUrl),
-                    ],
-                  ),
+                  // ── Restore, legal ────────────────────────────────────
+                  Center(child: _restoreButton(svc)),
+                  _legal(),
                   const SizedBox(height: 4),
                   Text(
                     l10n.subsRenew,
@@ -380,6 +291,237 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The Mac: what Premium adds on the left, the plans next to it.
+  Widget _dialog(
+    SubscriptionService svc,
+    List<(IconData, Color, String, String)> features,
+  ) {
+    final l10n = context.l10n;
+    final p = context.pal;
+    void move(int step) {
+      final ids = [for (final plan in svc.planOptions) plan.id];
+      if (ids.isEmpty) return;
+      final to = ids.indexOf(_selectedId ?? ids.first) + step;
+      setState(() => _selectedId = ids[to.clamp(0, ids.length - 1)]);
+    }
+
+    final what = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [p.premiumSoft, p.bg],
+        ),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 28, 20, 20),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const _Mascot(size: 72),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.premiumTitle,
+                        style: PtText.title(color: p.text),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.macPremiumEverywhere,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            for (final (icon, color, title, body) in features)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconBadge(icon, color: color, size: 36, iconSize: 20),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: PtText.tile(
+                              color: p.text,
+                            ).copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(body, style: PtText.small(color: p.textMuted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    // In the middle of what the window gives it, and scrolling when that is
+    // too little.
+    final how = LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 44, 24, 16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: max(0, box.maxHeight - 60)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: svc.isPremium
+                ? const [_Member(), SizedBox(height: 28)]
+                : [
+                    ..._plans(svc),
+                    if (svc.products.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      _subscribe(svc),
+                      const SizedBox(height: 10),
+                      Text(
+                        svc.paymentPending
+                            ? l10n.paymentPending
+                            : l10n.macSubsRenew,
+                        textAlign: TextAlign.center,
+                        style: PtText.small(color: p.textMuted),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    Center(child: _restoreButton(svc)),
+                    _legal(),
+                  ],
+          ),
+        ),
+      ),
+    );
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
+      },
+      child: Scaffold(
+        backgroundColor: p.surface,
+        body: Stack(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 13, child: what),
+                Expanded(flex: 11, child: how),
+              ],
+            ),
+            const Positioned(top: 16, right: 16, child: PtCloseButton()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The plans of the store, or why there are none.
+  List<Widget> _plans(SubscriptionService svc) {
+    final l10n = context.l10n;
+    final p = context.pal;
+    return [
+      if (svc.loadingProducts)
+        const Center(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        )
+      else if (svc.products.isEmpty) ...[
+        // A failed or empty product query (offline, Play Store
+        // updating) gets a way out instead of a dead end.
+        Text(
+          l10n.loadPricingError,
+          textAlign: TextAlign.center,
+          style: PtText.small(color: p.textMuted),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: PtButton(
+            label: l10n.tryAgain,
+            icon: Icons.refresh_rounded,
+            tone: PtButtonTone.ghost,
+            compact: true,
+            onPressed: svc.reloadProducts,
+          ),
+        ),
+      ]
+      else ...[
+        Text(
+          l10n.choosePlan.upperFor(context),
+          style: PtText.label(color: p.textMuted),
+        ),
+        const SizedBox(height: 10),
+        for (final plan in svc.planOptions)
+          _PlanCard(
+            plan: plan,
+            isSelected: _selectedId == plan.id,
+            isBestValue: plan.id == SubscriptionService.kYearlyId,
+            onTap: () => setState(() => _selectedId = plan.id),
+          ),
+      ],
+    ];
+  }
+
+  Widget _subscribe(SubscriptionService svc) {
+    final l10n = context.l10n;
+    return PtButton(
+      label: svc.isPremium ? l10n.alreadyPremium : l10n.subscribe,
+      icon: svc.isPremium
+          ? Icons.verified_rounded
+          : Icons.workspace_premium_rounded,
+      tone: PtButtonTone.premium,
+      expand: true,
+      haptic: true,
+      loading: svc.purchasing,
+      onPressed:
+          svc.purchasing || svc.isPremium || _selectedId == null
+          ? null
+          : _purchase,
+    );
+  }
+
+  Widget _restoreButton(SubscriptionService svc) {
+    final l10n = context.l10n;
+    return PtButton(
+      label: l10n.restorePurchases,
+      tone: PtButtonTone.ghost,
+      compact: true,
+      color: context.pal.textMuted,
+      onPressed: svc.purchasing ? null : _restore,
+    );
+  }
+
+  Widget _legal() {
+    final l10n = context.l10n;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 4,
+      children: [
+        _LegalLink(
+          label: l10n.privacyPolicy,
+          url:
+              'https://zibaentertainment.com/privacy-policy-platesimple.html',
+        ),
+        _LegalLink(label: l10n.termsOfUse, url: termsOfUseUrl),
+      ],
     );
   }
 
@@ -429,6 +571,106 @@ class _PremiumScreenState extends State<PremiumScreen> {
 }
 
 // ── Widgets ──────────────────────────────────────────────────────────────────
+
+/// The mascot on its plate, with the crown of Premium.
+class _Mascot extends StatelessWidget {
+  const _Mascot({this.size = 112});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final unit = size / 112;
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        PopIn(
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: p.plate,
+              shape: BoxShape.circle,
+              border: Border.all(color: p.premium, width: 5 * unit),
+              boxShadow: Pt.shadow(p),
+            ),
+          ),
+        ),
+        Sprout(mood: SproutMood.celebrate, size: 78 * unit),
+        Positioned(
+          top: -10 * unit,
+          right: -6 * unit,
+          child: PopIn(
+            delay: const Duration(milliseconds: 250),
+            child: Container(
+              width: 38 * unit,
+              height: 38 * unit,
+              decoration: BoxDecoration(
+                gradient: Pt.premiumGradient(p),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.workspace_premium_rounded,
+                color: const Color(0xFF3A2606),
+                size: 22 * unit,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The Mac's paywall for somebody who has Premium already.
+class _Member extends StatelessWidget {
+  const _Member();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.pal;
+    return Column(
+      children: [
+        IconBadge(
+          Icons.verified_rounded,
+          color: p.primary,
+          background: p.freshSoft,
+          size: 72,
+          iconSize: 38,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.premiumBannerMemberTitle,
+          textAlign: TextAlign.center,
+          style: PtText.headline(color: p.text),
+        ),
+        const SizedBox(height: 18),
+        const ManageSubscription(),
+      ],
+    );
+  }
+}
+
+/// Opens the subscriptions page of the App Store, where a subscription is
+/// changed or ended.
+class ManageSubscription extends StatelessWidget {
+  const ManageSubscription({super.key});
+
+  @override
+  Widget build(BuildContext context) => PtButton(
+    key: const Key('manage_subscription'),
+    label: context.l10n.macManageSubscription,
+    icon: Icons.open_in_new_rounded,
+    tone: PtButtonTone.outline,
+    compact: true,
+    onPressed: () => launchUrl(
+      Uri.parse('https://apps.apple.com/account/subscriptions'),
+      mode: LaunchMode.externalApplication,
+    ),
+  );
+}
 
 class _LegalLink extends StatelessWidget {
   const _LegalLink({required this.label, required this.url});
@@ -552,7 +794,9 @@ class _PlanCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       if (plan.hasFreeTrial) ...[
                         Text(
-                          l10n.freeTrial,
+                          plan.trialDays == null
+                              ? l10n.freeTrial
+                              : l10n.macTrialDays(plan.trialDays!),
                           style: PtText.small(
                             color: p.primary,
                             weight: FontWeight.w700,

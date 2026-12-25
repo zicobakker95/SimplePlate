@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../cross_promo.dart';
 import '../../l10n/l10n.dart';
@@ -85,10 +84,6 @@ class MacSettings extends StatelessWidget {
 class _PremiumCard extends StatelessWidget {
   const _PremiumCard();
 
-  static final _subscriptions = Uri.parse(
-    'https://apps.apple.com/account/subscriptions',
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -153,14 +148,7 @@ class _PremiumCard extends StatelessWidget {
                     ),
                     if (member) ...[
                       const SizedBox(height: 10),
-                      PtButton(
-                        key: const Key('manage_subscription'),
-                        label: l10n.macManageSubscription,
-                        icon: Icons.open_in_new_rounded,
-                        tone: PtButtonTone.outline,
-                        compact: true,
-                        onPressed: () => launchUrl(_subscriptions),
-                      ),
+                      const ManageSubscription(),
                     ],
                   ],
                 ),
