@@ -1,0 +1,9 @@
+"description" = "Zie hoeveel calorieën je vandaag nog over hebt en log eten met één tik.";
+"start" = "Open PlateSimple om te beginnen.";
+"today" = "Vandaag";
+"logFood" = "Eten loggen";
+"kcalLeft" = "%@ kcal over";
+"kcalOver" = "%@ kcal te veel";
+"protein" = "Eiwit";
+"carbs" = "Koolh.";
+"fat" = "Vet";

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -31,7 +29,7 @@ class _HomeShellState extends State<HomeShell> {
   late final AppLifecycleListener _lifecycle;
 
   /// The home screen widget's "log food" button, and the screen it opened.
-  late final StreamSubscription<Uri?> _widgetTaps;
+  late final VoidCallback _stopWidgetTaps;
   Route<void>? _fromWidget;
 
   @override
@@ -40,7 +38,7 @@ class _HomeShellState extends State<HomeShell> {
     _lifecycle = AppLifecycleListener(
       onResume: () => context.read<FoodStore>().checkNewDay(),
     );
-    _widgetTaps = WidgetService.instance.listen(_logFromWidget);
+    _stopWidgetTaps = WidgetService.instance.listen(_logFromWidget);
   }
 
   void _logFromWidget() {
@@ -62,7 +60,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     _lifecycle.dispose();
-    _widgetTaps.cancel();
+    _stopWidgetTaps();
     super.dispose();
   }
 

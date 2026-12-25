@@ -1,0 +1,9 @@
+"description" = "今日の残りカロリーがひと目でわかり、ワンタップで食事を記録できます。";
+"start" = "PlateSimpleを開いて始めましょう。";
+"today" = "今日";
+"logFood" = "食事を記録";
+"kcalLeft" = "残り %@ kcal";
+"kcalOver" = "%@ kcal オーバー";
+"protein" = "たんぱく質";
+"carbs" = "炭水化物";
+"fat" = "脂質";

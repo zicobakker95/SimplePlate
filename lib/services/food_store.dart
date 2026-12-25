@@ -386,6 +386,9 @@ class FoodStore extends ChangeNotifier {
       eaten: todayCalories(),
       burned: todayBurned(),
       goal: _goals.dailyCalories,
+      protein: (eaten: todayProtein(), goal: _goals.proteinGrams),
+      carbs: (eaten: todayCarbs(), goal: _goals.carbsGrams),
+      fat: (eaten: todayFat(), goal: _goals.fatGrams),
     )));
   }
 
