@@ -51,6 +51,26 @@ void main() {
     }
   });
 
+  // The app's own text style spaces its letters, and that space has to shrink
+  // along: "Körpergewich / t" on the weight card in German.
+  testWidgets('stays on one line with spaced letters', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: SizedBox(
+            width: 60,
+            child: WholeWords(
+              'Körpergewicht',
+              style: TextStyle(fontSize: 15, height: 1, letterSpacing: 0.5),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(WholeWords)).height, lessThan(7));
+  });
+
   testWidgets('survives no text and no width', (tester) async {
     await fontSizeAt(tester, 0);
     expect(tester.takeException(), isNull);
