@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
@@ -67,6 +68,11 @@ class SubscriptionService extends ChangeNotifier {
   /// id and with their length where that is a number of days.
   Map<String, int?> _macTrials = const {};
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
+  AppLifecycleListener? _lifecycle;
+
+  /// When the store was last asked what is owned.
+  DateTime? _lastReconcile;
+  static const _reconcileEvery = Duration(hours: 12);
 
   /// Completed when the purchase stream has handled its next batch; a user
   /// Restore waits on it so the paywall reads the result, not the old state.
@@ -233,6 +239,9 @@ class SubscriptionService extends ChangeNotifier {
   void _listenToPurchases() {
     _purchaseSub ??= InAppPurchase.instance.purchaseStream
         .listen(_onPurchaseUpdates, onError: (_) {});
+    if (PlatformCaps.appleStore) {
+      _lifecycle ??= AppLifecycleListener(onResume: _onResume);
+    }
   }
 
   /// The paywall's "Try again" after a failed or empty product query. Also
@@ -271,27 +280,80 @@ class SubscriptionService extends ChangeNotifier {
   /// reports them; no UI is shown and failures (offline, Play unavailable)
   /// only wait for the next launch.
   ///
-  /// Only Android also takes premium away here (see [_reconcilePlay]). iOS
-  /// never does: there is no server-side receipt check, and a StoreKit
-  /// restore can prompt for the Apple ID password, so its answer is not
-  /// trusted to end a subscription.
+  /// Both stores also end a lapsed subscription here, each in its own way:
+  /// see [_reconcilePlay] and [_reconcileAppStore].
   Future<void> _reconcilePurchases() async {
+    _lastReconcile = DateTime.now();
     if (defaultTargetPlatform == TargetPlatform.android) {
       await _reconcilePlay();
-      return;
-    }
-    try {
-      await InAppPurchase.instance.restorePurchases();
-    } catch (e) {
-      debugPrint('[subscriptions] launch reconcile failed: $e');
+    } else {
+      await _reconcileAppStore();
     }
   }
 
-  /// The Mac: asks again when the paywall opens. A Mac app stays open for
-  /// weeks, and the App Store may not have known the iPhone's purchase yet
-  /// when it started.
+  /// iPhone and Mac: asks again when the paywall opens. The app may have been
+  /// open for days (a Mac app for weeks), and the App Store may not have known
+  /// of a purchase on another device yet when it started.
   Future<void> lookForPurchase() async {
     if (_storeAvailable && !_isPremium) await _reconcilePurchases();
+  }
+
+  /// iPhone and Mac: the app comes back to the front. One that is never closed
+  /// has no next launch to find a renewal, or the end of a subscription.
+  Future<void> _onResume() async {
+    final last = _lastReconcile;
+    if (last == null || DateTime.now().difference(last) < _reconcileEvery) {
+      return;
+    }
+    await _reconcilePurchases();
+  }
+
+  /// The iPhone's and Mac's reconcile, which also ends a lapsed subscription.
+  ///
+  /// StoreKit 2 lists what the Apple account is entitled to right now: active
+  /// subscriptions, including one cancelled but still inside its paid period,
+  /// a free trial and a grace period. It never asks for a password. But an
+  /// empty list is not yet an answer: offline the list is empty as well, and
+  /// so it can be for a moment after a renewal the device has not heard of.
+  /// So premium only ends when the list is empty twice, and the store shows
+  /// that it can be reached by naming its products.
+  Future<void> _reconcileAppStore() async {
+    final grantsBefore = _storeGrants;
+    if (!await _askAppStore()) return;
+    // StoreKit 1 replays every subscription there ever was, and says nothing
+    // about which one still runs.
+    if (!InAppPurchaseStoreKitPlatform.isStoreKit2Enabled) return;
+    if (!_isPremium || _debugOverride || _storeGrants != grantsBefore) return;
+    await Future<void>.delayed(debugAskAgainAfter ?? _askAgainAfter);
+    if (_storeGrants != grantsBefore) return;
+    if (!await _askAppStore() || !await _appStoreAnswers()) return;
+    if (_storeGrants != grantsBefore) return;
+    await _endLapsedPremium();
+  }
+
+  /// What the account owns arrives on the purchase stream, one batch per
+  /// purchase and none without any. False when the store gave an error.
+  Future<bool> _askAppStore() async {
+    try {
+      await InAppPurchase.instance.restorePurchases();
+      return true;
+    } catch (e) {
+      debugPrint('[subscriptions] launch reconcile failed: $e');
+      return false;
+    }
+  }
+
+  /// Whether the App Store can be reached: it names its products then, and
+  /// gives an error when it cannot.
+  Future<bool> _appStoreAnswers() async {
+    try {
+      final response = await InAppPurchase.instance
+          .queryProductDetails({kMonthlyId, kYearlyId});
+      return response.error == null && response.productDetails.isNotEmpty;
+    } catch (e) {
+      debugPrint('[subscriptions] the store does not answer: $e');
+      return false;
+    }
   }
 
   /// The Android launch reconcile, which also ends a lapsed subscription.
@@ -342,11 +404,14 @@ class SubscriptionService extends ChangeNotifier {
     if (!_isPremium || _debugOverride) return;
     // Belt and braces: Play answers from its own cache, which can come back
     // empty but "OK" offline after the Play Store's data was cleared.
+    final grantsBefore = _storeGrants;
     if (!await _isOnline()) {
       debugPrint('[subscriptions] offline: premium kept');
       return;
     }
-    debugPrint('[subscriptions] no active subscription on Play: premium ends');
+    // Granted by the stream in the meantime.
+    if (_storeGrants != grantsBefore) return;
+    debugPrint('[subscriptions] no active subscription: premium ends');
     await _setPremium(false);
   }
 
@@ -355,8 +420,9 @@ class SubscriptionService extends ChangeNotifier {
     final hook = debugIsOnline;
     if (hook != null) return hook();
     try {
-      final r = await InternetAddress.lookup('play.googleapis.com')
-          .timeout(const Duration(seconds: 3));
+      final r = await InternetAddress.lookup(
+        PlatformCaps.appleStore ? 'apps.apple.com' : 'play.googleapis.com',
+      ).timeout(const Duration(seconds: 3));
       return r.isNotEmpty && r.first.rawAddress.isNotEmpty;
     } catch (_) {
       return false;
@@ -366,6 +432,13 @@ class SubscriptionService extends ChangeNotifier {
   /// Tests only: stands in for the reachability check.
   @visibleForTesting
   Future<bool> Function()? debugIsOnline;
+
+  /// Between an empty answer of the App Store and asking it again.
+  static const _askAgainAfter = Duration(seconds: 2);
+
+  /// Tests only: stands in for that pause.
+  @visibleForTesting
+  Duration? debugAskAgainAfter;
 
   static bool _isPremiumProduct(String id) =>
       id == kMonthlyId || id == kYearlyId;
@@ -455,9 +528,10 @@ class SubscriptionService extends ChangeNotifier {
     notifyListeners();
     try {
       await _restoreAndWait();
-      if (PlatformCaps.isMac && !isPremium && !paymentPending) {
-        // The Mac may not have heard of a purchase made on the iPhone yet.
-        // Only now, because this can ask to sign in to the App Store.
+      if (PlatformCaps.appleStore && !isPremium && !paymentPending) {
+        // This device may not have heard of a purchase on another one, or of
+        // a renewal, yet. Only now, because this can ask to sign in to the
+        // App Store.
         _purchasing = true;
         notifyListeners();
         await InAppPurchase.instance
@@ -477,11 +551,11 @@ class SubscriptionService extends ChangeNotifier {
     final handled = _batchHandled = Completer<void>();
     try {
       await InAppPurchase.instance.restorePurchases();
-      // Both stores deliver a batch (empty when there is nothing to
-      // restore); don't hang the button if one never comes. The Mac gets one
+      // Play delivers a batch (empty when there is nothing to restore);
+      // don't hang the button if it never comes. The App Store gives one
       // batch per purchase, before the call returns, and none without any.
       await handled.future.timeout(
-        Duration(seconds: PlatformCaps.isMac ? 1 : 5),
+        Duration(seconds: PlatformCaps.appleStore ? 1 : 5),
         onTimeout: () {},
       );
     } finally {
@@ -550,7 +624,7 @@ class SubscriptionService extends ChangeNotifier {
             break; // handled by awaitingPayment above
         }
         // An error never clears premium (it may only be the network);
-        // expiry and refunds are picked up by the Android launch reconcile.
+        // expiry and refunds are picked up by the launch reconcile.
       }
     } catch (e) {
       debugPrint('[subscriptions] purchase update failed: $e');
@@ -645,6 +719,9 @@ class SubscriptionService extends ChangeNotifier {
   void debugReset() {
     _purchaseSub?.cancel();
     _purchaseSub = null;
+    _lifecycle?.dispose();
+    _lifecycle = null;
+    _lastReconcile = null;
     _isPremium = false;
     _debugOverride = false;
     _paymentPending = false;
@@ -656,7 +733,13 @@ class SubscriptionService extends ChangeNotifier {
     _products = const [];
     _macTrials = const {};
     debugIsOnline = null;
+    debugAskAgainAfter = null;
   }
+
+  /// Tests only: how long ago the store was last asked what is owned.
+  @visibleForTesting
+  void debugAgeReconcile(Duration age) =>
+      _lastReconcile = DateTime.now().subtract(age);
 
   /// Tests only: pretend the store answered, so [restorePurchases] runs.
   @visibleForTesting
@@ -699,6 +782,7 @@ class SubscriptionService extends ChangeNotifier {
   @override
   void dispose() {
     _purchaseSub?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 }

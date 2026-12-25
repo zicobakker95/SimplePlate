@@ -395,11 +395,12 @@ void main() {
       expect(svc.isPremium, isTrue);
     });
 
-    test('iOS never takes premium away', () async {
-      // StoreKit restore answers with nothing owned.
+    // The App Store has a way of its own; see mac/mac_billing_test.dart.
+    test('an iPhone never asks Play', () async {
+      svc.debugAskAgainAfter = Duration.zero;
       await launch(platform: TargetPlatform.iOS);
       expect(play.calls, 0, reason: 'the Play query is Android-only');
-      expect(svc.isPremium, isTrue);
+      expect(svc.isPremium, isTrue, reason: 'the store named no products');
       expect(await cachedPremium(), isTrue);
     });
   });
