@@ -1,0 +1,14 @@
+// Application-level settings for the Runner target.
+//
+// The Mac App Store edition of PlateSimple shares the iOS bundle id and App
+// Store Connect record (universal purchase), so Premium bought on an iPhone or
+// iPad counts on the Mac too.
+
+// The application's name: the menu bar, the window title and Finder.
+PRODUCT_NAME = PlateSimple
+
+// The application's bundle identifier (same as iOS: universal purchase)
+PRODUCT_BUNDLE_IDENTIFIER = com.zibaentertainment.simplePlate
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 ZiBa Entertainment B.V. All rights reserved.
