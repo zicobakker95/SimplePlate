@@ -1899,4 +1899,13 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => 'Sluiten zonder op te slaan?';
+
+  @override
+  String get macUnsavedBody => 'Wat je hier hebt ingevuld, gaat verloren.';
+
+  @override
+  String get macDontSave => 'Niet opslaan';
 }

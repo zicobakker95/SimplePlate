@@ -859,5 +859,8 @@
   "macExportFailed": "Couldn't save the export. Please try again.",
   "macSaveHere": "Save here",
   "macTrialDays": "{count, plural, =1{1 day free} other{{count} days free}}",
-  "@macTrialDays": {"placeholders": {"count": {"type": "int"}}}
+  "@macTrialDays": {"placeholders": {"count": {"type": "int"}}},
+  "macUnsavedTitle": "Close without saving?",
+  "macUnsavedBody": "What you entered here will be lost.",
+  "macDontSave": "Don't save"
 }

@@ -541,5 +541,8 @@
   "macExportSaved": "書き出しを保存しました",
   "macExportFailed": "書き出しを保存できませんでした。もう一度お試しください。",
   "macSaveHere": "ここに保存",
-  "macTrialDays": "{count, plural, other{{count}日間無料}}"
+  "macTrialDays": "{count, plural, other{{count}日間無料}}",
+  "macUnsavedTitle": "保存せずに閉じますか？",
+  "macUnsavedBody": "ここに入力した内容は失われます。",
+  "macDontSave": "保存しない"
 }

@@ -9,6 +9,7 @@ import '../../models/nutrient_facts.dart';
 import '../../platform_caps.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../ui/widgets/unsaved_work.dart';
 import '../../utils/number_input.dart';
 import '../../widgets/nutrient_facts.dart';
 import 'food_detail_screen.dart';
@@ -276,7 +277,24 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedWork(
+    work: () => [
+      for (final field in [
+        _nameCtrl,
+        _brandCtrl,
+        _calCtrl,
+        _proteinCtrl,
+        _carbCtrl,
+        _fatCtrl,
+        _servingCtrl,
+        ..._factCtrls.values,
+      ])
+        field.text,
+    ],
+    child: _form(context),
+  );
+
+  Widget _form(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
     return Scaffold(

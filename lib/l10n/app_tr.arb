@@ -533,5 +533,8 @@
   "macExportSaved": "Dışa aktarma kaydedildi",
   "macExportFailed": "Dışa aktarma kaydedilemedi. Lütfen tekrar dene.",
   "macSaveHere": "Buraya kaydet",
-  "macTrialDays": "{count, plural, =1{1 gün ücretsiz} other{{count} gün ücretsiz}}"
+  "macTrialDays": "{count, plural, =1{1 gün ücretsiz} other{{count} gün ücretsiz}}",
+  "macUnsavedTitle": "Kaydetmeden kapatılsın mı?",
+  "macUnsavedBody": "Buraya yazdıkların kaybolacak.",
+  "macDontSave": "Kaydetme"
 }

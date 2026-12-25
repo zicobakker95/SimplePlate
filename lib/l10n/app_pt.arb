@@ -541,5 +541,8 @@
   "macExportSaved": "Exportação salva",
   "macExportFailed": "Não foi possível salvar a exportação. Tente novamente.",
   "macSaveHere": "Salvar aqui",
-  "macTrialDays": "{count, plural, =1{1 dia grátis} other{{count} dias grátis}}"
+  "macTrialDays": "{count, plural, =1{1 dia grátis} other{{count} dias grátis}}",
+  "macUnsavedTitle": "Fechar sem salvar?",
+  "macUnsavedBody": "O que você digitou aqui será perdido.",
+  "macDontSave": "Não salvar"
 }

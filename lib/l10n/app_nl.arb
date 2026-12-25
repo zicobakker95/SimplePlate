@@ -541,5 +541,8 @@
   "macExportSaved": "Export bewaard",
   "macExportFailed": "Export bewaren lukte niet. Probeer het opnieuw.",
   "macSaveHere": "Bewaar hier",
-  "macTrialDays": "{count, plural, =1{1 dag gratis} other{{count} dagen gratis}}"
+  "macTrialDays": "{count, plural, =1{1 dag gratis} other{{count} dagen gratis}}",
+  "macUnsavedTitle": "Sluiten zonder op te slaan?",
+  "macUnsavedBody": "Wat je hier hebt ingevuld, gaat verloren.",
+  "macDontSave": "Niet opslaan"
 }

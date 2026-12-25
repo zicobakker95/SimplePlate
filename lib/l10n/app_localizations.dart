@@ -3320,6 +3320,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day free} other{{count} days free}}'**
   String macTrialDays(int count);
+
+  /// No description provided for @macUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving?'**
+  String get macUnsavedTitle;
+
+  /// No description provided for @macUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered here will be lost.'**
+  String get macUnsavedBody;
+
+  /// No description provided for @macDontSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get macDontSave;
 }
 
 class _AppLocalizationsDelegate

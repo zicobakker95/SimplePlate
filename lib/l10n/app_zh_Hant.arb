@@ -533,5 +533,8 @@
   "macExportSaved": "已儲存匯出檔案",
   "macExportFailed": "無法儲存匯出檔案，請再試一次。",
   "macSaveHere": "儲存在這裡",
-  "macTrialDays": "{count, plural, other{免費 {count} 天}}"
+  "macTrialDays": "{count, plural, other{免費 {count} 天}}",
+  "macUnsavedTitle": "不儲存就關閉？",
+  "macUnsavedBody": "你在這裡輸入的內容會遺失。",
+  "macDontSave": "不儲存"
 }

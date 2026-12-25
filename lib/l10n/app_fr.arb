@@ -541,5 +541,8 @@
   "macExportSaved": "Export enregistré",
   "macExportFailed": "L'enregistrement de l'export a échoué. Réessayez.",
   "macSaveHere": "Enregistrer ici",
-  "macTrialDays": "{count, plural, =1{1 jour gratuit} other{{count} jours gratuits}}"
+  "macTrialDays": "{count, plural, =1{1 jour gratuit} other{{count} jours gratuits}}",
+  "macUnsavedTitle": "Fermer sans enregistrer ?",
+  "macUnsavedBody": "Ce que vous avez saisi ici sera perdu.",
+  "macDontSave": "Ne pas enregistrer"
 }

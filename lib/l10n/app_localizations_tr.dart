@@ -1879,4 +1879,13 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => 'Kaydetmeden kapatılsın mı?';
+
+  @override
+  String get macUnsavedBody => 'Buraya yazdıkların kaybolacak.';
+
+  @override
+  String get macDontSave => 'Kaydetme';
 }

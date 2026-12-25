@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart' show ProductDetails;
 import 'package:provider/provider.dart';
+import 'package:simple_plate/l10n/l10n.dart';
 import 'package:simple_plate/screens/mac/food_search_panel.dart';
 import 'package:simple_plate/screens/mac/mac_desk.dart';
 import 'package:simple_plate/screens/mac/mac_files.dart';
@@ -183,9 +184,10 @@ void main() {
     final desk = await open(tester);
     final dialogs = [
       () => quickAdd(inside, desk.finder),
-      () => createFood(inside, desk.finder),
       () => showEditEntrySheet(inside, window.store.todayEntries.first),
       () => pickFood(inside, desk.finder.source),
+      () => createFood(inside, desk.finder),
+      () => openRecipe(inside, desk.finder),
     ];
     for (final (i, show) in dialogs.indexed) {
       show();
@@ -194,10 +196,43 @@ void main() {
       await type(tester, '12');
       expect(focusedField()!.controller.text, '12');
       await press(tester, LogicalKeyboardKey.escape);
-      // A search is emptied first.
-      if (dialogOpen()) await press(tester, LogicalKeyboardKey.escape);
+      // A search is emptied first, and work isn't thrown away without a
+      // question.
+      if (dialogOpen()) {
+        await press(
+          tester,
+          i == 2 ? LogicalKeyboardKey.escape : LogicalKeyboardKey.enter,
+        );
+      }
       expect(dialogOpen(), isFalse, reason: 'dialog $i');
     }
+  }, variant: onMac);
+
+  testWidgets('a recipe with work in it asks before it closes', (tester) async {
+    final desk = await open(tester);
+    final l10n = inside.l10n;
+    final question = find.text(l10n.macUnsavedTitle);
+    openRecipe(inside, desk.finder);
+    await settle(tester);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(dialogOpen(), isFalse);
+
+    openRecipe(inside, desk.finder);
+    await settle(tester);
+    await type(tester, 'Soup');
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(question, findsOneWidget);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(question, findsNothing);
+    expect(focusedField()!.controller.text, 'Soup');
+
+    // Next to the dialog.
+    await tester.tapAt(const Offset(12, 400));
+    await settle(tester);
+    expect(question, findsOneWidget);
+    await tester.tap(find.text(l10n.macDontSave));
+    await settle(tester);
+    expect(dialogOpen(), isFalse);
   }, variant: onMac);
 
   testWidgets('an ingredient is chosen and its grams are ready', (

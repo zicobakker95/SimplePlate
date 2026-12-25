@@ -533,5 +533,8 @@
   "macExportSaved": "Eksport zapisany",
   "macExportFailed": "Nie udało się zapisać eksportu. Spróbuj ponownie.",
   "macSaveHere": "Zapisz tutaj",
-  "macTrialDays": "{count, plural, =1{1 dzień za darmo} few{{count} dni za darmo} many{{count} dni za darmo} other{{count} dnia za darmo}}"
+  "macTrialDays": "{count, plural, =1{1 dzień za darmo} few{{count} dni za darmo} many{{count} dni za darmo} other{{count} dnia za darmo}}",
+  "macUnsavedTitle": "Zamknąć bez zapisywania?",
+  "macUnsavedBody": "Wpisane tu dane zostaną utracone.",
+  "macDontSave": "Nie zapisuj"
 }

@@ -1885,6 +1885,15 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => 'Close without saving?';
+
+  @override
+  String get macUnsavedBody => 'What you entered here will be lost.';
+
+  @override
+  String get macDontSave => 'Don\'t save';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3679,4 +3688,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => '不儲存就關閉？';
+
+  @override
+  String get macUnsavedBody => '你在這裡輸入的內容會遺失。';
+
+  @override
+  String get macDontSave => '不儲存';
 }

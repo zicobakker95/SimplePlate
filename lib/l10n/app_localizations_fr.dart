@@ -1899,4 +1899,13 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => 'Fermer sans enregistrer ?';
+
+  @override
+  String get macUnsavedBody => 'Ce que vous avez saisi ici sera perdu.';
+
+  @override
+  String get macDontSave => 'Ne pas enregistrer';
 }

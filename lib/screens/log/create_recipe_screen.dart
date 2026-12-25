@@ -9,6 +9,7 @@ import '../../platform_caps.dart';
 import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../ui/widgets/unsaved_work.dart';
 import '../../utils/number_input.dart';
 import '../mac/food_search_panel.dart';
 import 'add_food_screen.dart';
@@ -154,7 +155,17 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedWork(
+    work: () => [
+      _nameCtrl.text,
+      _descCtrl.text,
+      _servingsCtrl.text,
+      for (final i in _ingredients) ...[i.item.id, i.gramsCtrl.text],
+    ],
+    child: _form(context),
+  );
+
+  Widget _form(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
     final s = _servings.clamp(1, 99);
@@ -181,6 +192,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                 children: [
                   TextField(
                     controller: _nameCtrl,
+                    autofocus: PlatformCaps.desktop && widget.existing == null,
                     decoration: InputDecoration(
                       label: OneLine(l10n.recipeNameLabel),
                       prefixIcon: const Icon(Icons.restaurant_menu_rounded),

@@ -1807,4 +1807,13 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get macUnsavedTitle => '保存せずに閉じますか？';
+
+  @override
+  String get macUnsavedBody => 'ここに入力した内容は失われます。';
+
+  @override
+  String get macDontSave => '保存しない';
 }
