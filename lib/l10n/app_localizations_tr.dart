@@ -78,6 +78,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get macroFat => 'Yağ';
 
   @override
+  String get macroProteinLetter => 'P';
+
+  @override
+  String get macroCarbsLetter => 'K';
+
+  @override
+  String get macroFatLetter => 'Y';
+
+  @override
   String get fieldCalories => 'Kalori';
 
   @override

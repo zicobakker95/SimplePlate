@@ -78,6 +78,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get macroFat => 'Fat';
 
   @override
+  String get macroProteinLetter => 'P';
+
+  @override
+  String get macroCarbsLetter => 'C';
+
+  @override
+  String get macroFatLetter => 'F';
+
+  @override
   String get fieldCalories => 'Calories';
 
   @override
@@ -1841,6 +1850,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get macroFat => '脂肪';
+
+  @override
+  String get macroProteinLetter => 'P';
+
+  @override
+  String get macroCarbsLetter => 'C';
+
+  @override
+  String get macroFatLetter => 'F';
 
   @override
   String get fieldCalories => '卡路里';

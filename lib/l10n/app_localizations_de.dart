@@ -78,6 +78,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get macroFat => 'Fett';
 
   @override
+  String get macroProteinLetter => 'E';
+
+  @override
+  String get macroCarbsLetter => 'K';
+
+  @override
+  String get macroFatLetter => 'F';
+
+  @override
   String get fieldCalories => 'Kalorien';
 
   @override

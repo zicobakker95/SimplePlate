@@ -255,6 +255,24 @@ abstract class AppLocalizations {
   /// **'Fat'**
   String get macroFat;
 
+  /// One letter for protein next to its grams, as food labels and trackers in this language write it
+  ///
+  /// In en, this message translates to:
+  /// **'P'**
+  String get macroProteinLetter;
+
+  /// One letter for carbohydrates, see macroProteinLetter
+  ///
+  /// In en, this message translates to:
+  /// **'C'**
+  String get macroCarbsLetter;
+
+  /// One letter for fat, see macroProteinLetter
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get macroFatLetter;
+
   /// No description provided for @fieldCalories.
   ///
   /// In en, this message translates to:

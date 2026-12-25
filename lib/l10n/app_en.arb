@@ -23,6 +23,18 @@
   "macroProtein": "Protein",
   "macroCarbs": "Carbs",
   "macroFat": "Fat",
+  "macroProteinLetter": "P",
+  "@macroProteinLetter": {
+    "description": "One letter for protein next to its grams, as food labels and trackers in this language write it"
+  },
+  "macroCarbsLetter": "C",
+  "@macroCarbsLetter": {
+    "description": "One letter for carbohydrates, see macroProteinLetter"
+  },
+  "macroFatLetter": "F",
+  "@macroFatLetter": {
+    "description": "One letter for fat, see macroProteinLetter"
+  },
   "fieldCalories": "Calories",
   "fieldProtein": "Protein",
   "fieldCarbohydrates": "Carbohydrates",

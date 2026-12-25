@@ -447,6 +447,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = context.pal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,9 +465,9 @@ class _SummaryRow extends StatelessWidget {
           runSpacing: 4,
           children: [
             PtTag(label: '${cal.round()} kcal', color: p.primary),
-            PtTag(label: 'P ${pro.round()}g', color: p.proteinInk),
-            PtTag(label: 'C ${carb.round()}g', color: p.carbsInk),
-            PtTag(label: 'F ${fat.round()}g', color: p.fatInk),
+            PtTag(label: '${l10n.macroProteinLetter} ${pro.round()}g', color: p.proteinInk),
+            PtTag(label: '${l10n.macroCarbsLetter} ${carb.round()}g', color: p.carbsInk),
+            PtTag(label: '${l10n.macroFatLetter} ${fat.round()}g', color: p.fatInk),
           ],
         ),
       ],
