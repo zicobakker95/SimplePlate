@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../models/activity_entry.dart';
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
+import '../models/meal_reminders.dart';
 import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
 import '../models/user_profile.dart';
@@ -207,6 +208,7 @@ class BackupSettings {
     this.themeMode,
     this.water,
     this.reminder,
+    this.mealReminders,
   });
 
   final NutritionGoals? goals;
@@ -220,6 +222,7 @@ class BackupSettings {
   final String? themeMode;
   final ({bool enabled, int goal})? water;
   final ({bool enabled, int hour, int minute})? reminder;
+  final MealReminders? mealReminders;
 
   Map<String, dynamic> toJson() => {
     'goals': ?goals?.toJson(),
@@ -230,6 +233,7 @@ class BackupSettings {
     if (water case final w?) 'water': {'enabled': w.enabled, 'goal': w.goal},
     if (reminder case final r?)
       'reminder': {'enabled': r.enabled, 'hour': r.hour, 'minute': r.minute},
+    'meal_reminders': ?mealReminders?.toJson(),
   };
 
   factory BackupSettings.fromJson(Map<String, dynamic> j) {
@@ -258,6 +262,7 @@ class BackupSettings {
       reminder: hour == null || minute == null
           ? null
           : (enabled: reminder['enabled'] == true, hour: hour, minute: minute),
+      mealReminders: _try(j['meal_reminders'], MealReminders.fromJson),
     );
   }
 

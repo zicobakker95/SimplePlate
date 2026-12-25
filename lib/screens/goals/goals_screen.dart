@@ -19,7 +19,9 @@ import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
 import '../../utils/weight_math.dart';
 import '../../widgets/health_sync_setting.dart';
+import '../../widgets/meal_reminders_sheet.dart';
 import '../../widgets/restore_sheet.dart';
+import '../../widgets/time_tile.dart';
 import '../../widgets/weight_card.dart';
 import '../../widgets/weight_plan_card.dart';
 import '../../services/consent_gate.dart';
@@ -1014,8 +1016,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final restored = await restoreBackup(context);
     if (restored == null || !mounted) return;
     setState(_loadSettings);
-    final wanted = restored.settings?.reminder?.enabled ?? false;
-    if (wanted && !_reminderEnabled) _showNotificationsOffHint();
+    final wanted = restored.settings;
+    final meals = context.read<FoodStore>().mealReminders?.on ?? const [];
+    if ((wanted?.reminder?.enabled ?? false) && !_reminderEnabled ||
+        (wanted?.mealReminders?.on.isNotEmpty ?? false) && meals.isEmpty) {
+      _showNotificationsOffHint();
+    }
   }
 
   /// Runs an export, anchored to the tapped row for the iPad popover, and
@@ -1163,30 +1169,14 @@ class _ReminderSection extends StatelessWidget {
             ),
             if (enabled) ...[
               const PtDivider(indent: 0),
-              PtTile(
-                leading: IconBadge(
-                  Icons.access_time_rounded,
-                  color: p.primary,
-                  size: 40,
-                ),
+              TimeTile(
                 title: l10n.reminderTimeLabel,
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.primarySoft,
-                    borderRadius: BorderRadius.circular(Pt.rPill),
-                  ),
-                  child: Text(
-                    time.format(context),
-                    style: PtText.number(16, color: p.primary),
-                  ),
-                ),
+                time: time,
                 onTap: onTimeTap,
               ),
             ],
+            const PtDivider(indent: 0),
+            const MealRemindersTile(),
           ],
         ),
       ),

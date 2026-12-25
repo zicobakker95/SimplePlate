@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
+import '../../models/food_entry.dart';
 import '../../services/food_store.dart';
+import '../../services/notification_service.dart';
 import '../../services/widget_service.dart';
 import '../../ui/kit.dart';
 import '../../utils/meal_time.dart';
+import '../../utils/reminder_plan.dart';
 import '../../widgets/ad_banner.dart';
 import '../goals/goals_screen.dart';
 import '../history/history_screen.dart';
@@ -33,16 +36,38 @@ class _HomeShellState extends State<HomeShell> {
   /// The same for an app that is open at midnight.
   Timer? _midnight;
 
-  /// The home screen widget's "log food" button, and the screen it opened.
+  /// The home screen widget's "log food" button and the meal reminders, and
+  /// the screen they opened.
   late final VoidCallback _stopWidgetTaps;
-  Route<void>? _fromWidget;
+  late final VoidCallback _stopReminderTaps;
+  Route<void>? _fromOutside;
+  (MealType, DateTime?)? _opened;
+
+  /// What the meal reminders are planned from, and in which language.
+  late final FoodStore _store;
+  String? _language;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _checkDay);
     _awaitMidnight();
-    _stopWidgetTaps = WidgetService.instance.listen(_logFromWidget);
+    _stopWidgetTaps = WidgetService.instance.listen(
+      () => _openLog(mealForTime(DateTime.now())),
+    );
+    _stopReminderTaps = NotificationService.instance.listen(
+      (r) => _openLog(r.meal, day: r.at),
+    );
+    _store = context.read<FoodStore>()..addListener(_planReminders);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = context.l10n.localeName;
+    if (language == _language) return;
+    _language = language;
+    _planReminders();
   }
 
   @override
@@ -50,23 +75,53 @@ class _HomeShellState extends State<HomeShell> {
     _midnight?.cancel();
     _lifecycle.dispose();
     _stopWidgetTaps();
+    _stopReminderTaps();
+    _store.removeListener(_planReminders);
     super.dispose();
   }
 
-  void _logFromWidget() {
+  void _openLog(MealType meal, {DateTime? day}) {
     if (!mounted) return;
-    // Still open from the last tap, maybe with a half-filled form on top.
-    if (_fromWidget?.isActive ?? false) return;
-    Navigator.of(context).push(
-      _fromWidget = MaterialPageRoute(
-        builder: (_) => AddFoodScreen(defaultMeal: mealForTime(DateTime.now())),
-      ),
+    final today = day == null || isSameDay(day, DateTime.now());
+    final target = (meal, today ? null : DateUtils.dateOnly(day));
+    final last = _fromOutside;
+    final navigator = Navigator.of(context);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => AddFoodScreen(defaultMeal: meal, day: today ? null : day),
     );
+    if (last != null && last.isCurrent) {
+      // Left open after the last tap, maybe for another meal or day.
+      navigator.pushReplacement(route);
+    } else if (last != null && last.isActive && target == _opened) {
+      // A food is open on top of it, maybe half filled in.
+      return;
+    } else {
+      navigator.push(route);
+    }
+    _fromOutside = route;
+    _opened = target;
   }
 
   void _checkDay() {
-    context.read<FoodStore>().checkNewDay();
+    _store.checkNewDay();
+    _planReminders();
     _awaitMidnight();
+  }
+
+  /// After every change to the diary: a meal that is in it needs no reminder.
+  void _planReminders() {
+    final reminders = _store.mealReminders;
+    if (reminders == null || !mounted) return;
+    unawaited(
+      NotificationService.instance.planMeals(
+        context.l10n,
+        planMealReminders(
+          reminders,
+          now: DateTime.now(),
+          logged: _store.todayEntries,
+        ),
+      ),
+    );
   }
 
   void _awaitMidnight() {

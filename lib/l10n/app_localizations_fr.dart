@@ -1567,4 +1567,32 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Votre journal contient moins de calories qu\'il n\'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra.';
+
+  @override
+  String get mealRemindersTitle => 'Rappels de repas';
+
+  @override
+  String get mealRemindersSub =>
+      'Seulement si le repas n\'est pas encore enregistré';
+
+  @override
+  String get mealRemindersNote =>
+      'Si le repas est déjà dans votre journal, aucun rappel. Si vous n\'ouvrez pas l\'app pendant deux semaines, les rappels s\'arrêtent d\'eux-mêmes.';
+
+  @override
+  String get mealReminderBreakfast => 'Qu\'avez-vous pris au petit-déjeuner ?';
+
+  @override
+  String get mealReminderLunch => 'Qu\'avez-vous mangé à midi ?';
+
+  @override
+  String get mealReminderDinner => 'Qu\'avez-vous mangé ce soir ?';
+
+  @override
+  String get mealReminderBody => 'Touchez pour l\'ajouter à votre journal.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal : heure';
+  }
 }

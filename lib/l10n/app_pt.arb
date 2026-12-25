@@ -452,5 +452,13 @@
   "deleteFoodBody": "O que você já registrou continua no seu diário.",
   "foodSaved": "Alimento salvo",
   "barcodeKept": "Na próxima vez que você escanear {code}, este alimento vai aparecer.",
-  "adaptiveMealsMissing": "Seu diário soma menos do que um corpo precisa, então devem faltar refeições. Registre tudo o que você come e bebe, e seu número real vai aparecer."
+  "adaptiveMealsMissing": "Seu diário soma menos do que um corpo precisa, então devem faltar refeições. Registre tudo o que você come e bebe, e seu número real vai aparecer.",
+  "mealRemindersTitle": "Lembretes de refeições",
+  "mealRemindersSub": "Só quando a refeição ainda não foi registrada",
+  "mealRemindersNote": "Se a refeição já está no diário, nada aparece. Se você não abrir o app por duas semanas, os lembretes param sozinhos.",
+  "mealReminderBreakfast": "O que você comeu no café da manhã?",
+  "mealReminderLunch": "O que você comeu no almoço?",
+  "mealReminderDinner": "O que você comeu no jantar?",
+  "mealReminderBody": "Toque para adicionar ao seu diário.",
+  "mealReminderTime": "{meal}: horário"
 }

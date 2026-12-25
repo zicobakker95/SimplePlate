@@ -1552,4 +1552,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.';
+
+  @override
+  String get mealRemindersTitle => 'Meal reminders';
+
+  @override
+  String get mealRemindersSub => 'Only when you haven\'t logged the meal yet';
+
+  @override
+  String get mealRemindersNote =>
+      'A meal that is already in your diary stays quiet. If you don\'t open the app for two weeks, the reminders stop by themselves.';
+
+  @override
+  String get mealReminderBreakfast => 'What did you have for breakfast?';
+
+  @override
+  String get mealReminderLunch => 'What did you have for lunch?';
+
+  @override
+  String get mealReminderDinner => 'What did you have for dinner?';
+
+  @override
+  String get mealReminderBody => 'Tap to add it to your diary.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: time';
+  }
 }

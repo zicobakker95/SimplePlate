@@ -452,5 +452,13 @@
   "deleteFoodBody": "これまでの記録はそのまま残ります。",
   "foodSaved": "食品を保存しました",
   "barcodeKept": "次に {code} をスキャンすると、この食品が表示されます。",
-  "adaptiveMealsMissing": "記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。"
+  "adaptiveMealsMissing": "記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。",
+  "mealRemindersTitle": "食事のリマインダー",
+  "mealRemindersSub": "まだ記録していない食事だけお知らせします",
+  "mealRemindersNote": "すでに記録した食事のお知らせは届きません。2週間アプリを開かないと、リマインダーは自動で止まります。",
+  "mealReminderBreakfast": "朝食は何を食べましたか？",
+  "mealReminderLunch": "昼食は何を食べましたか？",
+  "mealReminderDinner": "夕食は何を食べましたか？",
+  "mealReminderBody": "タップして記録しましょう。",
+  "mealReminderTime": "{meal}の時刻"
 }

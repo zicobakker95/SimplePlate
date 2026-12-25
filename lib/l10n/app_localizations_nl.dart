@@ -1561,4 +1561,32 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal.';
+
+  @override
+  String get mealRemindersTitle => 'Maaltijdherinneringen';
+
+  @override
+  String get mealRemindersSub =>
+      'Alleen als je de maaltijd nog niet hebt gelogd';
+
+  @override
+  String get mealRemindersNote =>
+      'Staat een maaltijd al in je dagboek, dan blijft het stil. Open je de app twee weken niet, dan stoppen de herinneringen vanzelf.';
+
+  @override
+  String get mealReminderBreakfast => 'Wat had je als ontbijt?';
+
+  @override
+  String get mealReminderLunch => 'Wat had je als lunch?';
+
+  @override
+  String get mealReminderDinner => 'Wat had je als diner?';
+
+  @override
+  String get mealReminderBody => 'Tik om het in je dagboek te zetten.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: tijd';
+  }
 }

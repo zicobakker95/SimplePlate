@@ -1491,4 +1491,31 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       '記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。';
+
+  @override
+  String get mealRemindersTitle => '食事のリマインダー';
+
+  @override
+  String get mealRemindersSub => 'まだ記録していない食事だけお知らせします';
+
+  @override
+  String get mealRemindersNote =>
+      'すでに記録した食事のお知らせは届きません。2週間アプリを開かないと、リマインダーは自動で止まります。';
+
+  @override
+  String get mealReminderBreakfast => '朝食は何を食べましたか？';
+
+  @override
+  String get mealReminderLunch => '昼食は何を食べましたか？';
+
+  @override
+  String get mealReminderDinner => '夕食は何を食べましたか？';
+
+  @override
+  String get mealReminderBody => 'タップして記録しましょう。';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$mealの時刻';
+  }
 }

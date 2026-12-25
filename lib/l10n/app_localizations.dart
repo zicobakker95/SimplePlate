@@ -2786,6 +2786,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.'**
   String get adaptiveMealsMissing;
+
+  /// No description provided for @mealRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminders'**
+  String get mealRemindersTitle;
+
+  /// No description provided for @mealRemindersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when you haven\'t logged the meal yet'**
+  String get mealRemindersSub;
+
+  /// No description provided for @mealRemindersNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A meal that is already in your diary stays quiet. If you don\'t open the app for two weeks, the reminders stop by themselves.'**
+  String get mealRemindersNote;
+
+  /// No description provided for @mealReminderBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you have for breakfast?'**
+  String get mealReminderBreakfast;
+
+  /// No description provided for @mealReminderLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you have for lunch?'**
+  String get mealReminderLunch;
+
+  /// No description provided for @mealReminderDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you have for dinner?'**
+  String get mealReminderDinner;
+
+  /// No description provided for @mealReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add it to your diary.'**
+  String get mealReminderBody;
+
+  /// Read aloud for the button with the time of a meal reminder
+  ///
+  /// In en, this message translates to:
+  /// **'{meal}: time'**
+  String mealReminderTime(String meal);
 }
 
 class _AppLocalizationsDelegate

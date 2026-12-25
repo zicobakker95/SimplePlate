@@ -57,8 +57,10 @@ Future<Backup?> restoreBackup(BuildContext context) async {
 
   await store.restore(chosen);
   appearance.reload();
-  if (chosen.settings?.reminder != null && context.mounted) {
-    await _applyReminder(context, store);
+  if (chosen.settings case final settings?
+      when (settings.reminder != null || settings.mealReminders != null) &&
+          context.mounted) {
+    await _applyReminders(context, store);
   }
   if (context.mounted) {
     showPtToast(
@@ -88,20 +90,24 @@ Future<String?> _pickFile() async {
   return file?.readAsString();
 }
 
-/// Plans the reminder that came with the backup, or drops the one this phone
-/// had. The permission for it belongs to the phone, so that is asked again.
-Future<void> _applyReminder(BuildContext context, FoodStore store) async {
+/// Plans the daily reminder that came with the backup, or drops the one this
+/// phone had. The home screen does the same for the meals. The permission
+/// belongs to the phone, so that is asked again.
+Future<void> _applyReminders(BuildContext context, FoodStore store) async {
   final l10n = context.l10n;
   final notifications = NotificationService.instance;
   final (hour, minute) = (store.reminderHour, store.reminderMinute);
+  final meals = store.mealReminders;
+  final any = store.reminderEnabled || (meals?.on.isNotEmpty ?? false);
   try {
-    if (!store.reminderEnabled) {
-      await notifications.cancelReminder();
-    } else if (await notifications.requestPermissions(context)) {
-      await notifications.scheduleReminder(l10n, hour: hour, minute: minute);
-    } else {
+    if (any && !await notifications.requestPermissions(context)) {
       // A reminder that can never be shown must not look switched on.
       await store.setReminder(enabled: false, hour: hour, minute: minute);
+      if (meals != null) await store.setMealReminders(meals.silent);
+    }
+    if (store.reminderEnabled) {
+      await notifications.scheduleReminder(l10n, hour: hour, minute: minute);
+    } else {
       await notifications.cancelReminder();
     }
   } catch (e) {

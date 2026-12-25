@@ -444,5 +444,13 @@
   "deleteFoodBody": "你用它登錄過的內容會留在日記裡。",
   "foodSaved": "已儲存食物",
   "barcodeKept": "下次掃描 {code} 時，就會出現這項食物。",
-  "adaptiveMealsMissing": "你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。"
+  "adaptiveMealsMissing": "你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。",
+  "mealRemindersTitle": "用餐提醒",
+  "mealRemindersSub": "只在你還沒記錄這一餐時提醒",
+  "mealRemindersNote": "已經記錄的餐點不會再提醒。如果兩週沒有打開 App，提醒會自動停止。",
+  "mealReminderBreakfast": "早餐吃了什麼？",
+  "mealReminderLunch": "午餐吃了什麼？",
+  "mealReminderDinner": "晚餐吃了什麼？",
+  "mealReminderBody": "點一下就能記錄。",
+  "mealReminderTime": "{meal}時間"
 }
