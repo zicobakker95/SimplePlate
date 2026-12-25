@@ -5,6 +5,7 @@ import 'package:simple_plate/screens/goals/goals_screen.dart';
 import 'package:simple_plate/screens/goals/tdee_calculator_sheet.dart';
 import 'package:simple_plate/screens/history/history_screen.dart';
 import 'package:simple_plate/screens/home/home_shell.dart';
+import 'package:simple_plate/screens/home/today_screen.dart';
 import 'package:simple_plate/screens/log/add_food_screen.dart';
 import 'package:simple_plate/screens/log/create_custom_food_screen.dart';
 import 'package:simple_plate/screens/log/create_recipe_screen.dart';
@@ -61,6 +62,17 @@ Future<void> walkMainScreens(
   Finder on(Type screen, Finder matching) =>
       find.descendant(of: find.byType(screen), matching: matching);
 
+  /// Finds [food] on Today. Which meal it went to depends on the time of day,
+  /// so it can be above or below what the list shows now.
+  Future<Finder> logged(String food) async {
+    final list = find.byType(TodayScreen);
+    await tester.drag(list, const Offset(0, 5000));
+    await settle(tester);
+    final entry = on(MealSection, find.text(food));
+    await scrollTo(TodayScreen, entry);
+    return entry;
+  }
+
   // ── Onboarding ────────────────────────────────────────────────────────────
   expect(find.byType(OnboardingScreen), findsOneWidget);
   await capture('01_welcome');
@@ -110,11 +122,12 @@ Future<void> walkMainScreens(
   await capture('07_food_detail');
   await tap(on(FoodDetailScreen, find.byType(PtButton)).last);
   expect(find.byType(FoodDetailScreen), findsNothing);
-  expect(on(MealSection, find.text('Oat porridge')), findsOneWidget);
+  final porridge = await logged('Oat porridge');
+  expect(porridge, findsOneWidget);
   await capture('08_today_one_food');
 
   // ── Change the amount ─────────────────────────────────────────────────────
-  await tap(on(MealSection, find.text('Oat porridge')));
+  await tap(porridge);
   await tester.enterText(find.byType(TextField).hitTestable().first, '300');
   await settle(tester);
   await capture('09_edit_entry');
@@ -143,7 +156,7 @@ Future<void> walkMainScreens(
     await tester.pageBack();
     await settle(tester);
   }
-  expect(on(MealSection, find.text('Breakfast bake')), findsOneWidget);
+  expect(await logged('Breakfast bake'), findsOneWidget);
 
   // ── History ───────────────────────────────────────────────────────────────
   await tap(find.text(l10n().navHistory));
