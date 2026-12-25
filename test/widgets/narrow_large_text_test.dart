@@ -6,9 +6,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:simple_plate/l10n/app_localizations.dart';
+import 'package:simple_plate/l10n/l10n.dart';
 import 'package:simple_plate/models/food_entry.dart';
+import 'package:simple_plate/models/user_profile.dart';
 import 'package:simple_plate/screens/goals/goals_screen.dart';
+import 'package:simple_plate/screens/goals/tdee_calculator_sheet.dart';
 import 'package:simple_plate/screens/home/home_shell.dart';
 import 'package:simple_plate/screens/log/add_food_screen.dart';
 import 'package:simple_plate/screens/log/create_custom_food_screen.dart';
@@ -135,6 +137,30 @@ void main() {
           );
         }
         semantics.dispose();
+      });
+
+      testWidgets('every activity level is whole ($language, $width)', (
+        t,
+      ) async {
+        await _pump(
+          t,
+          language,
+          const Scaffold(body: TdeeCalculatorSheet()),
+          width: width,
+          scale: scale,
+        );
+        final l10n = lookupAppLocalizations(Locale(language));
+        final field = find.byType(DropdownButtonFormField<ActivityLevel>);
+        expect(_cutOff(t), isEmpty);
+        for (final level in ActivityLevel.values) {
+          await t.tap(field);
+          await settle(t);
+          expect(_cutOff(t), isEmpty, reason: 'the list');
+          await t.tap(find.text(level.localizedLabel(l10n)).last);
+          await settle(t);
+          expect(find.text(level.localizedLabel(l10n)), findsOneWidget);
+          expect(_cutOff(t), isEmpty, reason: level.name);
+        }
       });
     }
   }
