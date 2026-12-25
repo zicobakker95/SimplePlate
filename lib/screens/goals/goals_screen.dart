@@ -18,6 +18,7 @@ import '../../ui/theme/appearance.dart';
 import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
 import '../../utils/weight_math.dart';
+import '../../widgets/fasting_setting.dart';
 import '../../widgets/health_sync_setting.dart';
 import '../../widgets/meal_reminders_sheet.dart';
 import '../../widgets/restore_sheet.dart';
@@ -621,6 +622,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
               ),
             ),
           ),
+
+          // ── Fasting ─────────────────────────────────────────────────────
+          PtSectionHeader(l10n.fastingTitle, subtitle: l10n.fastingSub),
+          enter(const FastingSetting()),
 
           // ── Body weight ─────────────────────────────────────────────────
           PtSectionHeader(l10n.bodyWeight, subtitle: l10n.goalsWeightSubtitle),

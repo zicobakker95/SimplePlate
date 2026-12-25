@@ -1614,4 +1614,125 @@ class AppLocalizationsPl extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: godzina';
   }
+
+  @override
+  String get fastingTitle => 'Post';
+
+  @override
+  String get fastingSub =>
+      'Licznik godzin między kolacją a następnym posiłkiem.';
+
+  @override
+  String get fastingShow => 'Pokaż licznik postu';
+
+  @override
+  String get fastingShowSub => 'Karta na ekranie Dziś';
+
+  @override
+  String get fastingNoteTitle => 'Post nie jest dla każdego';
+
+  @override
+  String get fastingNote =>
+      'Nie pość w ciąży, podczas karmienia piersią ani przy zaburzeniach odżywiania, także przebytych. Przy cukrzycy, innej chorobie lub stałych lekach najpierw zapytaj lekarza. Przerwij, gdy źle się poczujesz.';
+
+  @override
+  String get fastingTurnOn => 'Włącz';
+
+  @override
+  String get fastingForAdults => 'Licznik postu jest dla osób od 18 lat.';
+
+  @override
+  String get fastingUnderweight =>
+      'Twoja waga jest poniżej zdrowego zakresu dla twojego wzrostu, dlatego licznik postu pozostaje wyłączony.';
+
+  @override
+  String get fastingNotify => 'Daj znać, gdy osiągnę cel';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours godz.';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours godz. $minutes min';
+  }
+
+  @override
+  String get fastStart => 'Zacznij post';
+
+  @override
+  String get fastEnd => 'Zakończ post';
+
+  @override
+  String get fastStartedEarlier => 'Początek był wcześniej';
+
+  @override
+  String get fastEndedEarlier => 'Koniec był wcześniej';
+
+  @override
+  String get fastStarted => 'Początek';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Cel: $hours, do $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Cel $hours osiągnięty. Jedz, kiedy chcesz.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Ostatnio: $length';
+  }
+
+  @override
+  String get fastRecent => 'Twoje ostatnie posty';
+
+  @override
+  String fastSaved(String length) {
+    return 'Zapisano: $length';
+  }
+
+  @override
+  String get fastTooShort =>
+      'Zakończono. Krótszych niż godzina nie zapisujemy.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'Trwa od: $day. Kiedy był następny posiłek?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'O $time zapisano jedzenie.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Zakończ o $time';
+  }
+
+  @override
+  String get fastGoOn => 'Nadal poszczę';
+
+  @override
+  String get fastNotYet => 'Ta godzina dopiero nadejdzie.';
+
+  @override
+  String get fastOverlap => 'Wtedy trwał jeszcze poprzedni post.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Za tobą $hours postu';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Cel osiągnięty. Jedz, kiedy chcesz, i zakończ post w aplikacji.';
+
+  @override
+  String get fastDeleted => 'Post usunięty';
 }

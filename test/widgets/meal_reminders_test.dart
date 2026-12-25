@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_plate/l10n/l10n.dart';
+import 'package:simple_plate/models/fast.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/meal_reminders.dart';
@@ -140,7 +141,7 @@ void main() {
         now: DateTime(now.year, now.month, now.day - 1),
         logged: const [],
       );
-      await service.planMeals(_en, old);
+      await service.plan(_en, meals: old);
       expect(
         phone.meals.map((r) => r.at),
         old.map((r) => r.at).where((at) => at.isAfter(DateTime.now())),
@@ -148,7 +149,7 @@ void main() {
     });
 
     test('is exactly the plan, in the time zone of the phone', () async {
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       expect(phone.waiting, hasLength(14));
       expect(phone.titles.toSet(), {_en.mealReminderLunch});
       final first = phone.waiting.values.first;
@@ -160,16 +161,16 @@ void main() {
     });
 
     test('the same plan again changes nothing', () async {
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       phone.calls.clear();
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       expect(phone.calls, ['pendingNotificationRequests']);
     });
 
     test('only the difference is changed', () async {
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       phone.calls.clear();
-      await service.planMeals(_en, plan(lunchOn).skip(1).toList());
+      await service.plan(_en, meals: plan(lunchOn).skip(1).toList());
       expect(phone.calls, ['pendingNotificationRequests', 'cancel']);
       expect(phone.meals, hasLength(13));
 
@@ -177,7 +178,7 @@ void main() {
         MealType.lunch,
         time: (hour: 14, minute: 20),
       );
-      await service.planMeals(_en, plan(later));
+      await service.plan(_en, meals: plan(later));
       expect(phone.meals, hasLength(14));
       expect(phone.meals.map((r) => (r.at.hour, r.at.minute)).toSet(), {
         (14, 20),
@@ -185,13 +186,13 @@ void main() {
     });
 
     test('another language and another time zone plan them anew', () async {
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       final nl = lookupAppLocalizations(const Locale('nl'));
-      await service.planMeals(nl, plan(lunchOn));
+      await service.plan(nl, meals: plan(lunchOn));
       expect(phone.titles.toSet(), {nl.mealReminderLunch});
 
       phone.zone = 'Asia/Tokyo';
-      await service.planMeals(nl, plan(lunchOn));
+      await service.plan(nl, meals: plan(lunchOn));
       expect(phone.waiting.values.map((n) => n['timeZoneName']).toSet(), {
         'Asia/Tokyo',
       });
@@ -200,29 +201,69 @@ void main() {
 
     test('leaves the daily reminder alone, and the other way round', () async {
       await service.scheduleReminder(_en, hour: 20, minute: 0);
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       expect(phone.waiting, hasLength(15));
-      await service.planMeals(_en, const []);
+      await service.plan(_en, meals: const []);
       expect(phone.titles, [_en.notifTitle]);
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       await service.cancelReminder();
       expect(phone.meals, hasLength(14));
       expect(phone.waiting, hasLength(14));
     });
 
+    test('the goal of a fast is one more, that moves along', () async {
+      Fast fast(DateTime start) => Fast(start: start, goalHours: 14);
+      final start = DateTime.now().subtract(const Duration(hours: 2));
+      await service.plan(_en, meals: plan(lunchOn), fast: fast(start));
+      expect(phone.waiting, hasLength(15));
+      final title = _en.fastNotifTitle(_en.fastHours(14));
+      expect(phone.titles, contains(title));
+
+      phone.calls.clear();
+      await service.plan(_en, meals: plan(lunchOn), fast: fast(start));
+      expect(phone.calls, ['pendingNotificationRequests']);
+
+      final earlier = start.subtract(const Duration(hours: 1));
+      await service.plan(_en, meals: plan(lunchOn), fast: fast(earlier));
+      expect(phone.waiting, hasLength(15));
+      final goal = phone.waiting.values.firstWhere((n) => n['title'] == title);
+      expect(
+        goal['scheduledDateTime'],
+        startsWith(
+          tz.TZDateTime.from(
+            fast(earlier).goalAt,
+            tz.getLocation(phone.zone),
+          ).toIso8601String().substring(0, 16),
+        ),
+      );
+
+      // Reached already: the phone refuses a time that has passed.
+      await service.plan(
+        _en,
+        meals: plan(lunchOn),
+        fast: fast(start.subtract(const Duration(hours: 13))),
+      );
+      expect(phone.waiting, hasLength(14));
+
+      await service.plan(_en, fast: fast(start));
+      expect(phone.titles, [title]);
+      await service.plan(_en);
+      expect(phone.waiting, isEmpty);
+    });
+
     test('two changes in a row end with the last one', () async {
       final both = lunchOn.change(MealType.dinner, enabled: true);
-      final first = service.planMeals(_en, plan(both));
-      final second = service.planMeals(_en, plan(lunchOn));
+      final first = service.plan(_en, meals: plan(both));
+      final second = service.plan(_en, meals: plan(lunchOn));
       await Future.wait([first, second]);
       expect(phone.meals.map((r) => r.meal).toSet(), {MealType.lunch});
     });
 
     test('an error does not stop the next change', () async {
       phone.broken = true;
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       phone.broken = false;
-      await service.planMeals(_en, plan(lunchOn));
+      await service.plan(_en, meals: plan(lunchOn));
       expect(phone.meals, hasLength(14));
     });
   });

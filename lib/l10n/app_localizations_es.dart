@@ -1587,4 +1587,125 @@ class AppLocalizationsEs extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: hora';
   }
+
+  @override
+  String get fastingTitle => 'Ayuno';
+
+  @override
+  String get fastingSub =>
+      'Un temporizador para las horas entre la cena y la siguiente comida.';
+
+  @override
+  String get fastingShow => 'Mostrar temporizador de ayuno';
+
+  @override
+  String get fastingShowSub => 'Una tarjeta en la pantalla Hoy';
+
+  @override
+  String get fastingNoteTitle => 'El ayuno no es para todos';
+
+  @override
+  String get fastingNote =>
+      'No ayunes si estás embarazada, das el pecho o tienes o has tenido un trastorno alimentario. Si tienes diabetes u otra enfermedad, o tomas medicación, consulta antes a tu médico. Para si te encuentras mal.';
+
+  @override
+  String get fastingTurnOn => 'Activar';
+
+  @override
+  String get fastingForAdults =>
+      'El temporizador de ayuno es para mayores de 18 años.';
+
+  @override
+  String get fastingUnderweight =>
+      'Tu peso está por debajo del rango saludable para tu altura, así que el temporizador de ayuno queda desactivado.';
+
+  @override
+  String get fastingNotify => 'Avisarme al llegar a mi objetivo';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get fastStart => 'Empezar ayuno';
+
+  @override
+  String get fastEnd => 'Terminar ayuno';
+
+  @override
+  String get fastStartedEarlier => 'Empecé antes';
+
+  @override
+  String get fastEndedEarlier => 'Comí antes';
+
+  @override
+  String get fastStarted => 'Inicio';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Objetivo: $hours, hasta las $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Objetivo de $hours cumplido. Come cuando quieras.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Última vez: $length';
+  }
+
+  @override
+  String get fastRecent => 'Tus últimos ayunos';
+
+  @override
+  String fastSaved(String length) {
+    return 'Guardado: $length';
+  }
+
+  @override
+  String get fastTooShort => 'Terminado. Menos de una hora no se guarda.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'En marcha desde: $day. ¿Cuándo volviste a comer?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Registraste comida a las $time.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Terminar a las $time';
+  }
+
+  @override
+  String get fastGoOn => 'Sigo en ayunas';
+
+  @override
+  String get fastNotYet => 'Esa hora aún no ha llegado.';
+
+  @override
+  String get fastOverlap => 'Entonces tu último ayuno seguía en marcha.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Has ayunado $hours';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Objetivo cumplido. Come cuando quieras y termina el ayuno en la app.';
+
+  @override
+  String get fastDeleted => 'Ayuno eliminado';
 }

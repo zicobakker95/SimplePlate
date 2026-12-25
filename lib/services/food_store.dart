@@ -6,6 +6,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/activity_entry.dart';
+import '../models/fast.dart';
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
 import '../models/nutrient_facts.dart';
@@ -40,6 +41,8 @@ class FoodStore extends ChangeNotifier {
     _userProfile = _storage.loadUserProfile();
     _weightPlan = _storage.loadWeightPlan();
     _mealReminders = _storage.loadMealReminders();
+    _fasting = _storage.loadFasting();
+    _fasts = _newestFirst(_storage.loadFasts());
     _weightUnit = WeightUnit.parse(_storage.weightUnit);
     _streak = _storage.streak;
     _lastLoggedDate = _storage.lastLoggedDate;
@@ -67,6 +70,8 @@ class FoodStore extends ChangeNotifier {
   UserProfile? _userProfile;
   WeightPlan? _weightPlan;
   MealReminders? _mealReminders;
+  FastingSettings? _fasting;
+  late List<Fast> _fasts;
   late int _streak;
   String? _lastLoggedDate;
   int _waterGlasses = 0;
@@ -493,6 +498,137 @@ class FoodStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- Fasting ---
+
+  FastingSettings get fasting => _fasting ?? const FastingSettings();
+
+  /// Why this person can't start a fast, or null when nothing speaks against
+  /// it. Growing children and people who weigh too little have to eat.
+  FastingBlock? get fastingBlock => switch (profileNow) {
+        final p? when p.isMinor => FastingBlock.minor,
+        final p? when p.isUnderweight => FastingBlock.underweight,
+        _ => null,
+      };
+
+  /// Whether the timer is on the home screen. A fast that is going on stays
+  /// there until it is ended, whatever changed in the meantime.
+  bool get showFasting =>
+      runningFast != null || fasting.enabled && fastingBlock == null;
+
+  Fast? get runningFast =>
+      _fasts.isNotEmpty && _fasts.first.isRunning ? _fasts.first : null;
+
+  /// The ones that are over, the last one first.
+  List<Fast> get pastFasts =>
+      [for (final f in _fasts) if (!f.isRunning) f];
+
+  /// Whether there is anything to plan notifications from.
+  bool get plansReminders => _mealReminders != null || _fasting != null;
+
+  /// Turning the timer off ends the fast that is going on.
+  Future<void> setFasting(FastingSettings settings) async {
+    _fasting = settings;
+    await _storage.saveFasting(settings);
+    if (!settings.enabled && runningFast != null) {
+      await endFast(DateTime.now());
+    } else {
+      notifyListeners();
+    }
+  }
+
+  /// Another goal, also for the fast that is going on.
+  Future<void> setFastGoal(int hours) async {
+    if (runningFast case final fast?) {
+      _fasts = [fast.copyWith(goalHours: hours), ..._fasts.skip(1)];
+      await _storage.saveFasts(_fasts);
+    }
+    await setFasting(fasting.copyWith(goalHours: hours));
+  }
+
+  /// Starts a fast at [at], or moves the start of the one that is going on.
+  /// False when the last one wasn't over yet at that time.
+  Future<bool> startFast(DateTime at) async {
+    final running = runningFast;
+    final past = pastFasts;
+    if (past.isNotEmpty && past.first.end!.isAfter(at)) return false;
+    await _saveFasts([
+      running?.copyWith(start: at, notEaten: const []) ??
+          Fast(start: at, goalHours: fasting.goalHours),
+      ...past,
+    ]);
+    return true;
+  }
+
+  /// Ends the fast that is going on and returns it as it was kept, or null
+  /// when it wasn't: started by mistake, or forgotten.
+  Future<Fast?> endFast(DateTime at) async {
+    final running = runningFast;
+    if (running == null) return null;
+    final ended = running.copyWith(end: at);
+    final length = ended.lengthAt(at);
+    final keep = length >= Fast.shortest && length <= Fast.longest;
+    await _saveFasts([if (keep) ended, ...pastFasts]);
+    return keep ? ended : null;
+  }
+
+  /// Takes [endFast] back: [running] goes on as if nothing happened.
+  Future<void> resumeFast(Fast running) async {
+    if (runningFast != null) return;
+    await _saveFasts([
+      running,
+      ...pastFasts.where((f) => f.start != running.start),
+    ]);
+  }
+
+  Future<void> deleteFast(Fast fast) =>
+      _saveFasts(_fasts.where((f) => f != fast));
+
+  /// Puts back what [deleteFast] took away.
+  Future<void> addFast(Fast fast) => _saveFasts([..._fasts, fast]);
+
+  Future<void> _saveFasts(Iterable<Fast> fasts) async {
+    _fasts = _newestFirst(fasts);
+    await _storage.saveFasts(_fasts);
+    notifyListeners();
+  }
+
+  static List<Fast> _newestFirst(Iterable<Fast> fasts) =>
+      fasts.toList()..sort((a, b) => b.start.compareTo(a.start));
+
+  /// When something was eaten during the fast that is going on, going by the
+  /// diary. The first hour doesn't count: that is dinner, logged a little
+  /// later. Coffee and tea without anything in it don't count either.
+  DateTime? get eatenDuringFast {
+    final fast = runningFast;
+    if (fast == null) return null;
+    final now = DateTime.now();
+    final from = fast.start.add(Fast.shortest);
+    DateTime? first;
+    for (final e in _allEntries) {
+      if (e.loggedAt.isBefore(from) ||
+          e.loggedAt.isAfter(now) ||
+          e.calories < 10 ||
+          fast.notEaten.contains(e.id)) {
+        continue;
+      }
+      if (first == null || e.loggedAt.isBefore(first)) first = e.loggedAt;
+    }
+    return first;
+  }
+
+  /// Somebody is still fasting, whatever the diary says so far.
+  Future<void> goOnFasting() async {
+    final fast = runningFast;
+    if (fast == null) return;
+    await _saveFasts([
+      fast.copyWith(notEaten: [
+        for (final e in _allEntries)
+          if (!e.loggedAt.isBefore(fast.start)) e.id,
+      ]),
+      ...pastFasts,
+    ]);
+  }
+
   // --- Copying ---
   /// Copies [source] to the day of [to] (default: today), each entry at the
   /// hour it had but never later than now, and returns the copies so the
@@ -619,20 +755,26 @@ class FoodStore extends ChangeNotifier {
     return now;
   }
 
-  /// Fills in [facts] for [item] wherever it was saved without them: the
-  /// diary, the recents, the favourites and the recipes. Where it was saved
-  /// with other calories it was another product then, and stays unknown.
+  /// Fills in [facts] for [item] wherever they were unknown when it was
+  /// saved: the diary, the recents, the favourites and the recipes. Where it
+  /// was saved with other calories it was another product then, and stays
+  /// unknown.
   Future<void> learnFacts(FoodItem item, NutrientFacts facts) async {
+    bool needs(NutrientFacts? known) => known?.lacksAnyOf(facts) ?? true;
+    NutrientFacts filled(NutrientFacts? known) =>
+        known?.filledFrom(facts) ?? facts;
     bool entry(FoodEntry e) =>
-        e.facts == null &&
         e.foodItemId == item.id &&
-        (e.caloriesPer100 - item.caloriesPer100).abs() < 1;
-    bool food(FoodItem i) => i.facts == null && i.sameProductAs(item);
-    FoodItem taught(FoodItem i) => food(i) ? i.copyWith(facts: facts) : i;
+        (e.caloriesPer100 - item.caloriesPer100).abs() < 1 &&
+        needs(e.facts);
+    bool food(FoodItem i) => i.sameProductAs(item) && needs(i.facts);
+    FoodItem taught(FoodItem i) =>
+        food(i) ? i.copyWith(facts: filled(i.facts)) : i;
 
     if (_allEntries.any(entry)) {
       _allEntries = [
-        for (final e in _allEntries) entry(e) ? e.copyWith(facts: facts) : e,
+        for (final e in _allEntries)
+          entry(e) ? e.copyWith(facts: filled(e.facts)) : e,
       ];
       await _storage.saveEntries(_allEntries);
     }
@@ -860,6 +1002,7 @@ class FoodStore extends ChangeNotifier {
         recents: _recents,
         customFoods: _customFoods,
         recipes: _recipes,
+        fasts: _fasts,
         streak: _streak,
         lastLogged: _lastLoggedDate,
         waterDay: _waterDay,
@@ -877,6 +1020,7 @@ class FoodStore extends ChangeNotifier {
             minute: reminderMinute,
           ),
           mealReminders: _mealReminders,
+          fasting: _fasting,
         ),
       );
 
@@ -896,6 +1040,7 @@ class FoodStore extends ChangeNotifier {
     _recents = [..._recents, ...added.recents].take(maxRecents).toList();
     _customFoods = [..._customFoods, ...added.customFoods];
     _recipes = [..._recipes, ...added.recipes];
+    _fasts = _newestFirst([..._fasts, ...added.fasts]);
     await _storage.saveEntries(_allEntries);
     await _storage.saveWeightLog(_weightLog);
     await _storage.saveActivities(_activities);
@@ -903,6 +1048,7 @@ class FoodStore extends ChangeNotifier {
     await _storage.saveRecents(_recents);
     await _storage.saveCustomFoods(_customFoods);
     await _storage.saveRecipes(_recipes);
+    await _storage.saveFasts(_fasts);
 
     final today = _dayKey(DateTime.now());
     if (backup.waterDay == today && backup.waterGlasses > waterGlasses) {
@@ -944,6 +1090,10 @@ class FoodStore extends ChangeNotifier {
     if (s.mealReminders case final meals?) {
       _mealReminders = meals;
       await _storage.saveMealReminders(meals);
+    }
+    if (s.fasting case final fasting?) {
+      _fasting = fasting;
+      await _storage.saveFasting(fasting);
     }
   }
 

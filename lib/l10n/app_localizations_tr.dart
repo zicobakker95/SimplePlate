@@ -1578,4 +1578,124 @@ class AppLocalizationsTr extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: saat';
   }
+
+  @override
+  String get fastingTitle => 'Oruç';
+
+  @override
+  String get fastingSub =>
+      'Akşam yemeği ile bir sonraki öğün arasındaki saatler için bir sayaç.';
+
+  @override
+  String get fastingShow => 'Oruç sayacını göster';
+
+  @override
+  String get fastingShowSub => 'Bugün ekranında bir kart';
+
+  @override
+  String get fastingNoteTitle => 'Oruç herkese uygun değildir';
+
+  @override
+  String get fastingNote =>
+      'Hamileysen, emziriyorsan ya da yeme bozukluğun varsa veya olduysa oruç tutma. Diyabetin, başka bir hastalığın varsa ya da düzenli ilaç kullanıyorsan önce doktoruna danış. Kendini iyi hissetmezsen bırak.';
+
+  @override
+  String get fastingTurnOn => 'Aç';
+
+  @override
+  String get fastingForAdults => 'Oruç sayacı 18 yaş ve üzeri içindir.';
+
+  @override
+  String get fastingUnderweight =>
+      'Kilon, boyuna göre sağlıklı aralığın altında; bu yüzden oruç sayacı kapalı kalıyor.';
+
+  @override
+  String get fastingNotify => 'Hedefime ulaşınca haber ver';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String get fastStart => 'Oruca başla';
+
+  @override
+  String get fastEnd => 'Orucu bitir';
+
+  @override
+  String get fastStartedEarlier => 'Daha önce başladım';
+
+  @override
+  String get fastEndedEarlier => 'Daha önce yedim';
+
+  @override
+  String get fastStarted => 'Başlangıç';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Hedef: $hours, bitiş $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return '$hours hedefine ulaştın. İstediğin zaman ye.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Son sefer: $length';
+  }
+
+  @override
+  String get fastRecent => 'Son oruçların';
+
+  @override
+  String fastSaved(String length) {
+    return 'Kaydedildi: $length';
+  }
+
+  @override
+  String get fastTooShort => 'Durduruldu. Bir saatten kısası kaydedilmez.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'Başlangıç: $day. Tekrar ne zaman yedin?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Saat $time için yemek kaydettin.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return '$time itibarıyla bitir';
+  }
+
+  @override
+  String get fastGoOn => 'Hâlâ oruçluyum';
+
+  @override
+  String get fastNotYet => 'O saat henüz gelmedi.';
+
+  @override
+  String get fastOverlap => 'O saatte önceki orucun hâlâ sürüyordu.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return '$hours oruç tuttun';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Hedefe ulaştın. İstediğin zaman ye ve orucu uygulamada bitir.';
+
+  @override
+  String get fastDeleted => 'Oruç silindi';
 }

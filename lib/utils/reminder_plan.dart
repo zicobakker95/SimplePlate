@@ -1,3 +1,4 @@
+import '../models/fast.dart';
 import '../models/food_entry.dart';
 import '../models/meal_reminders.dart';
 import 'meal_time.dart';
@@ -46,29 +47,33 @@ class PlannedReminder {
 const mealReminderDays = 14;
 
 /// The reminders to have waiting at [now]. A meal of today that is in the
-/// diary already ([logged]) doesn't need one.
+/// diary already ([logged]) doesn't need one, and nobody is asked about
+/// breakfast before the goal of their [fast].
 List<PlannedReminder> planMealReminders(
   MealReminders reminders, {
   required DateTime now,
   required Iterable<FoodEntry> logged,
+  Fast? fast,
 }) {
   final done = {
     for (final e in logged)
       if (isSameDay(e.loggedAt, now)) e.meal,
   };
   return [
-    for (var day = 0; day < mealReminderDays; day++)
-      for (final meal in reminders.on)
-        if (day > 0 || !done.contains(meal))
-          PlannedReminder(
-            meal,
-            DateTime(
-              now.year,
-              now.month,
-              now.day + day,
-              reminders[meal].hour,
-              reminders[meal].minute,
-            ),
-          ),
-  ].where((r) => r.at.isAfter(now)).toList();
+        for (var day = 0; day < mealReminderDays; day++)
+          for (final meal in reminders.on)
+            if (day > 0 || !done.contains(meal))
+              PlannedReminder(
+                meal,
+                DateTime(
+                  now.year,
+                  now.month,
+                  now.day + day,
+                  reminders[meal].hour,
+                  reminders[meal].minute,
+                ),
+              ),
+      ]
+      .where((r) => r.at.isAfter(now) && !(fast?.goalAt.isAfter(r.at) ?? false))
+      .toList();
 }

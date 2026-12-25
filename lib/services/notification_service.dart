@@ -5,11 +5,12 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/l10n.dart';
+import '../models/fast.dart';
 import '../models/food_entry.dart';
 import '../utils/reminder_plan.dart';
 
-/// The daily "time to log your meals" reminder, and those for a meal that
-/// isn't in the diary yet.
+/// The daily "time to log your meals" reminder, those for a meal that isn't
+/// in the diary yet, and the end of a fast.
 class NotificationService {
   NotificationService._();
   static final instance = NotificationService._();
@@ -18,6 +19,7 @@ class NotificationService {
 
   static const _channelId = 'sp_reminders';
   static const _reminderId = 1001;
+  static const _fastId = 1002;
 
   /// Opens the meal of a tapped reminder. See [listen].
   void Function(PlannedReminder reminder)? _onMeal;
@@ -25,9 +27,8 @@ class NotificationService {
   /// Tapped before anybody listened, because the tap started the app.
   PlannedReminder? _tapped;
 
-  /// The meal reminders to plan next, when the phone is still busy with the
-  /// ones before.
-  ({AppLocalizations l10n, List<PlannedReminder> plan})? _nextPlan;
+  /// What to plan next, when the phone is still busy with the plan before.
+  ({AppLocalizations l10n, List<PlannedReminder> meals, Fast? fast})? _nextPlan;
   bool _planning = false;
 
   Future<void> init() async {
@@ -170,48 +171,63 @@ class NotificationService {
 
   Future<void> cancelReminder() => _plugin.cancel(id: _reminderId);
 
-  /// Makes the meal reminders waiting on the phone the ones of [plan], in the
-  /// language of [l10n]. What is right already is left alone, so this can run
-  /// after every change.
-  Future<void> planMeals(
-    AppLocalizations l10n,
-    List<PlannedReminder> plan,
-  ) async {
-    _nextPlan = (l10n: l10n, plan: plan);
+  /// Makes the notifications waiting on the phone the ones of [meals] and the
+  /// one that says the goal of [fast] is reached, in the language of [l10n].
+  /// What is right already is left alone, so this can run after every change.
+  Future<void> plan(
+    AppLocalizations l10n, {
+    List<PlannedReminder> meals = const [],
+    Fast? fast,
+  }) async {
+    _nextPlan = (l10n: l10n, meals: meals, fast: fast);
     if (_planning) return;
     _planning = true;
     for (var next = _nextPlan; next != null; next = _nextPlan) {
       _nextPlan = null;
       try {
-        await _planMeals(next.l10n, next.plan);
+        await _plan(next.l10n, next.meals, next.fast);
       } catch (e) {
-        debugPrint('[notifications] meal reminders failed: $e');
+        debugPrint('[notifications] planning failed: $e');
       }
     }
     _planning = false;
   }
 
-  Future<void> _planMeals(
+  Future<void> _plan(
     AppLocalizations l10n,
-    List<PlannedReminder> plan,
+    List<PlannedReminder> meals,
+    Fast? fast,
   ) async {
     // Somebody who travels wants breakfast at nine over there as well.
     await _useZoneOfPhone();
     final zone = tz.local.name;
     final wanted = {
-      for (final r in plan)
+      for (final r in meals)
         r.id: (
-          reminder: r,
+          at: tz.TZDateTime(tz.local, r.at.year, r.at.month, r.at.day,
+              r.at.hour, r.at.minute),
           title: switch (r.meal) {
             MealType.breakfast => l10n.mealReminderBreakfast,
             MealType.lunch => l10n.mealReminderLunch,
             _ => l10n.mealReminderDinner,
           },
+          body: l10n.mealReminderBody,
           payload: r.payload(zone),
         ),
+      if (fast != null)
+        _fastId: (
+          at: tz.TZDateTime.from(fast.goalAt, tz.local),
+          title: l10n.fastNotifTitle(l10n.fastHours(fast.goalHours)),
+          body: l10n.fastNotifBody,
+          payload: 'fast ${fast.goalAt.toUtc().toIso8601String()} $zone',
+        ),
     };
+    // The plugin throws on a time that passed just now, and the others would
+    // not be planned.
+    final now = tz.TZDateTime.now(tz.local);
+    wanted.removeWhere((_, want) => !want.at.isAfter(now));
     for (final there in await _plugin.pendingNotificationRequests()) {
-      if (!PlannedReminder.owns(there.id)) continue;
+      if (there.id != _fastId && !PlannedReminder.owns(there.id)) continue;
       final want = wanted[there.id];
       if (want?.payload == there.payload && want?.title == there.title) {
         wanted.remove(there.id);
@@ -220,18 +236,12 @@ class NotificationService {
       }
     }
     for (final MapEntry(key: id, value: want) in wanted.entries) {
-      final at = want.reminder.at;
-      final date = tz.TZDateTime(
-          tz.local, at.year, at.month, at.day, at.hour, at.minute);
-      // It passed just now; the plugin throws on that, and the others would
-      // not be planned.
-      if (!date.isAfter(tz.TZDateTime.now(tz.local))) continue;
       await _plugin.zonedSchedule(
         id: id,
         title: want.title,
-        body: l10n.mealReminderBody,
+        body: want.body,
         payload: want.payload,
-        scheduledDate: date,
+        scheduledDate: want.at,
         notificationDetails: _details(
           l10n.notifChannelName,
           l10n.notifChannelDesc,

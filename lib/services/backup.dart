@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../models/activity_entry.dart';
+import '../models/fast.dart';
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
 import '../models/meal_reminders.dart';
@@ -36,6 +37,7 @@ class Backup {
     this.recents = const [],
     this.customFoods = const [],
     this.recipes = const [],
+    this.fasts = const [],
     this.streak = 0,
     this.lastLogged,
     this.waterDay,
@@ -56,6 +58,7 @@ class Backup {
   final List<FoodItem> recents;
   final List<FoodItem> customFoods;
   final List<Recipe> recipes;
+  final List<Fast> fasts;
 
   final int streak;
 
@@ -78,7 +81,8 @@ class Backup {
       activities.isEmpty &&
       favourites.isEmpty &&
       customFoods.isEmpty &&
-      recipes.isEmpty;
+      recipes.isEmpty &&
+      fasts.isEmpty;
 
   /// What this backup has and [phone] does not. An item that is on both
   /// stays as it is on the phone, so restoring twice changes nothing.
@@ -97,6 +101,7 @@ class Backup {
     recents: _missing(recents, phone.recents, (f) => [f.id]),
     customFoods: _missing(customFoods, phone.customFoods, (f) => [f.id]),
     recipes: _missing(recipes, phone.recipes, (r) => [r.id]),
+    fasts: _fitting(fasts, phone.fasts),
     streak: streak,
     lastLogged: lastLogged,
     waterDay: waterDay,
@@ -104,6 +109,18 @@ class Backup {
     settings: settings ? this.settings : null,
     unreadable: unreadable,
   );
+
+  /// The fasts of [from] that go together with those already [there]: nobody
+  /// does two at once. One that was going on when the file was made still is,
+  /// unless that is too long ago to be true.
+  static List<Fast> _fitting(List<Fast> from, List<Fast> there) {
+    final out = <Fast>[];
+    for (final fast in from) {
+      if (fast.isForgottenAt(DateTime.now())) continue;
+      if (![...there, ...out].any(fast.overlaps)) out.add(fast);
+    }
+    return out;
+  }
 
   /// The items of [from] that share no key with one of [there], or with an
   /// earlier one of [from] itself.
@@ -134,6 +151,7 @@ class Backup {
     'recents': [for (final f in recents) f.toJson()],
     'custom_foods': [for (final f in customFoods) f.toJson()],
     'recipes': [for (final r in recipes) r.toJson()],
+    'fasts': [for (final f in fasts) f.toJson()],
     'streak': {'days': streak, 'last_logged': lastLogged},
     'water': {'day': waterDay, 'glasses': waterGlasses},
     'settings': ?settings?.toJson(),
@@ -185,6 +203,7 @@ class Backup {
       recents: list('recents', FoodItem.fromJson),
       customFoods: list('custom_foods', FoodItem.fromJson),
       recipes: list('recipes', Recipe.fromJson),
+      fasts: list('fasts', Fast.fromJson),
       streak: _whole(streak['days'], 0, 100000) ?? 0,
       lastLogged: _day(streak['last_logged']),
       waterDay: _day(water['day']),
@@ -209,6 +228,7 @@ class BackupSettings {
     this.water,
     this.reminder,
     this.mealReminders,
+    this.fasting,
   });
 
   final NutritionGoals? goals;
@@ -223,6 +243,7 @@ class BackupSettings {
   final ({bool enabled, int goal})? water;
   final ({bool enabled, int hour, int minute})? reminder;
   final MealReminders? mealReminders;
+  final FastingSettings? fasting;
 
   Map<String, dynamic> toJson() => {
     'goals': ?goals?.toJson(),
@@ -234,6 +255,7 @@ class BackupSettings {
     if (reminder case final r?)
       'reminder': {'enabled': r.enabled, 'hour': r.hour, 'minute': r.minute},
     'meal_reminders': ?mealReminders?.toJson(),
+    'fasting': ?fasting?.toJson(),
   };
 
   factory BackupSettings.fromJson(Map<String, dynamic> j) {
@@ -263,6 +285,7 @@ class BackupSettings {
           ? null
           : (enabled: reminder['enabled'] == true, hour: hour, minute: minute),
       mealReminders: _try(j['meal_reminders'], MealReminders.fromJson),
+      fasting: _try(j['fasting'], FastingSettings.fromJson),
     );
   }
 

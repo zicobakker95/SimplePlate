@@ -45,6 +45,9 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   late FoodItem _item = widget.item;
   late FoodAmount _initial;
 
+  /// Goes up when the amount has to start anew.
+  int _editor = 0;
+
   /// Null while the field holds something that can't be logged.
   FoodAmount? _amount;
   bool _logging = false;
@@ -72,11 +75,17 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       ),
     );
     if (edited == null || !mounted) return;
+    // What was typed stays, unless it was in servings and one serving is
+    // another amount now, or gone.
+    final sameAmount =
+        _item.servingSizeGrams == edited.servingSizeGrams ||
+        _amount != null && _amount!.unit != ServingUnit.serving;
     setState(() {
       _item = edited;
-      // The serving may be another one now, or gone.
+      if (sameAmount) return;
       _initial = context.read<FoodStore>().amountFor(edited);
       _amount = _initial;
+      _editor++;
     });
     showPtToast(
       context,
@@ -249,7 +258,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           PtSectionHeader(l10n.servingSizeLabel),
           enter(
             AmountEditor(
-              key: ObjectKey(_initial),
+              key: ValueKey(_editor),
               initial: _initial,
               servingSizeGrams: item.servingSizeGrams,
               onChanged: (a) => setState(() => _amount = a),

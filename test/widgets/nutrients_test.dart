@@ -317,6 +317,40 @@ void main() {
       await shot(tester, 'nutrients_own_saved');
     });
 
+    testWidgets('and keeps the amount that was typed', (tester) async {
+      await store.addCustomFood(_own);
+      // Logging closes the food and the search it came from.
+      await show(tester, const Scaffold());
+      final screens = tester.state<NavigatorState>(find.byType(Navigator));
+      for (final screen in [const Scaffold(), detail(_own)]) {
+        screens.push(MaterialPageRoute<void>(builder: (_) => screen));
+      }
+      await settle(tester);
+      final amount = find.byType(TextField);
+      Future<void> edit(String serving) async {
+        await tap(tester, find.byKey(const Key('own_food_menu')));
+        await tap(tester, find.text(en.edit).last);
+        await tester.enterText(field(en.gramsPerServingLabel), serving);
+        await tap(tester, find.text(en.save));
+      }
+
+      await tester.enterText(amount, '3');
+      await edit('20');
+      expect(tester.widget<TextField>(amount).controller!.text, '3');
+
+      // Three servings of another size is not what was meant.
+      await edit('25');
+      expect(tester.widget<TextField>(amount).controller!.text, '1');
+
+      // In grams it doesn't matter.
+      await tap(tester, find.text(en.unitGram));
+      await tester.enterText(amount, '70');
+      await edit('30');
+      expect(tester.widget<TextField>(amount).controller!.text, '70');
+      await tap(tester, find.byType(PtButton).last);
+      expect(store.todayEntries.single.servingGrams, 70);
+    });
+
     testWidgets('starts with the decimal sign of the language', (tester) async {
       await store.addCustomFood(_own);
       await show(tester, form(food: _own), locale: const Locale('de'));

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:simple_plate/models/fast.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/meal_reminders.dart';
@@ -85,6 +86,17 @@ Future<FoodStore> _oldPhone() async {
       time: (hour: 12, minute: 20),
     ),
   );
+  await store.setFasting(
+    const FastingSettings(enabled: true, goalHours: 16, notify: true),
+  );
+  await store.addFast(
+    Fast(
+      start: _daysAgo(2),
+      end: _daysAgo(2).add(const Duration(hours: 15)),
+      goalHours: 14,
+    ),
+  );
+  await store.startFast(DateTime.now().subtract(const Duration(hours: 3)));
   await (await StorageService.init()).setThemeMode('dark');
   return store;
 }
@@ -120,6 +132,7 @@ void main() {
         'recents',
         'custom_foods',
         'recipes',
+        'fasts',
       ]) {
         expect(file[key], isNotEmpty, reason: key);
       }
@@ -144,6 +157,7 @@ void main() {
           'lunch': {'enabled': true, 'hour': 12, 'minute': 20},
           'dinner': {'enabled': false, 'hour': 19, 'minute': 0},
         },
+        'fasting': {'enabled': true, 'goal_hours': 16, 'notify': true},
       });
     });
 
@@ -232,6 +246,14 @@ void main() {
           'recipes': [
             {'id': 'r1'},
           ],
+          'fasts': [
+            {
+              'start': '2026-05-01T19:00:00.000Z',
+              'end': '2026-05-02T09:00:00.000Z',
+              'goal_hours': 14,
+            },
+            {'start': '2026-05-03T19:00:00.000Z', 'goal_hours': 400},
+          ],
           'streak': [1, 2],
           'water': {'day': 'yesterday', 'glasses': -4},
           'settings': {
@@ -247,11 +269,13 @@ void main() {
             'water': {'enabled': true, 'goal': 900},
             'reminder': {'enabled': true, 'hour': 26, 'minute': 0},
             'meal_reminders': ['lunch'],
+            'fasting': 'often',
           },
         }),
       );
       expect(read.entries.map((e) => e.id), ['e1']);
-      expect(read.unreadable, 4);
+      expect(read.fasts, hasLength(1));
+      expect(read.unreadable, 5);
       expect(read.streak, 0);
       expect(read.waterDay, isNull);
       expect(read.waterGlasses, 0);
@@ -264,13 +288,16 @@ void main() {
         s.water,
         s.reminder,
         s.mealReminders,
+        s.fasting,
       ], everyElement(isNull));
     });
 
-    test('with numbers and days that cannot be kept leaves those out', () async {
-      String item(FoodEntry e) => jsonEncode(e.toJson());
-      final endless = item(_entry('e2', _daysAgo(1), grams: 777));
-      final read = Backup.decode('''
+    test(
+      'with numbers and days that cannot be kept leaves those out',
+      () async {
+        String item(FoodEntry e) => jsonEncode(e.toJson());
+        final endless = item(_entry('e2', _daysAgo(1), grams: 777));
+        final read = Backup.decode('''
 {
   "food_entries": [
     ${item(_entry('e1', _daysAgo(1)))},
@@ -289,18 +316,19 @@ void main() {
       "activityLevel": "light", "weightGoal": "lose"}
   }
 }''');
-      expect(read.entries.map((e) => e.id), ['e1']);
-      expect(read.recipes, isEmpty);
-      expect(read.weightLog, isEmpty);
-      expect(read.settings!.profile, isNull);
-      expect(read.unreadable, 5);
+        expect(read.entries.map((e) => e.id), ['e1']);
+        expect(read.recipes, isEmpty);
+        expect(read.weightLog, isEmpty);
+        expect(read.settings!.profile, isNull);
+        expect(read.unreadable, 5);
 
-      // What is left can be kept, and written again.
-      final phone = await _phone();
-      await phone.restore(read);
-      expect(phone.streak, 1);
-      expect(Backup.decode(phone.backup().encode()).unreadable, 0);
-    });
+        // What is left can be kept, and written again.
+        final phone = await _phone();
+        await phone.restore(read);
+        expect(phone.streak, 1);
+        expect(Backup.decode(phone.backup().encode()).unreadable, 0);
+      },
+    );
 
     test('with a recipe of 0 servings gives one of 1', () {
       final read = Recipe.fromJson({
@@ -359,6 +387,24 @@ void main() {
       );
       expect(phone.allEntries, hasLength(2));
       expect(phone.todayEntries.single.servingGrams, 80);
+    });
+
+    test('a fast that overlaps one of the phone is left out', () async {
+      DateTime at(int hoursAgo) =>
+          DateTime.now().subtract(Duration(hours: hoursAgo));
+      Fast fast(int from, [int? to]) =>
+          Fast(start: at(from), end: to == null ? null : at(to), goalHours: 14);
+      final phone = await _phone();
+      await phone.addFast(fast(60, 46));
+      await phone.startFast(at(5));
+      await phone.restore(
+        Backup(
+          // Overlaps, fits, was still going on, was going on for ages.
+          fasts: [fast(70, 58), fast(90, 75), fast(4), fast(200)],
+        ),
+      );
+      expect(phone.pastFasts, hasLength(2));
+      expect(phone.runningFast!.start, isNot(at(4)));
     });
 
     test('a weight from Health is not added a second time', () async {

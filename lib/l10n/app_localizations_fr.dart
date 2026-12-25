@@ -1520,7 +1520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nutrientsKnown(int known, int total) {
-    return 'Indiqué pour $known aliments sur $total. Le total réel peut être plus élevé.';
+    return 'Indiqué pour $known sur $total aliments. Le total réel peut être plus élevé.';
   }
 
   @override
@@ -1595,4 +1595,126 @@ class AppLocalizationsFr extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal : heure';
   }
+
+  @override
+  String get fastingTitle => 'Jeûne';
+
+  @override
+  String get fastingSub =>
+      'Un minuteur pour les heures entre le dîner et le repas suivant.';
+
+  @override
+  String get fastingShow => 'Afficher le minuteur de jeûne';
+
+  @override
+  String get fastingShowSub => 'Une carte sur l\'écran Aujourd\'hui';
+
+  @override
+  String get fastingNoteTitle => 'Le jeûne ne convient pas à tout le monde';
+
+  @override
+  String get fastingNote =>
+      'Ne jeûnez pas si vous êtes enceinte, si vous allaitez ou si vous avez ou avez eu un trouble alimentaire. En cas de diabète, d\'une autre maladie ou de traitement régulier, parlez-en d\'abord à votre médecin. Arrêtez si vous ne vous sentez pas bien.';
+
+  @override
+  String get fastingTurnOn => 'Activer';
+
+  @override
+  String get fastingForAdults =>
+      'Le minuteur de jeûne est réservé aux personnes de 18 ans et plus.';
+
+  @override
+  String get fastingUnderweight =>
+      'Votre poids est inférieur à la zone saine pour votre taille, le minuteur de jeûne reste donc désactivé.';
+
+  @override
+  String get fastingNotify => 'Me prévenir quand mon objectif est atteint';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get fastStart => 'Commencer le jeûne';
+
+  @override
+  String get fastEnd => 'Terminer le jeûne';
+
+  @override
+  String get fastStartedEarlier => 'J\'ai commencé plus tôt';
+
+  @override
+  String get fastEndedEarlier => 'J\'ai mangé plus tôt';
+
+  @override
+  String get fastStarted => 'Début';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Objectif : $hours, jusqu\'à $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Objectif de $hours atteint. Mangez quand vous voulez.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Dernière fois : $length';
+  }
+
+  @override
+  String get fastRecent => 'Vos derniers jeûnes';
+
+  @override
+  String fastSaved(String length) {
+    return 'Enregistré : $length';
+  }
+
+  @override
+  String get fastTooShort =>
+      'Arrêté. Moins d\'une heure n\'est pas enregistré.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'En cours depuis : $day. Quand avez-vous remangé ?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Vous avez enregistré un aliment à $time.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Terminer à $time';
+  }
+
+  @override
+  String get fastGoOn => 'Je jeûne encore';
+
+  @override
+  String get fastNotYet => 'Cette heure n\'est pas encore passée.';
+
+  @override
+  String get fastOverlap => 'Votre dernier jeûne était encore en cours.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Vous avez jeûné $hours';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Objectif atteint. Mangez quand vous voulez, puis terminez le jeûne dans l\'app.';
+
+  @override
+  String get fastDeleted => 'Jeûne supprimé';
 }

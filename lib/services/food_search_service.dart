@@ -120,7 +120,8 @@ class FoodSearchService {
     } catch (e) {
       debugPrint('FoodSearchService: barcode cache read failed ($e)');
     }
-    if (hit != null && hit.hasKnownCalories && hit.facts != null) return hit;
+    final usable = hit != null && hit.hasKnownCalories;
+    if (usable && hit.facts != null) return hit;
 
     final FoodItem? item;
     try {
@@ -136,8 +137,10 @@ class FoodSearchService {
       } catch (e) {
         debugPrint('FoodSearchService: barcode cache write failed ($e)');
       }
+      return item;
     }
-    return item;
+    // Taken out of the database, or emptied: the earlier scan still counts.
+    return usable ? hit : item;
   }
 
   /// The facts of [item], for one saved before the app read them. Null when
