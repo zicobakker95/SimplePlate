@@ -1,0 +1,7 @@
+/* Permission prompts, localized. Keep in sync with Info.plist. */
+
+"NSCameraUsageDescription" = "PlateSimple 需要使用相機來掃描食品條碼。";
+"NSPhotoLibraryAddUsageDescription" = "當你分享每日卡片並選擇儲存影像時，PlateSimple 會將卡片存到你的照片圖庫。";
+"NSHealthShareUsageDescription" = "PlateSimple 會讀取你的活動卡路里、步數和體重，在你的飲食旁顯示淨卡路里，並將體重計的讀數加入你的體重紀錄。";
+"NSHealthUpdateUsageDescription" = "PlateSimple 可以將你記錄的卡路里、營養素和體重寫入「健康」App，讓所有健康資料集中在一處。";
+"NSUserTrackingUsageDescription" = "PlateSimple 會用此權限為你顯示更相關的廣告，讓 App 維持免費。你的飲食紀錄絕不會用於廣告。";
