@@ -267,12 +267,25 @@ void main() {
     final report = month([
       _log(ago(1), 500, facts: const NutrientFacts(fiber: 12, salt: 1)),
       _log(ago(2), 500, facts: const NutrientFacts(fiber: 18)),
-      _log(ago(3), 500),
+      _log(ago(2), 500, hour: 18),
     ]);
     final fiber = report.nutrients[Nutrient.fiber]!;
-    expect(fiber.grams, 10);
+    expect(fiber.grams, 15);
     expect(fiber.known, 2);
     expect(fiber.foods, 3);
+    expect(report.nutrients[Nutrient.salt]!.grams, 1);
     expect(report.nutrients[Nutrient.sugar]!.isUnknown, isTrue);
+  });
+
+  test('days from before the app kept nutrients do not lower them', () {
+    final report = month([
+      for (var i = 11; i <= 30; i++) _log(ago(i), 2000),
+      for (var i = 1; i <= 10; i++)
+        _log(ago(i), 2000, facts: const NutrientFacts(fiber: 20)),
+    ]);
+    expect(report.days, 30);
+    expect(report.nutrients[Nutrient.fiber]!.grams, 20);
+    expect(report.nutrients[Nutrient.fiber]!.known, 10);
+    expect(report.nutrients[Nutrient.fiber]!.foods, 30);
   });
 }

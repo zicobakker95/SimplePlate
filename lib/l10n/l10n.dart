@@ -89,6 +89,16 @@ String dateLocaleOf(BuildContext context) {
   return l.toString();
 }
 
+/// The day a week starts on, 0 being Sunday.
+///
+/// Not [MaterialLocalizations.firstDayOfWeekIndex]: that says Monday for
+/// Traditional Chinese without a country, and Taiwan and Hong Kong start on
+/// Sunday.
+int firstWeekdayOf(BuildContext context) {
+  final symbols = DateFormat.E(dateLocaleOf(context)).dateSymbols;
+  return (symbols.FIRSTDAYOFWEEK + 1) % 7;
+}
+
 /// "Today", "Yesterday" or a short date such as "Wed, Dec 23".
 String dayLabelOf(BuildContext context, DateTime day) {
   final now = DateTime.now();

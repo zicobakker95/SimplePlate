@@ -1769,7 +1769,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reportByWeekday => 'Nach Wochentag';
 
   @override
-  String get reportFoods => 'Am häufigsten eingetragen';
+  String get reportFoods => 'Am häufigsten erfasst';
 
   @override
   String get reportNote =>

@@ -506,7 +506,7 @@
   "reportOnGoal": "Tage nahe an deinem Ziel von {goal} kcal",
   "reportByMeal": "Nach Mahlzeit",
   "reportByWeekday": "Nach Wochentag",
-  "reportFoods": "Am häufigsten eingetragen",
+  "reportFoods": "Am häufigsten erfasst",
   "reportNote": "Heute ist noch nicht vorbei und zählt deshalb nicht mit. Tage ohne Einträge bleiben außen vor.",
   "reportEmptyTitle": "Noch zu wenige Tage",
   "reportEmptyBody": "Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt.",
