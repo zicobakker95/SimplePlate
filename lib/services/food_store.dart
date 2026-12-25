@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:in_app_review/in_app_review.dart';
@@ -9,6 +10,7 @@ import '../models/food_entry.dart';
 import '../models/food_item.dart';
 import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
+import '../models/serving_unit.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../utils/weight_math.dart';
@@ -34,13 +36,9 @@ class FoodStore extends ChangeNotifier {
     _streak = _storage.streak;
     _lastLoggedDate = _storage.lastLoggedDate;
 
-    // Water — reset if stored date != today
-    final todayKey = _dayKey(DateTime.now());
-    if (_storage.waterDate == todayKey) {
-      _waterGlasses = _storage.waterGlasses;
-    } else {
-      _waterGlasses = 0;
-    }
+    _waterDay = _storage.waterDate;
+    _waterGlasses = _storage.waterGlasses;
+    _shownDay = _dayKey(DateTime.now());
   }
 
   final StorageService _storage;
@@ -60,6 +58,12 @@ class FoodStore extends ChangeNotifier {
   String? _lastLoggedDate;
   int _waterGlasses = 0;
 
+  /// The day [_waterGlasses] was counted on. On any other day the count is 0.
+  String? _waterDay;
+
+  /// The day the app last showed, to notice midnight. See [checkNewDay].
+  late String _shownDay;
+
   /// How many distinct foods the search screen remembers. Thirty covers a
   /// couple of weeks of real eating for most people, which is what "the
   /// thing I had on Tuesday" needs.
@@ -76,8 +80,19 @@ class FoodStore extends ChangeNotifier {
   List<ActivityEntry> get activities => List.unmodifiable(_activities);
   List<Recipe> get recipes => List.unmodifiable(_recipes);
   UserProfile? get userProfile => _userProfile;
-  int get streak => _streak;
-  int get waterGlasses => _waterGlasses;
+
+  /// Days in a row with something logged. Over once a whole day was missed,
+  /// even before the next log says so.
+  int get streak {
+    final now = DateTime.now();
+    return _lastLoggedDate == _dayKey(now) ||
+            _lastLoggedDate == _dayKey(_dayBefore(now))
+        ? _streak
+        : 0;
+  }
+
+  int get waterGlasses =>
+      _waterDay == _dayKey(DateTime.now()) ? _waterGlasses : 0;
   bool get waterEnabled => _storage.waterEnabled;
   int get waterGoal => _storage.waterGoal;
   bool get reminderEnabled => _storage.reminderEnabled;
@@ -112,6 +127,99 @@ class FoodStore extends ChangeNotifier {
 
   /// Today's entries.
   List<FoodEntry> get todayEntries => entriesForDay(DateTime.now());
+
+  List<FoodEntry> get yesterdayEntries =>
+      entriesForDay(_dayBefore(DateTime.now()));
+
+  // --- What someone usually eats ---
+
+  /// How far back [usualsFor] looks, and how fast an old habit fades: an
+  /// entry counts half as much for every [_usualHalfLifeDays] it is old.
+  static const _usualDays = 60;
+  static const _usualHalfLifeDays = 14;
+
+  /// Which entries count as the same food. Every quick add has an id of its
+  /// own, so those are recognised by what was typed.
+  static String _foodKey(String id, String name, double caloriesPer100) =>
+      id.startsWith('quick-')
+          ? 'quick-$name-${caloriesPer100.round()}'
+          : id;
+
+  static String _entryKey(FoodEntry e) =>
+      _foodKey(e.foodItemId, e.foodName, e.caloriesPer100);
+
+  static String _itemKey(FoodItem i) =>
+      _foodKey(i.id, i.name, i.caloriesPer100);
+
+  /// The foods most often logged for [meal], the recent ones weighing most.
+  List<FoodItem> usualsFor(MealType meal, {int limit = 8}) {
+    final now = DateTime.now();
+    final score = <String, double>{};
+    final newest = <String, FoodEntry>{};
+    for (final e in _allEntries) {
+      if (e.meal != meal) continue;
+      final age = now.difference(e.loggedAt).inHours / 24;
+      if (age > _usualDays) continue;
+      final key = _entryKey(e);
+      final weight = math.pow(0.5, math.max(age, 0) / _usualHalfLifeDays);
+      score[key] = (score[key] ?? 0) + weight;
+      final seen = newest[key];
+      if (seen == null || !e.loggedAt.isBefore(seen.loggedAt)) newest[key] = e;
+    }
+    final keys = score.keys.toList()
+      ..sort((a, b) => score[b]!.compareTo(score[a]!));
+    return [for (final k in keys.take(limit)) _itemOf(newest[k]!)];
+  }
+
+  /// [recents] without the foods in [shown], quick adds with the same name
+  /// and calories only once.
+  List<FoodItem> recentsExcept(Iterable<FoodItem> shown) {
+    final seen = {for (final i in shown) _itemKey(i)};
+    return [
+      for (final r in _recents)
+        if (seen.add(_itemKey(r))) r,
+    ];
+  }
+
+  /// The food behind [e] as it is now: a recipe or custom food that was
+  /// edited since comes back with its new values. One that is gone is
+  /// rebuilt from what the entry remembers.
+  FoodItem _itemOf(FoodEntry e) {
+    for (final r in _recipes) {
+      if ('recipe-${r.id}' == e.foodItemId) return r.toFoodItem();
+    }
+    for (final i in [..._customFoods, ..._recents, ..._favourites]) {
+      if (i.id == e.foodItemId) return i;
+    }
+    return FoodItem(
+      id: e.foodItemId,
+      name: e.foodName,
+      brand: e.foodBrand,
+      caloriesPer100: e.caloriesPer100,
+      proteinPer100: e.proteinPer100,
+      carbsPer100: e.carbsPer100,
+      fatPer100: e.fatPer100,
+      servingSizeGrams: e.servingSizeGrams,
+    );
+  }
+
+  /// The amount to offer for [item]: what it was logged with last time, or a
+  /// first guess (one serving, else 100 g) for a food that is new.
+  FoodAmount amountFor(FoodItem item) {
+    final key = _itemKey(item);
+    FoodEntry? last;
+    for (final e in _allEntries) {
+      if (_entryKey(e) != key) continue;
+      if (last == null || !e.loggedAt.isBefore(last.loggedAt)) last = e;
+    }
+    if (last == null || last.servingGrams <= 0) {
+      return FoodAmount.initial(item.servingSizeGrams);
+    }
+    // The food may have lost its serving size since; the grams still hold.
+    return last.unit == ServingUnit.serving && !item.hasServingSize
+        ? FoodAmount(last.servingGrams, ServingUnit.grams)
+        : last.amount;
+  }
 
   /// Sorted unique dates that have at least one entry (for history).
   List<DateTime> get loggedDates {
@@ -174,15 +282,17 @@ class FoodStore extends ChangeNotifier {
   // --- Mutators ---
   /// Logs [item] at [grams] into [meal].
   ///
-  /// [at] back-dates the entry; it defaults to now. Nothing in the UI passes
-  /// it yet, but an entry that cannot be given a date can only ever be logged
-  /// for today, which is also why seeding history was impossible.
+  /// [at] back-dates the entry; it defaults to now. [unit] is how the amount
+  /// was typed, remembered for next time. Returns the new entry, so the
+  /// caller can offer to undo it.
   ///
   /// [promptReview] false keeps the store-review prompt off this log; the
   /// food detail screen passes false when an interstitial is about to show
   /// on the same tap. The prompt never delays or breaks the log itself.
-  Future<void> logFood(FoodItem item, double grams, MealType meal,
-      {DateTime? at, bool promptReview = true}) async {
+  Future<FoodEntry> logFood(FoodItem item, double grams, MealType meal,
+      {DateTime? at,
+      ServingUnit unit = ServingUnit.grams,
+      bool promptReview = true}) async {
     // Logging food is the whole point of the app, so this is the activation
     // signal the ad campaigns should optimise toward — an install that never
     // logs anything is not a user. Read before the entry is appended.
@@ -204,6 +314,7 @@ class FoodStore extends ChangeNotifier {
       // edited or deleted later, and a past entry must keep meaning what it
       // meant on the day it was logged.
       servingSizeGrams: item.servingSizeGrams,
+      unit: unit,
     );
     _allEntries = [..._allEntries, entry];
     await _storage.saveEntries(_allEntries);
@@ -216,9 +327,9 @@ class FoodStore extends ChangeNotifier {
     await _storage.saveRecents(_recents);
 
     // Update streak.
-    await _updateStreak();
+    await _updateStreak(entry.loggedAt);
 
-    _pushWidgetTotals();
+    _pushDays([entry.loggedAt]);
 
     AnalyticsService.instance.logEvent('food_logged', {
       'meal': meal.name,
@@ -239,13 +350,33 @@ class FoodStore extends ChangeNotifier {
     // threw (a platform failure in the review plugin) logFood failed after
     // the save, so the user tapped again and logged the same food twice.
     if (promptReview) unawaited(_maybeRequestReview());
+    return entry;
+  }
+
+  /// Sends the diary of [days] on to where it is mirrored: the home screen
+  /// widget, which only knows today, and Health, which gets every day that
+  /// changed. Called after any change to the entries.
+  void _pushDays(Iterable<DateTime> days) {
+    _pushWidgetTotals();
+    if (!_storage.healthSyncEnabled) return;
+    final sent = <String>{};
+    for (final d in days) {
+      if (!sent.add(_dayKey(d))) continue;
+      HealthSyncService.instance.onDayChanged(d, entriesForDay(d));
+    }
+  }
+
+  /// The app came back to the front. When midnight passed in the meantime,
+  /// everything that says "today" has to move on.
+  void checkNewDay() {
+    final day = _dayKey(DateTime.now());
+    if (day == _shownDay) return;
+    _shownDay = day;
+    _pushWidgetTotals();
+    notifyListeners();
   }
 
   /// Mirrors today's totals onto the home screen widget.
-  ///
-  /// Called after any mutation that can change today's numbers — logging,
-  /// editing a serving or deleting an entry — so the widget never shows a
-  /// stale total after the user corrects a past mistake.
   void _pushWidgetTotals() {
     unawaited(WidgetService.instance.updateCalories(
       calories: todayCalories(),
@@ -254,35 +385,33 @@ class FoodStore extends ChangeNotifier {
       carbs: todayCarbs(),
       fat: todayFat(),
     ));
-    _pushHealthTotals();
   }
 
-  Future<void> deleteEntry(String entryId) async {
-    _allEntries = _allEntries.where((e) => e.id != entryId).toList();
+  Future<void> deleteEntry(String entryId) => deleteEntries({entryId});
+
+  Future<void> deleteEntries(Set<String> ids) async {
+    final days = [
+      for (final e in _allEntries)
+        if (ids.contains(e.id)) e.loggedAt,
+    ];
+    if (days.isEmpty) return;
+    _allEntries = _allEntries.where((e) => !ids.contains(e.id)).toList();
     await _storage.saveEntries(_allEntries);
-    _pushWidgetTotals();
+    _pushDays(days);
     notifyListeners();
   }
 
-  Future<void> updateEntryServing(String entryId, double newGrams) async {
-    _allEntries = _allEntries.map((e) {
-      if (e.id != entryId) return e;
-      return FoodEntry(
-        id: e.id,
-        foodItemId: e.foodItemId,
-        foodName: e.foodName,
-        foodBrand: e.foodBrand,
-        servingGrams: newGrams,
-        caloriesPer100: e.caloriesPer100,
-        proteinPer100: e.proteinPer100,
-        carbsPer100: e.carbsPer100,
-        fatPer100: e.fatPer100,
-        meal: e.meal,
-        loggedAt: e.loggedAt,
-      );
-    }).toList();
+  /// Corrects an entry: its amount, and optionally the unit that amount was
+  /// typed in or the meal it belongs to. Everything else about it stays.
+  Future<void> updateEntryServing(String entryId, double newGrams,
+      {ServingUnit? unit, MealType? meal}) async {
+    final idx = _allEntries.indexWhere((e) => e.id == entryId);
+    if (idx < 0) return;
+    final updated = _allEntries[idx]
+        .copyWith(servingGrams: newGrams, unit: unit, meal: meal);
+    _allEntries = [..._allEntries]..[idx] = updated;
     await _storage.saveEntries(_allEntries);
-    _pushWidgetTotals();
+    _pushDays([updated.loggedAt]);
     notifyListeners();
   }
 
@@ -300,21 +429,17 @@ class FoodStore extends ChangeNotifier {
   bool isFavourite(String foodId) => _favourites.any((f) => f.id == foodId);
 
   // --- Water intake ---
-  Future<void> addWater() async {
-    _waterGlasses += 1;
-    await _storage.setWater(_dayKey(DateTime.now()), _waterGlasses);
-    notifyListeners();
-  }
+  Future<void> addWater() => _setWater(waterGlasses + 1);
 
-  Future<void> removeWater() async {
-    if (_waterGlasses > 0) _waterGlasses -= 1;
-    await _storage.setWater(_dayKey(DateTime.now()), _waterGlasses);
-    notifyListeners();
-  }
+  Future<void> removeWater() => _setWater(math.max(0, waterGlasses - 1));
 
-  Future<void> resetWater() async {
-    _waterGlasses = 0;
-    await _storage.setWater(_dayKey(DateTime.now()), 0);
+  Future<void> resetWater() => _setWater(0);
+
+  Future<void> _setWater(int glasses) async {
+    final day = _dayKey(DateTime.now());
+    _waterDay = day;
+    _waterGlasses = glasses;
+    await _storage.setWater(day, glasses);
     notifyListeners();
   }
 
@@ -324,41 +449,37 @@ class FoodStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Copy yesterday ---
-  Future<int> copyYesterdayEntries() async {
-    final yesterday =
-        DateTime.now().subtract(const Duration(days: 1));
-    final src = entriesForDay(yesterday);
-    if (src.isEmpty) return 0;
-
-    final now = DateTime.now();
-    final newEntries = src.map((e) => FoodEntry(
+  // --- Copying ---
+  /// Copies [source] to the day of [to] (default: today), each entry at the
+  /// hour it had, and returns the copies so the caller can offer to undo.
+  Future<List<FoodEntry>> copyEntries(Iterable<FoodEntry> source,
+      {DateTime? to}) async {
+    final day = to ?? DateTime.now();
+    final copies = [
+      for (final e in source)
+        e.copyWith(
           id: _uuid.v4(),
-          foodItemId: e.foodItemId,
-          foodName: e.foodName,
-          foodBrand: e.foodBrand,
-          servingGrams: e.servingGrams,
-          caloriesPer100: e.caloriesPer100,
-          proteinPer100: e.proteinPer100,
-          carbsPer100: e.carbsPer100,
-          fatPer100: e.fatPer100,
-          meal: e.meal,
-          loggedAt: DateTime(
-              now.year, now.month, now.day,
-              e.loggedAt.hour, e.loggedAt.minute),
-        )).toList();
+          loggedAt: DateTime(day.year, day.month, day.day, e.loggedAt.hour,
+              e.loggedAt.minute),
+        ),
+    ];
+    if (copies.isEmpty) return const [];
 
-    _allEntries = [..._allEntries, ...newEntries];
+    _allEntries = [..._allEntries, ...copies];
     await _storage.saveEntries(_allEntries);
-    await _updateStreak();
-    _pushWidgetTotals();
+    await _updateStreak(day);
+    _pushDays([day]);
     notifyListeners();
-    return newEntries.length;
+    return copies;
   }
+
+  Future<int> copyYesterdayEntries() async =>
+      (await copyEntries(yesterdayEntries)).length;
 
   Future<void> saveGoals(NutritionGoals goals) async {
     _goals = goals;
     await _storage.saveGoals(goals);
+    _pushWidgetTotals();
     notifyListeners();
   }
 
@@ -457,12 +578,12 @@ class FoodStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<int> logRecipe(Recipe recipe, int servingCount, MealType meal,
-      {bool promptReview = true}) async {
-    final item = recipe.toFoodItem();
-    final grams = recipe.gramsPerServing * servingCount;
-    await logFood(item, grams, meal, promptReview: promptReview);
-    return servingCount;
+  Future<FoodEntry> logRecipe(
+      Recipe recipe, double servingCount, MealType meal,
+      {DateTime? at, bool promptReview = true}) {
+    return logFood(recipe.toFoodItem(), recipe.gramsPerServing * servingCount,
+        meal,
+        at: at, unit: ServingUnit.serving, promptReview: promptReview);
   }
 
   // --- User profile ---
@@ -485,7 +606,7 @@ class FoodStore extends ChangeNotifier {
   /// Never throws: see [logFood].
   Future<void> _maybeRequestReview() async {
     try {
-      if (_streak < 3) return;
+      if (streak < 3) return;
 
       final lastRaw = _storage.lastReviewDate;
       if (lastRaw != null) {
@@ -516,22 +637,43 @@ class FoodStore extends ChangeNotifier {
   String _dayKey(DateTime dt) =>
       '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
 
-  Future<void> _updateStreak() async {
-    final todayKey = _dayKey(DateTime.now());
-    if (_lastLoggedDate == todayKey) return; // Already counted today.
+  static DateTime _dayBefore(DateTime d) =>
+      DateTime(d.year, d.month, d.day - 1);
 
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final yKey = _dayKey(yesterday);
+  /// Counts [day] towards the streak after something was logged on it.
+  ///
+  /// Logging today extends or restarts the streak. Filling in an earlier day
+  /// can only repair it: the unbroken run of logged days up to today (or
+  /// yesterday, while today is still empty) replaces the streak when it is
+  /// longer, and never shortens one.
+  Future<void> _updateStreak(DateTime day) async {
+    final now = DateTime.now();
+    final todayKey = _dayKey(now);
+    final yKey = _dayKey(_dayBefore(now));
+    var count = streak;
+    var last = _lastLoggedDate;
 
-    if (_lastLoggedDate == yKey) {
-      _streak += 1;
-    } else if (_lastLoggedDate == null ||
-        _lastLoggedDate != yKey) {
-      _streak = 1; // Reset — missed a day.
+    if (_dayKey(day) == todayKey && last != todayKey) {
+      count = last == yKey ? count + 1 : 1; // Reset — missed a day.
+      last = todayKey;
     }
 
-    _lastLoggedDate = todayKey;
-    await _storage.setStreak(_streak);
-    await _storage.setLastLoggedDate(todayKey);
+    final logged = {for (final e in _allEntries) _dayKey(e.loggedAt)};
+    final end = logged.contains(todayKey) ? now : _dayBefore(now);
+    var run = 0;
+    for (var d = end; logged.contains(_dayKey(d)); d = _dayBefore(d)) {
+      run++;
+    }
+    if (run > count) {
+      count = run;
+      last = _dayKey(end);
+    }
+
+    if (count == _streak && last == _lastLoggedDate) return;
+    if (last == null || count == 0) return;
+    _streak = count;
+    _lastLoggedDate = last;
+    await _storage.setStreak(count);
+    await _storage.setLastLoggedDate(last);
   }
 }
