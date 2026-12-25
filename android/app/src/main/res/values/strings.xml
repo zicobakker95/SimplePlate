@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PlateSimple</string>
-    <string name="widget_description">Shows today\'s calorie progress.</string>
+    <string name="app_name" translatable="false">PlateSimple</string>
+    <!-- The home screen widget; the same words as on Today (lib/l10n). -->
+    <string name="widget_description">See what is left of today\'s calories and log food with one tap.</string>
+    <string name="widget_eaten">kcal eaten</string>
+    <string name="widget_net">net kcal</string>
+    <string name="widget_left">%1$d left</string>
+    <string name="widget_over">%1$d over</string>
+    <string name="widget_log">Log food</string>
 </resources>

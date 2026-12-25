@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/food_store.dart';
+import '../../services/widget_service.dart';
 import '../../ui/kit.dart';
+import '../../utils/meal_time.dart';
 import '../../widgets/ad_banner.dart';
 import '../goals/goals_screen.dart';
 import '../history/history_screen.dart';
+import '../log/add_food_screen.dart';
 import 'today_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -25,17 +30,39 @@ class _HomeShellState extends State<HomeShell> {
   /// day, not yesterday's food as today's.
   late final AppLifecycleListener _lifecycle;
 
+  /// The home screen widget's "log food" button, and the screen it opened.
+  late final StreamSubscription<Uri?> _widgetTaps;
+  Route<void>? _fromWidget;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () => context.read<FoodStore>().checkNewDay(),
     );
+    _widgetTaps = WidgetService.instance.listen(_logFromWidget);
+  }
+
+  void _logFromWidget() {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    // Still open from the last tap: back to it instead of a second one.
+    final open = _fromWidget;
+    if (open != null && open.isActive) {
+      navigator.popUntil((route) => route == open);
+      return;
+    }
+    navigator.push(
+      _fromWidget = MaterialPageRoute(
+        builder: (_) => AddFoodScreen(defaultMeal: mealForTime(DateTime.now())),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _widgetTaps.cancel();
     super.dispose();
   }
 

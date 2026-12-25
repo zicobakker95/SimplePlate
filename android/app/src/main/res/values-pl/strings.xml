@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Zobacz, ile kalorii zostało na dziś, i dodaj jedzenie jednym dotknięciem.</string>
+    <string name="widget_eaten">kcal zjedzone</string>
+    <string name="widget_net">kcal netto</string>
+    <string name="widget_left">zostało %1$d</string>
+    <string name="widget_over">%1$d ponad cel</string>
+    <string name="widget_log">Dodaj jedzenie</string>
+</resources>

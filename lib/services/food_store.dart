@@ -39,6 +39,9 @@ class FoodStore extends ChangeNotifier {
     _waterDay = _storage.waterDate;
     _waterGlasses = _storage.waterGlasses;
     _shownDay = _dayKey(DateTime.now());
+
+    // An update of the app may have changed what the widget reads.
+    _pushWidgetTotals();
   }
 
   final StorageService _storage;
@@ -378,13 +381,12 @@ class FoodStore extends ChangeNotifier {
 
   /// Mirrors today's totals onto the home screen widget.
   void _pushWidgetTotals() {
-    unawaited(WidgetService.instance.updateCalories(
-      calories: todayCalories(),
-      goalCalories: _goals.dailyCalories,
-      protein: todayProtein(),
-      carbs: todayCarbs(),
-      fat: todayFat(),
-    ));
+    unawaited(WidgetService.instance.update(WidgetDay(
+      day: DateTime.now(),
+      eaten: todayCalories(),
+      burned: todayBurned(),
+      goal: _goals.dailyCalories,
+    )));
   }
 
   Future<void> deleteEntry(String entryId) => deleteEntries({entryId});
@@ -495,12 +497,14 @@ class FoodStore extends ChangeNotifier {
   Future<void> logActivity(ActivityEntry entry) async {
     _activities = [..._activities, entry];
     await _storage.saveActivities(_activities);
+    _pushWidgetTotals();
     notifyListeners();
   }
 
   Future<void> deleteActivity(String id) async {
     _activities = _activities.where((a) => a.id != id).toList();
     await _storage.saveActivities(_activities);
+    _pushWidgetTotals();
     notifyListeners();
   }
 

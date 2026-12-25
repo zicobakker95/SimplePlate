@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Mira cuántas calorías te quedan hoy y registra comida con un toque.</string>
+    <string name="widget_eaten">kcal consumidas</string>
+    <string name="widget_net">kcal netas</string>
+    <string name="widget_left">%1$d restantes</string>
+    <string name="widget_over">%1$d de más</string>
+    <string name="widget_log">Registrar comida</string>
+</resources>
