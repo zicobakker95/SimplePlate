@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
+import '../platform_caps.dart';
 import '../services/backup.dart';
 import '../services/food_store.dart';
 import '../services/notification_service.dart';
@@ -141,6 +142,8 @@ class _RestoreSheetState extends State<_RestoreSheet> {
   late final Backup _added = widget.backup.newFor(widget.phone);
   bool _withSettings = true;
 
+  double get _badge => Pt.desk(40, 32);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -201,9 +204,12 @@ class _RestoreSheetState extends State<_RestoreSheet> {
       ])
         if (total > 0)
           PtTile(
-            leading: IconBadge(icon, color: color),
+            leading: IconBadge(icon, color: color, size: _badge),
             title: title,
             titleMaxLines: 3,
+            padding: PlatformCaps.desktop
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 4)
+                : null,
             trailing: added > 0
                 ? Text(
                     '+${number.format(added)}',
@@ -218,6 +224,23 @@ class _RestoreSheetState extends State<_RestoreSheet> {
     ];
     final settings = all.settings != null && _withSettings;
     final useful = !_added.isEmpty || settings;
+    final restore = PtButton(
+      key: const Key('restore_confirm'),
+      label: l10n.restoreButton,
+      icon: Icons.settings_backup_restore_rounded,
+      expand: true,
+      onPressed: useful
+          ? () => Navigator.of(
+              context,
+            ).pop(all.newFor(widget.phone, settings: settings))
+          : null,
+    );
+    final cancel = PtButton(
+      label: l10n.cancel,
+      tone: PlatformCaps.desktop ? PtButtonTone.outline : PtButtonTone.ghost,
+      expand: true,
+      onPressed: () => Navigator.of(context).pop(),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,6 +248,8 @@ class _RestoreSheetState extends State<_RestoreSheet> {
         if (rows.isNotEmpty) ...[
           PtCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
+            color: PlatformCaps.desktop ? p.surfaceAlt : null,
+            shadow: !PlatformCaps.desktop,
             child: Column(children: rows),
           ),
           const SizedBox(height: 10),
@@ -232,10 +257,16 @@ class _RestoreSheetState extends State<_RestoreSheet> {
         if (all.settings != null) ...[
           PtCard(
             padding: EdgeInsets.zero,
+            color: PlatformCaps.desktop ? p.surfaceAlt : null,
+            shadow: !PlatformCaps.desktop,
             child: PtSwitchTile(
               value: _withSettings,
               onChanged: (v) => setState(() => _withSettings = v),
-              leading: IconBadge(Icons.tune_rounded, color: p.water),
+              leading: IconBadge(
+                Icons.tune_rounded,
+                color: p.water,
+                size: _badge,
+              ),
               title: l10n.restoreSettings,
               subtitle: l10n.restoreSettingsSub,
             ),
@@ -259,25 +290,20 @@ class _RestoreSheetState extends State<_RestoreSheet> {
               style: PtText.small(color: p.text, weight: FontWeight.w600),
             ),
           ),
-        const SizedBox(height: 18),
-        PtButton(
-          key: const Key('restore_confirm'),
-          label: l10n.restoreButton,
-          icon: Icons.settings_backup_restore_rounded,
-          expand: true,
-          onPressed: useful
-              ? () => Navigator.of(
-                  context,
-                ).pop(all.newFor(widget.phone, settings: settings))
-              : null,
-        ),
-        const SizedBox(height: 6),
-        PtButton(
-          label: l10n.cancel,
-          tone: PtButtonTone.ghost,
-          expand: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        SizedBox(height: Pt.desk(18, 14)),
+        if (PlatformCaps.desktop)
+          Row(
+            children: [
+              Expanded(child: cancel),
+              const SizedBox(width: 12),
+              Expanded(child: restore),
+            ],
+          )
+        else ...[
+          restore,
+          const SizedBox(height: 6),
+          cancel,
+        ],
       ],
     );
   }

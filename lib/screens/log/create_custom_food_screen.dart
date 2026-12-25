@@ -457,23 +457,13 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        left: false,
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Pt.gutter,
-            8,
-            Pt.gutter,
-            12,
-          ).capped(context),
-          child: PtButton(
-            label: widget.food == null ? l10n.saveAndLog : l10n.save,
-            icon: Icons.check_rounded,
-            expand: true,
-            loading: _saving,
-            onPressed: _saving ? null : _save,
-          ),
+      bottomNavigationBar: PtPageFooter(
+        child: PtButton(
+          label: widget.food == null ? l10n.saveAndLog : l10n.save,
+          icon: Icons.check_rounded,
+          expand: true,
+          loading: _saving,
+          onPressed: _saving ? null : _save,
         ),
       ),
     );

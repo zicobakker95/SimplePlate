@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../platform_caps.dart';
+import '../layout.dart';
 import '../theme/plate_theme.dart';
 import 'default_action.dart';
 import 'pt_button.dart';
@@ -176,6 +177,36 @@ PreferredSizeWidget ptPageBar(
   );
 }
 
+/// The main button that stays put under such a screen.
+class PtPageFooter extends StatelessWidget {
+  const PtPageFooter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    left: false,
+    right: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Pt.gutter,
+        8,
+        Pt.gutter,
+        12,
+      ).capped(context),
+      child: PlatformCaps.desktop
+          ? Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: child,
+              ),
+            )
+          : child,
+    ),
+  );
+}
+
 /// The frame every sheet uses. Exposed for sheets that need their own
 /// scroll controller (draggable sheets).
 class PtSheetFrame extends StatelessWidget {
@@ -235,26 +266,31 @@ class PtSheetFrame extends StatelessWidget {
     );
   }
 
-  /// The title and the cross stay put; the body scrolls under them.
+  /// The title and the cross stay put; the body scrolls under them. Without a
+  /// title the body starts next to the cross and keeps clear of it.
   Widget _dialog(PlatePalette p) {
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, title == null ? 24 : 4, 24, 24),
       child: child,
     );
+    final scroll = scrollable ? SingleChildScrollView(child: body) : body;
+    if (title == null) {
+      return Stack(
+        children: [
+          scroll,
+          const Positioned(top: 18, right: 16, child: PtCloseButton()),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 18, 16, 14),
-          child: title == null
-              ? const Align(
-                  alignment: Alignment.centerRight,
-                  child: PtCloseButton(),
-                )
-              : _DialogHeader(title: title!, subtitle: subtitle),
+          child: _DialogHeader(title: title!, subtitle: subtitle),
         ),
-        Flexible(child: scrollable ? SingleChildScrollView(child: body) : body),
+        Flexible(child: scroll),
       ],
     );
   }

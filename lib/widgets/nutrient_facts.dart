@@ -79,7 +79,7 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: EdgeInsets.symmetric(vertical: Pt.desk(9, 7)),
       child: Row(
         children: [
           Expanded(

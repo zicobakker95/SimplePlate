@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
 import '../models/food_entry.dart';
 import '../models/serving_unit.dart';
+import '../platform_caps.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
 import 'amount_editor.dart';
@@ -17,6 +18,7 @@ import 'nutrient_facts.dart';
 Future<void> showEditEntrySheet(BuildContext context, FoodEntry entry) {
   return showPtSheet<void>(
     context,
+    width: 520,
     builder: (_) => _EditEntrySheet(entry: entry),
   );
 }
@@ -75,8 +77,8 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
         Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: Pt.desk(46, 40),
+              height: Pt.desk(46, 40),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: p.sunken,
@@ -100,6 +102,8 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                 ],
               ),
             ),
+            // The cross of the dialog.
+            if (PlatformCaps.desktop) const SizedBox(width: 40),
           ],
         ),
         const SizedBox(height: 18),
