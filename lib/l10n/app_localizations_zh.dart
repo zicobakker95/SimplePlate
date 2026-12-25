@@ -330,6 +330,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (maintenance)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Your weight is already on the low side, so this goal keeps it steady instead of lowering it.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'You\'re still growing, so this goal covers what you need instead of cutting calories.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1576,6 +1584,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tdeeMaintenance => 'TDEE（維持體重）';
+
+  @override
+  String get tdeeNoteUnderweight => '你的體重已經偏低，因此這個目標會維持體重，而不是減重。';
+
+  @override
+  String get tdeeNoteMinor => '你還在成長階段，因此這個目標會滿足身體所需，而不是減少熱量。';
 
   @override
   String get bmiLabel => 'BMI';

@@ -332,6 +332,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (utrzymanie wagi)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Twoja waga jest już dość niska, więc ten cel pomaga ją utrzymać, a nie obniżyć.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Wciąż rośniesz, więc ten cel pokrywa Twoje zapotrzebowanie, zamiast ograniczać kalorie.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override

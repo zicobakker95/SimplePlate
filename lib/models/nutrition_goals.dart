@@ -19,6 +19,13 @@ class NutritionGoals {
         carbsGrams = 200,
         fatGrams = 65;
 
+  /// Whether these numbers can be a daily target: something to divide by, and
+  /// not a typo with three zeros too many.
+  bool get isPlausible =>
+      dailyCalories > 0 &&
+      dailyCalories <= 20000 &&
+      [proteinGrams, carbsGrams, fatGrams].every((g) => g >= 0 && g <= 5000);
+
   NutritionGoals copyWith({
     int? dailyCalories,
     int? proteinGrams,

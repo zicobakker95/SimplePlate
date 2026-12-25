@@ -100,6 +100,8 @@
   "yourResults": "Seus resultados",
   "bmrLabel": "TMB (taxa metabólica basal)",
   "tdeeMaintenance": "TDEE (manutenção)",
+  "tdeeNoteUnderweight": "Seu peso já está um pouco baixo, então esta meta o mantém estável em vez de reduzi-lo.",
+  "tdeeNoteMinor": "Você ainda está em fase de crescimento, então esta meta cobre o que você precisa em vez de cortar calorias.",
   "bmiLabel": "IMC",
   "suggestedGoals": "Metas sugeridas",
   "applyGoals": "Aplicar estas metas",

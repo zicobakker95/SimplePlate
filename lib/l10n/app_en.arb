@@ -144,6 +144,8 @@
   "yourResults": "Your Results",
   "bmrLabel": "BMR (base metabolic rate)",
   "tdeeMaintenance": "TDEE (maintenance)",
+  "tdeeNoteUnderweight": "Your weight is already on the low side, so this goal keeps it steady instead of lowering it.",
+  "tdeeNoteMinor": "You're still growing, so this goal covers what you need instead of cutting calories.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Suggested goals",
   "applyGoals": "Apply these goals",

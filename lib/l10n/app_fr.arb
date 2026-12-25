@@ -100,6 +100,8 @@
   "yourResults": "Vos résultats",
   "bmrLabel": "MB (métabolisme de base)",
   "tdeeMaintenance": "DEJ (maintien)",
+  "tdeeNoteUnderweight": "Votre poids est déjà plutôt bas : cet objectif le maintient au lieu de le faire baisser.",
+  "tdeeNoteMinor": "Vous êtes encore en pleine croissance : cet objectif couvre vos besoins au lieu de réduire les calories.",
   "bmiLabel": "IMC",
   "suggestedGoals": "Objectifs suggérés",
   "applyGoals": "Appliquer ces objectifs",

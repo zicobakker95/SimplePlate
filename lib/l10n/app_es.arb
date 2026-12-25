@@ -100,6 +100,8 @@
   "yourResults": "Tus resultados",
   "bmrLabel": "TMB (tasa metabólica basal)",
   "tdeeMaintenance": "TDEE (mantenimiento)",
+  "tdeeNoteUnderweight": "Tu peso ya es más bien bajo, así que este objetivo lo mantiene en lugar de reducirlo.",
+  "tdeeNoteMinor": "Todavía estás creciendo, así que este objetivo cubre lo que necesitas en lugar de recortar calorías.",
   "bmiLabel": "IMC",
   "suggestedGoals": "Objetivos sugeridos",
   "applyGoals": "Aplicar estos objetivos",

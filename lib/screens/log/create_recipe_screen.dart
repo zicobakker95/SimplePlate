@@ -7,6 +7,7 @@ import '../../models/food_item.dart';
 import '../../models/recipe.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../utils/number_input.dart';
 import 'add_food_screen.dart';
 
 class CreateRecipeScreen extends StatefulWidget {
@@ -41,7 +42,9 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         r.ingredients.map(
           (i) => _EditableIngredient(
             item: i.item,
-            gramsCtrl: TextEditingController(text: i.grams.round().toString()),
+            gramsCtrl: TextEditingController(
+              text: fieldText(i.grams, decimals: 2),
+            ),
           ),
         ),
       );
@@ -62,7 +65,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   double _sum(double Function(FoodItem) per100) => _ingredients.fold(
     0,
     (s, i) =>
-        s + per100(i.item) * (double.tryParse(i.gramsCtrl.text) ?? 0) / 100,
+        s + per100(i.item) * (i.grams ?? 0) / 100,
   );
 
   double get _totalCalories => _sum((f) => f.caloriesPer100);
@@ -70,7 +73,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   double get _totalCarbs => _sum((f) => f.carbsPer100);
   double get _totalFat => _sum((f) => f.fatPer100);
 
-  int get _servings => int.tryParse(_servingsCtrl.text) ?? 1;
+  int get _servings => parseWhole(_servingsCtrl.text) ?? 1;
 
   void _stepServings(int delta) {
     final next = (_servings + delta).clamp(1, 99);
@@ -111,6 +114,10 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       _warn(context.l10n.addAtLeastOne);
       return;
     }
+    if (_ingredients.any((i) => i.grams == null)) {
+      _warn(context.l10n.enterValidNumber);
+      return;
+    }
 
     final recipe = Recipe(
       id: widget.existing?.id ?? const Uuid().v4(),
@@ -118,12 +125,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       description: _descCtrl.text.trim(),
       servings: _servings.clamp(1, 99),
       ingredients: _ingredients
-          .map(
-            (i) => RecipeIngredient(
-              item: i.item,
-              grams: double.tryParse(i.gramsCtrl.text) ?? 100,
-            ),
-          )
+          .map((i) => RecipeIngredient(item: i.item, grams: i.grams!))
           .toList(),
     );
 
@@ -329,6 +331,13 @@ class _EditableIngredient {
   });
   final FoodItem item;
   final TextEditingController gramsCtrl;
+
+  /// The grams as typed, or null while the field holds no usable number. Both
+  /// the totals on screen and what Save stores come from here.
+  double? get grams {
+    final g = parseDecimal(gramsCtrl.text);
+    return g == null || g > 100000 ? null : g;
+  }
 
   /// Added during this edit, so it pops in.
   final bool isNew;

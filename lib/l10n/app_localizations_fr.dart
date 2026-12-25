@@ -336,6 +336,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tdeeMaintenance => 'DEJ (maintien)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Votre poids est déjà plutôt bas : cet objectif le maintient au lieu de le faire baisser.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Vous êtes encore en pleine croissance : cet objectif couvre vos besoins au lieu de réduire les calories.';
+
+  @override
   String get bmiLabel => 'IMC';
 
   @override

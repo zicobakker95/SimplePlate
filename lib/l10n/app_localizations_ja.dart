@@ -320,6 +320,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE（維持）';
 
   @override
+  String get tdeeNoteUnderweight => '体重がすでに低めなので、減らすのではなく維持する目標にしています。';
+
+  @override
+  String get tdeeNoteMinor => '成長期なので、カロリーを減らさず、必要な量をとる目標にしています。';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override

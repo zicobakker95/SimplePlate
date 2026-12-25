@@ -100,6 +100,8 @@
   "yourResults": "你的結果",
   "bmrLabel": "BMR（基礎代謝率）",
   "tdeeMaintenance": "TDEE（維持體重）",
+  "tdeeNoteUnderweight": "你的體重已經偏低，因此這個目標會維持體重，而不是減重。",
+  "tdeeNoteMinor": "你還在成長階段，因此這個目標會滿足身體所需，而不是減少熱量。",
   "bmiLabel": "BMI",
   "suggestedGoals": "建議目標",
   "applyGoals": "套用這些目標",

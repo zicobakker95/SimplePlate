@@ -331,6 +331,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (onderhoud)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Je gewicht is al aan de lage kant, dus dit doel houdt het op peil in plaats van het te verlagen.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Je bent nog in de groei, dus dit doel geeft je wat je nodig hebt en schrapt geen calorieën.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
