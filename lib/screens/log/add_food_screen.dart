@@ -1229,6 +1229,7 @@ class _LogAgainTile extends StatelessWidget {
         size: 42,
       ),
       title: item.name,
+      titleMaxLines: 3,
       subtitle: subtitle,
       trailing: PtIconButton(
         icon: Icons.add_rounded,
@@ -1260,6 +1261,8 @@ class _FoodTile extends StatelessWidget {
         size: 42,
       ),
       title: item.name,
+      // The end of a name says cooked or dry.
+      titleMaxLines: 3,
       subtitle: item.brand.isNotEmpty
           ? '${item.brand}  ·  ${item.caloriesPer100.round()} kcal/100g'
           : '${item.caloriesPer100.round()} kcal / 100 g',

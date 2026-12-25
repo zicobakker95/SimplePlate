@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,5 +264,25 @@ void main() {
     await type(tester, word('banana'));
     expect(tester.takeException(), isNull);
     await shot(tester, 'basic_foods_small');
+  });
+
+  testWidgets('say cooked or raw on a small phone with large text', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      _Search(null),
+      textScale: 1.8,
+      size: const Size(320 * 3, 1400 * 3),
+    );
+    for (final key in ['chicken-breast', 'chicken-breast-raw']) {
+      await type(tester, word(key));
+      final name = find.descendant(
+        of: find.text(word(key)).last,
+        matching: find.byType(RichText),
+      );
+      final text = tester.renderObject<RenderParagraph>(name);
+      expect(text.didExceedMaxLines, isFalse, reason: word(key));
+    }
   });
 }

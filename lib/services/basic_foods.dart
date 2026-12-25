@@ -19,39 +19,57 @@ class BasicFoods {
 
   static final _index = <int, List<_Names>>{};
 
+  /// The last search and the rows it found: the list asks again each time it
+  /// is drawn.
+  static (String, int)? _lastSearch;
+  static var _lastRows = const <int>[];
+
+  /// Nobody searches for more than this; a pasted page would take seconds.
+  static const _longest = 60;
+
   /// The foods that match [query], the best first, with their names in
   /// [language].
   ///
   /// The other languages, English first, only answer when [language] has
   /// nothing: "Quark" for somebody with the app in English.
   static List<FoodItem> search(String query, String language, {int limit = 5}) {
-    final q = fold(query);
-    if (q.isEmpty) return const [];
+    if (query.length > _longest) return const [];
+    final text = fold(query);
+    if (text.isEmpty) return const [];
     final own = math.max(languages.indexOf(language), 0);
+    if (_lastSearch != (text, own)) {
+      _lastRows = _rows(_Query(text), own);
+      _lastSearch = (text, own);
+    }
+    return [for (final row in _lastRows.take(limit)) _item(row, own)];
+  }
+
+  static List<int> _rows(_Query q, int own) {
     final order = [
       own,
       // One or two letters begin a word in any language.
-      if (q.length >= _insideFrom || _isIdeographic(q))
+      if (q.text.length >= _insideFrom || _isIdeographic(q.text))
         for (var l = 0; l < languages.length; l++)
           if (l != own) l,
     ];
     for (final l in order) {
-      final found = _find(q, l);
-      if (found.isNotEmpty) {
-        return [for (final row in found.take(limit)) _item(row, own)];
-      }
+      final found = _find(q, l, inside: l == own || _isIdeographic(q.text));
+      if (found.isNotEmpty) return found;
     }
     return const [];
   }
 
-  static List<int> _find(String query, int language) {
+  /// With [inside], [query] may also be in the middle of a word. Not for the
+  /// other languages: "Maggi" isn't about formaggio.
+  static List<int> _find(_Query query, int language, {required bool inside}) {
     final names = _index[language] ??= [
       for (final (_, _, all) in basicFoodRows) _Names(all.split('|')[language]),
     ];
     final hits = <(int rank, int row)>[];
     for (var row = 0; row < names.length; row++) {
       final rank = names[row].rank(query);
-      if (rank != null) hits.add((rank, row));
+      if (rank == null || (rank == _Names.insideWord && !inside)) continue;
+      hits.add((rank, row));
     }
     hits.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
     return [for (final (_, row) in hits) row];
@@ -241,6 +259,18 @@ const _insideFrom = 3;
 /// Japanese or Chinese, where one sign is a word and nothing separates them.
 bool _isIdeographic(String text) => text.runes.any((r) => r >= 0x3040);
 
+/// What somebody typed, taken apart once for all foods.
+class _Query {
+  _Query(this.text)
+    : stem = _stem(text),
+      words = [for (final w in text.split(' ')) (w, _stem(w))];
+
+  /// Folded.
+  final String text;
+  final String stem;
+  final List<(String word, String stem)> words;
+}
+
 /// What one food is called in one language: the name that is shown, then the
 /// words it can also be found with.
 class _Names {
@@ -265,45 +295,51 @@ class _Names {
   final _shownStems = <String>{};
   final _wordStems = <String>{};
 
+  /// The [rank] of a food that only has the query in the middle of a word.
+  static const insideWord = 7;
+
   /// How well [query] fits, 0 being the best. Null when it doesn't.
-  int? rank(String query) {
-    if (_titles.first == query) return 0;
-    if (_titles.contains(query)) return 1;
-    if (_titleStems.contains(_stem(query))) return 2;
-    if (_titles.first.startsWith('$query ')) return 3;
-    if (_titles.first.startsWith(query)) return 4;
-    final asked = query.split(' ');
-    if (asked.every((w) => _begins(_shown, _shownStems, w))) return 5;
-    if (asked.every((w) => _begins(_words, _wordStems, w))) return 6;
-    if (asked.every(
+  int? rank(_Query query) {
+    final text = query.text;
+    if (_titles.first == text) return 0;
+    if (_titles.contains(text)) return 1;
+    if (_titleStems.contains(query.stem)) return 2;
+    if (_titles.first.startsWith('$text ')) return 3;
+    if (_titles.first.startsWith(text)) return 4;
+    if (query.words.every((w) => _begins(_shown, _shownStems, w))) return 5;
+    if (query.words.every((w) => _begins(_words, _wordStems, w))) return 6;
+    if (query.words.every(
       (w) =>
-          (w.length >= _insideFrom || _isIdeographic(w)) &&
-          _words.any((word) => word.contains(w)),
+          (w.$1.length >= _insideFrom || _isIdeographic(w.$1)) &&
+          _words.any((word) => word.contains(w.$1)),
     )) {
-      return 7;
+      return insideWord;
     }
     return null;
   }
 
-  static bool _begins(Set<String> words, Set<String> stems, String asked) =>
-      words.any((w) => w.startsWith(asked)) || stems.contains(_stem(asked));
-
-  /// [text] without what a plural changes, so that eggs, Kartoffeln, tomaten,
-  /// manzanas, mele, banany and elmalar find the one food they are about.
-  static String _stem(String text) => [
-    for (final word in text.split(' '))
-      if (word.length < 4)
-        word
-      else
-        word
-            .replaceAllMapped(_double, (m) => m[1]!)
-            .replaceFirst(_turkishPlural, '')
-            .replaceFirst(_plural, '')
-            .replaceFirst(_lastVowels, ''),
-  ].join(' ');
-
-  static final _double = RegExp(r'([aeou])\1');
-  static final _turkishPlural = RegExp(r'(?<=...)l[ae]r$');
-  static final _plural = RegExp(r'(?<=..)(ies|es|en|s|x|(?<=[lr])n)$');
-  static final _lastVowels = RegExp(r'(?<=...)[aeiouy]+$');
+  static bool _begins(
+    Set<String> words,
+    Set<String> stems,
+    (String word, String stem) asked,
+  ) => words.any((w) => w.startsWith(asked.$1)) || stems.contains(asked.$2);
 }
+
+/// [text] without what a plural changes, so that eggs, Kartoffeln, tomaten,
+/// manzanas, mele, banany and elmalar find the one food they are about.
+String _stem(String text) => [
+  for (final word in text.split(' '))
+    if (word.length < 4)
+      word
+    else
+      word
+          .replaceAllMapped(_double, (m) => m[1]!)
+          .replaceFirst(_turkishPlural, '')
+          .replaceFirst(_plural, '')
+          .replaceFirst(_lastVowels, ''),
+].join(' ');
+
+final _double = RegExp(r'([aeou])\1');
+final _turkishPlural = RegExp(r'(?<=...)l[ae]r$');
+final _plural = RegExp(r'(?<=..)(ies|es|en|s|x|(?<=[lr])n)$');
+final _lastVowels = RegExp(r'(?<=...)[aeiouy]+$');

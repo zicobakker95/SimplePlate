@@ -156,6 +156,37 @@ void main() {
       expect(BasicFoods.search('apple', 'xx').first.name, 'Apple');
     });
 
+    test('leaves a brand alone that is only inside a word elsewhere', () {
+      // Italian formaggio, Spanish espinacas.
+      expect(_keys('Maggi', 'de'), isEmpty);
+      expect(_keys('Pınar', 'tr'), isEmpty);
+      expect(_keys('formaggi', 'de'), isNotEmpty);
+    });
+
+    test('puts what a word mostly means first', () {
+      expect(_keys('cola', 'es').first, 'cola');
+      expect(_keys('coca', 'fr').first, 'cola');
+      expect(_keys('viande hachée', 'fr').first, 'minced-beef');
+      expect(_keys('サラダ', 'ja').first, 'potato-salad');
+      expect(_keys('沙拉', 'zh').first, 'potato-salad');
+      expect(_keys('ギョーザ', 'ja').first, 'gyoza');
+    });
+
+    test('asked again it answers the same, in the language of that moment', () {
+      expect(_keys('cola', 'en'), _keys('Cola ', 'en'));
+      expect(_keys('cola', 'en', limit: 1), hasLength(1));
+      expect(_keys('cola', 'en', limit: 2), hasLength(2));
+      expect(BasicFoods.search('apple', 'en').first.name, 'Apple');
+      expect(BasicFoods.search('apple', 'de').first.name, 'Apfel');
+    });
+
+    test('a pasted page is no search', () {
+      final watch = Stopwatch()..start();
+      expect(_keys('a' * 20000, 'en'), isEmpty);
+      expect(_keys('apple ' * 5000, 'en'), isEmpty);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
     test('has nothing for nothing', () {
       expect(_keys('', 'en'), isEmpty);
       expect(_keys('  ,. ', 'en'), isEmpty);
