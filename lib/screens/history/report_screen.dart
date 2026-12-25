@@ -297,7 +297,7 @@ class _WeekdaysCard extends StatelessWidget {
     final locale = dateLocaleOf(context);
     final whole = NumberFormat.decimalPattern(locale);
     // 0 is Sunday here, and in DateTime Sunday is 7.
-    final first = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final first = firstWeekdayOf(context);
     final order = [for (var i = 0; i < 7; i++) (first + i + 6) % 7 + 1];
     // 1 January 2024 was a Monday.
     DateTime dayOf(int weekday) => DateTime(2024, 1, weekday);

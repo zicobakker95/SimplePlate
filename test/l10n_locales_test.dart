@@ -183,5 +183,30 @@ void main() {
       expect(tr, 'İYİ GÜN ILIK');
       expect(en, 'IYI');
     });
+
+    testWidgets('the week starts on Sunday where calendars do', (tester) async {
+      final sundays = <String>[];
+      for (final locale in AppLocalizations.supportedLocales) {
+        if (locale.toString() == 'zh') continue;
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(locale),
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (c) {
+                final first = firstWeekdayOf(c);
+                expect(first, anyOf(0, 1), reason: '$locale');
+                if (first == 0) sundays.add('$locale');
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(sundays.toSet(), {'en', 'ja', 'pt', 'zh_Hant'});
+    });
   });
 }
