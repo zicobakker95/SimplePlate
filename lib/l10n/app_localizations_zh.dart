@@ -1551,6 +1551,33 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.';
+
+  @override
+  String get mealRemindersTitle => 'Meal reminders';
+
+  @override
+  String get mealRemindersSub => 'Only when you haven\'t logged the meal yet';
+
+  @override
+  String get mealRemindersNote =>
+      'A meal that is already in your diary stays quiet. If you don\'t open the app for two weeks, the reminders stop by themselves.';
+
+  @override
+  String get mealReminderBreakfast => 'What did you have for breakfast?';
+
+  @override
+  String get mealReminderLunch => 'What did you have for lunch?';
+
+  @override
+  String get mealReminderDinner => 'What did you have for dinner?';
+
+  @override
+  String get mealReminderBody => 'Tap to add it to your diary.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: time';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3034,4 +3061,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get adaptiveMealsMissing =>
       '你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。';
+
+  @override
+  String get mealRemindersTitle => '用餐提醒';
+
+  @override
+  String get mealRemindersSub => '只在你還沒記錄這一餐時提醒';
+
+  @override
+  String get mealRemindersNote => '已經記錄的餐點不會再提醒。如果兩週沒有打開 App，提醒會自動停止。';
+
+  @override
+  String get mealReminderBreakfast => '早餐吃了什麼？';
+
+  @override
+  String get mealReminderLunch => '午餐吃了什麼？';
+
+  @override
+  String get mealReminderDinner => '晚餐吃了什麼？';
+
+  @override
+  String get mealReminderBody => '點一下就能記錄。';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal時間';
+  }
 }

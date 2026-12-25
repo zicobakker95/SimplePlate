@@ -15,6 +15,7 @@ import '../models/serving_unit.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../models/weight_plan.dart';
+import '../models/meal_reminders.dart';
 import '../utils/energy_math.dart';
 import '../utils/weight_math.dart';
 import 'analytics_service.dart';
@@ -38,6 +39,7 @@ class FoodStore extends ChangeNotifier {
     _recipes = _storage.loadRecipes();
     _userProfile = _storage.loadUserProfile();
     _weightPlan = _storage.loadWeightPlan();
+    _mealReminders = _storage.loadMealReminders();
     _weightUnit = WeightUnit.parse(_storage.weightUnit);
     _streak = _storage.streak;
     _lastLoggedDate = _storage.lastLoggedDate;
@@ -64,6 +66,7 @@ class FoodStore extends ChangeNotifier {
   late WeightUnit _weightUnit;
   UserProfile? _userProfile;
   WeightPlan? _weightPlan;
+  MealReminders? _mealReminders;
   late int _streak;
   String? _lastLoggedDate;
   int _waterGlasses = 0;
@@ -110,6 +113,14 @@ class FoodStore extends ChangeNotifier {
   bool get reminderEnabled => _storage.reminderEnabled;
   int get reminderHour => _storage.reminderHour;
   int get reminderMinute => _storage.reminderMinute;
+
+  /// Null until somebody turned one on. The home screen plans them.
+  MealReminders? get mealReminders => _mealReminders;
+  Future<void> setMealReminders(MealReminders reminders) async {
+    _mealReminders = reminders;
+    await _storage.saveMealReminders(reminders);
+    notifyListeners();
+  }
 
   /// Foods the user already has that match [query] — recents first (most
   /// recent at the top), then custom foods, then favourites, without
@@ -865,6 +876,7 @@ class FoodStore extends ChangeNotifier {
             hour: reminderHour,
             minute: reminderMinute,
           ),
+          mealReminders: _mealReminders,
         ),
       );
 
@@ -928,6 +940,10 @@ class FoodStore extends ChangeNotifier {
     }
     if (s.reminder case final r?) {
       await _storage.setReminder(r.enabled, r.hour, r.minute);
+    }
+    if (s.mealReminders case final meals?) {
+      _mealReminders = meals;
+      await _storage.saveMealReminders(meals);
     }
   }
 

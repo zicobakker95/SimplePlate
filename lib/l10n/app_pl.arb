@@ -444,5 +444,13 @@
   "deleteFoodBody": "To, co już zapisano, zostanie w dzienniku.",
   "foodSaved": "Produkt zapisany",
   "barcodeKept": "Gdy następnym razem zeskanujesz {code}, pojawi się ten produkt.",
-  "adaptiveMealsMissing": "W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik."
+  "adaptiveMealsMissing": "W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik.",
+  "mealRemindersTitle": "Przypomnienia o posiłkach",
+  "mealRemindersSub": "Tylko gdy posiłek nie jest jeszcze zapisany",
+  "mealRemindersNote": "Jeśli posiłek jest już w dzienniku, przypomnienia nie będzie. Gdy przez dwa tygodnie nie otworzysz aplikacji, przypomnienia same się wyłączą.",
+  "mealReminderBreakfast": "Co było na śniadanie?",
+  "mealReminderLunch": "Co było na obiad?",
+  "mealReminderDinner": "Co było na kolację?",
+  "mealReminderBody": "Dotknij, aby dodać do dziennika.",
+  "mealReminderTime": "{meal}: godzina"
 }

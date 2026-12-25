@@ -1587,4 +1587,31 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'W dzienniku jest mniej kalorii, niż potrzebuje organizm, więc pewnie brakuje w nim posiłków. Zapisuj wszystko, co jesz i pijesz, a poznasz swój prawdziwy wynik.';
+
+  @override
+  String get mealRemindersTitle => 'Przypomnienia o posiłkach';
+
+  @override
+  String get mealRemindersSub => 'Tylko gdy posiłek nie jest jeszcze zapisany';
+
+  @override
+  String get mealRemindersNote =>
+      'Jeśli posiłek jest już w dzienniku, przypomnienia nie będzie. Gdy przez dwa tygodnie nie otworzysz aplikacji, przypomnienia same się wyłączą.';
+
+  @override
+  String get mealReminderBreakfast => 'Co było na śniadanie?';
+
+  @override
+  String get mealReminderLunch => 'Co było na obiad?';
+
+  @override
+  String get mealReminderDinner => 'Co było na kolację?';
+
+  @override
+  String get mealReminderBody => 'Dotknij, aby dodać do dziennika.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: godzina';
+  }
 }

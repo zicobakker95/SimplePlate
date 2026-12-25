@@ -749,5 +749,14 @@
   "foodSaved": "Food saved",
   "barcodeKept": "Next time you scan {code}, this food comes up.",
   "@barcodeKept": {"placeholders": {"code": {"type": "String"}}},
-  "adaptiveMealsMissing": "Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow."
+  "adaptiveMealsMissing": "Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.",
+  "mealRemindersTitle": "Meal reminders",
+  "mealRemindersSub": "Only when you haven't logged the meal yet",
+  "mealRemindersNote": "A meal that is already in your diary stays quiet. If you don't open the app for two weeks, the reminders stop by themselves.",
+  "mealReminderBreakfast": "What did you have for breakfast?",
+  "mealReminderLunch": "What did you have for lunch?",
+  "mealReminderDinner": "What did you have for dinner?",
+  "mealReminderBody": "Tap to add it to your diary.",
+  "mealReminderTime": "{meal}: time",
+  "@mealReminderTime": {"description": "Read aloud for the button with the time of a meal reminder", "placeholders": {"meal": {"type": "String"}}}
 }

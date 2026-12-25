@@ -1563,4 +1563,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Dein Tagebuch kommt auf weniger, als ein Körper braucht. Wahrscheinlich fehlen Mahlzeiten. Protokolliere alles, was du isst und trinkst, dann folgt dein echter Wert.';
+
+  @override
+  String get mealRemindersTitle => 'Mahlzeiten-Erinnerungen';
+
+  @override
+  String get mealRemindersSub =>
+      'Nur, wenn die Mahlzeit noch nicht erfasst ist';
+
+  @override
+  String get mealRemindersNote =>
+      'Steht eine Mahlzeit schon im Tagebuch, bleibt es still. Öffnest du die App zwei Wochen lang nicht, hören die Erinnerungen von selbst auf.';
+
+  @override
+  String get mealReminderBreakfast => 'Was gab es zum Frühstück?';
+
+  @override
+  String get mealReminderLunch => 'Was gab es zum Mittagessen?';
+
+  @override
+  String get mealReminderDinner => 'Was gab es zum Abendessen?';
+
+  @override
+  String get mealReminderBody => 'Tippe hier, um es ins Tagebuch einzutragen.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: Uhrzeit';
+  }
 }

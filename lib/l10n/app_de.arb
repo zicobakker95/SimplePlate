@@ -452,5 +452,13 @@
   "deleteFoodBody": "Was du damit eingetragen hast, bleibt in deinem Tagebuch.",
   "foodSaved": "Lebensmittel gespeichert",
   "barcodeKept": "Wenn du {code} das nächste Mal scannst, erscheint dieses Lebensmittel.",
-  "adaptiveMealsMissing": "Dein Tagebuch kommt auf weniger, als ein Körper braucht. Wahrscheinlich fehlen Mahlzeiten. Protokolliere alles, was du isst und trinkst, dann folgt dein echter Wert."
+  "adaptiveMealsMissing": "Dein Tagebuch kommt auf weniger, als ein Körper braucht. Wahrscheinlich fehlen Mahlzeiten. Protokolliere alles, was du isst und trinkst, dann folgt dein echter Wert.",
+  "mealRemindersTitle": "Mahlzeiten-Erinnerungen",
+  "mealRemindersSub": "Nur, wenn die Mahlzeit noch nicht erfasst ist",
+  "mealRemindersNote": "Steht eine Mahlzeit schon im Tagebuch, bleibt es still. Öffnest du die App zwei Wochen lang nicht, hören die Erinnerungen von selbst auf.",
+  "mealReminderBreakfast": "Was gab es zum Frühstück?",
+  "mealReminderLunch": "Was gab es zum Mittagessen?",
+  "mealReminderDinner": "Was gab es zum Abendessen?",
+  "mealReminderBody": "Tippe hier, um es ins Tagebuch einzutragen.",
+  "mealReminderTime": "{meal}: Uhrzeit"
 }

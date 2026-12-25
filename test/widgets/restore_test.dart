@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_plate/l10n/app_localizations.dart';
+import 'package:simple_plate/models/food_entry.dart';
+import 'package:simple_plate/models/meal_reminders.dart';
 import 'package:simple_plate/models/nutrition_goals.dart';
 import 'package:simple_plate/screens/goals/goals_screen.dart';
 import 'package:simple_plate/screens/home/home_shell.dart';
@@ -41,6 +43,9 @@ Future<String> _fullBackup() async {
   );
   await store.setWaterSettings(enabled: true, goal: 11);
   await store.setReminder(enabled: true, hour: 18, minute: 45);
+  await store.setMealReminders(
+    MealReminders().change(MealType.lunch, enabled: true),
+  );
   await (await StorageService.init()).setThemeMode('dark');
   return store.backup().encode();
 }
@@ -245,6 +250,7 @@ void main() {
     await _tap(t, _confirm);
     expect(store.reminderEnabled, isFalse);
     expect(store.reminderHour, 18, reason: 'the time is worth keeping');
+    expect(store.mealReminders!.on, isEmpty);
     expect(notified, isNot(contains('zonedSchedule')));
     await settle(t, frames: 40);
   });

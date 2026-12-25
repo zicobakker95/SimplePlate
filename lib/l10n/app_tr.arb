@@ -444,5 +444,13 @@
   "deleteFoodBody": "Bununla kaydettiklerin günlüğünde kalır.",
   "foodSaved": "Yiyecek kaydedildi",
   "barcodeKept": "{code} kodunu bir daha taradığında bu yiyecek çıkar.",
-  "adaptiveMealsMissing": "Günlüğündeki kalori bir vücudun ihtiyacından az, yani büyük ihtimalle bazı öğünler eksik. Yediğin ve içtiğin her şeyi kaydet, gerçek değerin ortaya çıksın."
+  "adaptiveMealsMissing": "Günlüğündeki kalori bir vücudun ihtiyacından az, yani büyük ihtimalle bazı öğünler eksik. Yediğin ve içtiğin her şeyi kaydet, gerçek değerin ortaya çıksın.",
+  "mealRemindersTitle": "Öğün hatırlatıcıları",
+  "mealRemindersSub": "Yalnızca öğünü henüz kaydetmediysen",
+  "mealRemindersNote": "Öğün zaten günlüğündeyse bildirim gelmez. Uygulamayı iki hafta açmazsan hatırlatıcılar kendiliğinden durur.",
+  "mealReminderBreakfast": "Kahvaltıda ne yedin?",
+  "mealReminderLunch": "Öğle yemeğinde ne yedin?",
+  "mealReminderDinner": "Akşam yemeğinde ne yedin?",
+  "mealReminderBody": "Günlüğüne eklemek için dokun.",
+  "mealReminderTime": "{meal}: saat"
 }

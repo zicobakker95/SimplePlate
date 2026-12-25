@@ -304,6 +304,7 @@ void main() {
         'weightplan',
         'water',
         'reminder',
+        'mealreminders',
         'thememode',
         'streak',
       ]) {

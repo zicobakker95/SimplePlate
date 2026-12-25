@@ -1551,4 +1551,31 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Günlüğündeki kalori bir vücudun ihtiyacından az, yani büyük ihtimalle bazı öğünler eksik. Yediğin ve içtiğin her şeyi kaydet, gerçek değerin ortaya çıksın.';
+
+  @override
+  String get mealRemindersTitle => 'Öğün hatırlatıcıları';
+
+  @override
+  String get mealRemindersSub => 'Yalnızca öğünü henüz kaydetmediysen';
+
+  @override
+  String get mealRemindersNote =>
+      'Öğün zaten günlüğündeyse bildirim gelmez. Uygulamayı iki hafta açmazsan hatırlatıcılar kendiliğinden durur.';
+
+  @override
+  String get mealReminderBreakfast => 'Kahvaltıda ne yedin?';
+
+  @override
+  String get mealReminderLunch => 'Öğle yemeğinde ne yedin?';
+
+  @override
+  String get mealReminderDinner => 'Akşam yemeğinde ne yedin?';
+
+  @override
+  String get mealReminderBody => 'Günlüğüne eklemek için dokun.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: saat';
+  }
 }

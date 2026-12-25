@@ -452,5 +452,13 @@
   "deleteFoodBody": "Wat je ermee hebt gelogd, blijft in je dagboek staan.",
   "foodSaved": "Product opgeslagen",
   "barcodeKept": "Als je {code} de volgende keer scant, verschijnt dit product.",
-  "adaptiveMealsMissing": "Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal."
+  "adaptiveMealsMissing": "Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal.",
+  "mealRemindersTitle": "Maaltijdherinneringen",
+  "mealRemindersSub": "Alleen als je de maaltijd nog niet hebt gelogd",
+  "mealRemindersNote": "Staat een maaltijd al in je dagboek, dan blijft het stil. Open je de app twee weken niet, dan stoppen de herinneringen vanzelf.",
+  "mealReminderBreakfast": "Wat had je als ontbijt?",
+  "mealReminderLunch": "Wat had je als lunch?",
+  "mealReminderDinner": "Wat had je als diner?",
+  "mealReminderBody": "Tik om het in je dagboek te zetten.",
+  "mealReminderTime": "{meal}: tijd"
 }

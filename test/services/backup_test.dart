@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
+import 'package:simple_plate/models/meal_reminders.dart';
 import 'package:simple_plate/models/nutrition_goals.dart';
 import 'package:simple_plate/models/recipe.dart';
 import 'package:simple_plate/models/user_profile.dart';
@@ -77,6 +78,13 @@ Future<FoodStore> _oldPhone() async {
   await store.setWeightUnit(WeightUnit.lb);
   await store.setWaterSettings(enabled: true, goal: 11);
   await store.setReminder(enabled: true, hour: 18, minute: 45);
+  await store.setMealReminders(
+    MealReminders().change(
+      MealType.lunch,
+      enabled: true,
+      time: (hour: 12, minute: 20),
+    ),
+  );
   await (await StorageService.init()).setThemeMode('dark');
   return store;
 }
@@ -131,6 +139,11 @@ void main() {
         'theme_mode': 'dark',
         'water': {'enabled': true, 'goal': 11},
         'reminder': {'enabled': true, 'hour': 18, 'minute': 45},
+        'meal_reminders': {
+          'breakfast': {'enabled': false, 'hour': 9, 'minute': 0},
+          'lunch': {'enabled': true, 'hour': 12, 'minute': 20},
+          'dinner': {'enabled': false, 'hour': 19, 'minute': 0},
+        },
       });
     });
 
@@ -233,6 +246,7 @@ void main() {
             'theme_mode': 7,
             'water': {'enabled': true, 'goal': 900},
             'reminder': {'enabled': true, 'hour': 26, 'minute': 0},
+            'meal_reminders': ['lunch'],
           },
         }),
       );
@@ -249,6 +263,7 @@ void main() {
         s.themeMode,
         s.water,
         s.reminder,
+        s.mealReminders,
       ], everyElement(isNull));
     });
 
@@ -387,6 +402,7 @@ void main() {
       expect(phone.weightPlan!.targetKg, 64);
       expect(phone.waterGoal, 11);
       expect(phone.reminderHour, 18);
+      expect(phone.mealReminders!.on, [MealType.lunch]);
     });
 
     test('takes the higher water count of today only', () async {

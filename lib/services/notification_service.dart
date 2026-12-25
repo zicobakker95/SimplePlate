@@ -5,8 +5,11 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/l10n.dart';
+import '../models/food_entry.dart';
+import '../utils/reminder_plan.dart';
 
-/// Handles daily "time to log your meals" reminders.
+/// The daily "time to log your meals" reminder, and those for a meal that
+/// isn't in the diary yet.
 class NotificationService {
   NotificationService._();
   static final instance = NotificationService._();
@@ -16,15 +19,20 @@ class NotificationService {
   static const _channelId = 'sp_reminders';
   static const _reminderId = 1001;
 
+  /// Opens the meal of a tapped reminder. See [listen].
+  void Function(PlannedReminder reminder)? _onMeal;
+
+  /// Tapped before anybody listened, because the tap started the app.
+  PlannedReminder? _tapped;
+
+  /// The meal reminders to plan next, when the phone is still busy with the
+  /// ones before.
+  ({AppLocalizations l10n, List<PlannedReminder> plan})? _nextPlan;
+  bool _planning = false;
+
   Future<void> init() async {
     tz.initializeTimeZones();
-    try {
-      final tzName = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(tzName));
-    } catch (_) {
-      // A zone name the bundled database does not know: stay on UTC rather
-      // than fail start-up.
-    }
+    await _useZoneOfPhone();
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings(
@@ -34,7 +42,47 @@ class NotificationService {
     );
     await _plugin.initialize(
       settings: const InitializationSettings(android: android, iOS: ios),
+      onDidReceiveNotificationResponse: (r) => _tap(r.payload),
     );
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _tap(launch?.notificationResponse?.payload);
+    }
+  }
+
+  Future<void> _useZoneOfPhone() async {
+    try {
+      final tzName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(tzName));
+    } catch (_) {
+      // A zone name the bundled database does not know: stay on UTC rather
+      // than fail start-up.
+    }
+  }
+
+  void _tap(String? payload) {
+    final reminder = PlannedReminder.parse(payload);
+    if (reminder == null) return;
+    final open = _onMeal;
+    if (open == null) {
+      _tapped = reminder;
+    } else {
+      open(reminder);
+    }
+  }
+
+  /// Runs [onMeal] when a meal reminder is tapped, also for the tap that
+  /// started the app. Call the result to stop.
+  VoidCallback listen(void Function(PlannedReminder reminder) onMeal) {
+    _onMeal = onMeal;
+    if (_tapped != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final reminder = _tapped;
+        _tapped = null;
+        if (reminder != null) _onMeal?.call(reminder);
+      });
+    }
+    return () => _onMeal = null;
   }
 
   /// Asks for notification permission and returns whether reminders can
@@ -109,16 +157,9 @@ class NotificationService {
       title: title ?? 'Time to log your meals 🥗',
       body: body ?? 'Keep your streak going — log what you ate today!',
       scheduledDate: scheduled,
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          channelName ?? 'Daily Reminders',
-          channelDescription:
-              channelDescription ?? 'Reminds you to log your meals each day',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: const DarwinNotificationDetails(),
+      notificationDetails: _details(
+        channelName ?? 'Daily Reminders',
+        channelDescription ?? 'Reminds you to log your meals each day',
       ),
       // Inexact on purpose: a meal reminder does not need to the minute, and
       // inexact alarms need no SCHEDULE_EXACT_ALARM permission.
@@ -128,4 +169,87 @@ class NotificationService {
   }
 
   Future<void> cancelReminder() => _plugin.cancel(id: _reminderId);
+
+  /// Makes the meal reminders waiting on the phone the ones of [plan], in the
+  /// language of [l10n]. What is right already is left alone, so this can run
+  /// after every change.
+  Future<void> planMeals(
+    AppLocalizations l10n,
+    List<PlannedReminder> plan,
+  ) async {
+    _nextPlan = (l10n: l10n, plan: plan);
+    if (_planning) return;
+    _planning = true;
+    for (var next = _nextPlan; next != null; next = _nextPlan) {
+      _nextPlan = null;
+      try {
+        await _planMeals(next.l10n, next.plan);
+      } catch (e) {
+        debugPrint('[notifications] meal reminders failed: $e');
+      }
+    }
+    _planning = false;
+  }
+
+  Future<void> _planMeals(
+    AppLocalizations l10n,
+    List<PlannedReminder> plan,
+  ) async {
+    // Somebody who travels wants breakfast at nine over there as well.
+    await _useZoneOfPhone();
+    final zone = tz.local.name;
+    final wanted = {
+      for (final r in plan)
+        r.id: (
+          reminder: r,
+          title: switch (r.meal) {
+            MealType.breakfast => l10n.mealReminderBreakfast,
+            MealType.lunch => l10n.mealReminderLunch,
+            _ => l10n.mealReminderDinner,
+          },
+          payload: r.payload(zone),
+        ),
+    };
+    for (final there in await _plugin.pendingNotificationRequests()) {
+      if (!PlannedReminder.owns(there.id)) continue;
+      final want = wanted[there.id];
+      if (want?.payload == there.payload && want?.title == there.title) {
+        wanted.remove(there.id);
+      } else if (want == null) {
+        await _plugin.cancel(id: there.id);
+      }
+    }
+    for (final MapEntry(key: id, value: want) in wanted.entries) {
+      final at = want.reminder.at;
+      final date = tz.TZDateTime(
+          tz.local, at.year, at.month, at.day, at.hour, at.minute);
+      // It passed just now; the plugin throws on that, and the others would
+      // not be planned.
+      if (!date.isAfter(tz.TZDateTime.now(tz.local))) continue;
+      await _plugin.zonedSchedule(
+        id: id,
+        title: want.title,
+        body: l10n.mealReminderBody,
+        payload: want.payload,
+        scheduledDate: date,
+        notificationDetails: _details(
+          l10n.notifChannelName,
+          l10n.notifChannelDesc,
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
+  static NotificationDetails _details(String name, String description) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          name,
+          channelDescription: description,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
 }

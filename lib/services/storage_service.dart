@@ -11,6 +11,7 @@ import '../models/recipe.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../models/weight_plan.dart';
+import '../models/meal_reminders.dart';
 
 /// Local persistence using SharedPreferences (JSON-encoded).
 /// All keys are namespaced under `sp.` to avoid collisions.
@@ -31,6 +32,7 @@ class StorageService {
   static const _kReminderEnabled = 'sp.reminder.enabled.v1';
   static const _kReminderHour = 'sp.reminder.hour.v1';
   static const _kReminderMinute = 'sp.reminder.minute.v1';
+  static const _kMealReminders = 'sp.mealReminders.v1';
   static const _kUserProfile = 'sp.userProfile.v1';
   static const _kWeightLog = 'sp.weightLog.v1';
   static const _kActivities = 'sp.activities.v1';
@@ -120,6 +122,21 @@ class StorageService {
     await _prefs.setInt(_kReminderHour, hour);
     await _prefs.setInt(_kReminderMinute, minute);
   }
+
+  /// Null until somebody turned one on.
+  MealReminders? loadMealReminders() {
+    final raw = _prefs.getString(_kMealReminders);
+    if (raw == null) return null;
+    try {
+      return MealReminders.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('StorageService.loadMealReminders: corrupted data ($e)');
+      return null;
+    }
+  }
+
+  Future<void> saveMealReminders(MealReminders reminders) =>
+      _prefs.setString(_kMealReminders, jsonEncode(reminders.toJson()));
 
   // --- Review prompt ---
   String? get lastReviewDate => _prefs.getString(_kLastReviewDate);

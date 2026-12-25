@@ -452,5 +452,13 @@
   "deleteFoodBody": "Ce que vous avez enregistré avec reste dans votre journal.",
   "foodSaved": "Aliment enregistré",
   "barcodeKept": "La prochaine fois que vous scannerez {code}, cet aliment s'affichera.",
-  "adaptiveMealsMissing": "Votre journal contient moins de calories qu'il n'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra."
+  "adaptiveMealsMissing": "Votre journal contient moins de calories qu'il n'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra.",
+  "mealRemindersTitle": "Rappels de repas",
+  "mealRemindersSub": "Seulement si le repas n'est pas encore enregistré",
+  "mealRemindersNote": "Si le repas est déjà dans votre journal, aucun rappel. Si vous n'ouvrez pas l'app pendant deux semaines, les rappels s'arrêtent d'eux-mêmes.",
+  "mealReminderBreakfast": "Qu'avez-vous pris au petit-déjeuner ?",
+  "mealReminderLunch": "Qu'avez-vous mangé à midi ?",
+  "mealReminderDinner": "Qu'avez-vous mangé ce soir ?",
+  "mealReminderBody": "Touchez pour l'ajouter à votre journal.",
+  "mealReminderTime": "{meal} : heure"
 }

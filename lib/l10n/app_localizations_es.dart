@@ -1560,4 +1560,31 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Tu diario suma menos de lo que un cuerpo necesita, así que seguramente faltan comidas. Registra todo lo que comes y bebes y aparecerá tu cifra real.';
+
+  @override
+  String get mealRemindersTitle => 'Recordatorios de comidas';
+
+  @override
+  String get mealRemindersSub => 'Solo si aún no has registrado la comida';
+
+  @override
+  String get mealRemindersNote =>
+      'Si la comida ya está en tu diario, no te avisamos. Si no abres la app durante dos semanas, los recordatorios se detienen solos.';
+
+  @override
+  String get mealReminderBreakfast => '¿Qué has desayunado?';
+
+  @override
+  String get mealReminderLunch => '¿Qué has almorzado?';
+
+  @override
+  String get mealReminderDinner => '¿Qué has cenado?';
+
+  @override
+  String get mealReminderBody => 'Toca para añadirlo a tu diario.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: hora';
+  }
 }

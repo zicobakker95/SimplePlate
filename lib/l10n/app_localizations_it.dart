@@ -1560,4 +1560,31 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get adaptiveMealsMissing =>
       'Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale.';
+
+  @override
+  String get mealRemindersTitle => 'Promemoria dei pasti';
+
+  @override
+  String get mealRemindersSub => 'Solo se non hai ancora registrato il pasto';
+
+  @override
+  String get mealRemindersNote =>
+      'Se il pasto è già nel diario, nessun avviso. Se non apri l\'app per due settimane, i promemoria si fermano da soli.';
+
+  @override
+  String get mealReminderBreakfast => 'Cosa hai mangiato a colazione?';
+
+  @override
+  String get mealReminderLunch => 'Cosa hai mangiato a pranzo?';
+
+  @override
+  String get mealReminderDinner => 'Cosa hai mangiato a cena?';
+
+  @override
+  String get mealReminderBody => 'Tocca per aggiungerlo al diario.';
+
+  @override
+  String mealReminderTime(String meal) {
+    return '$meal: orario';
+  }
 }

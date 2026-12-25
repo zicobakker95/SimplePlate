@@ -452,5 +452,13 @@
   "deleteFoodBody": "Ciò che hai registrato resta nel tuo diario.",
   "foodSaved": "Alimento salvato",
   "barcodeKept": "La prossima volta che scansioni {code}, comparirà questo alimento.",
-  "adaptiveMealsMissing": "Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale."
+  "adaptiveMealsMissing": "Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale.",
+  "mealRemindersTitle": "Promemoria dei pasti",
+  "mealRemindersSub": "Solo se non hai ancora registrato il pasto",
+  "mealRemindersNote": "Se il pasto è già nel diario, nessun avviso. Se non apri l'app per due settimane, i promemoria si fermano da soli.",
+  "mealReminderBreakfast": "Cosa hai mangiato a colazione?",
+  "mealReminderLunch": "Cosa hai mangiato a pranzo?",
+  "mealReminderDinner": "Cosa hai mangiato a cena?",
+  "mealReminderBody": "Tocca per aggiungerlo al diario.",
+  "mealReminderTime": "{meal}: orario"
 }
