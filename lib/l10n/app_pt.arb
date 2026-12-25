@@ -492,5 +492,7 @@
   "fastOverlap": "Nesse horário o último jejum ainda estava em andamento.",
   "fastNotifTitle": "Você jejuou por {hours}",
   "fastNotifBody": "Meta atingida. Coma quando quiser e encerre o jejum no app.",
-  "fastDeleted": "Jejum excluído"
+  "fastDeleted": "Jejum excluído",
+  "sectionBasicFoods": "Alimentos comuns",
+  "basicFoodsHint": "Valores médios, também off-line"
 }

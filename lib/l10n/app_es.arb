@@ -492,5 +492,7 @@
   "fastOverlap": "Entonces tu último ayuno seguía en marcha.",
   "fastNotifTitle": "Has ayunado {hours}",
   "fastNotifBody": "Objetivo cumplido. Come cuando quieras y termina el ayuno en la app.",
-  "fastDeleted": "Ayuno eliminado"
+  "fastDeleted": "Ayuno eliminado",
+  "sectionBasicFoods": "Alimentos comunes",
+  "basicFoodsHint": "Valores medios, también sin conexión"
 }

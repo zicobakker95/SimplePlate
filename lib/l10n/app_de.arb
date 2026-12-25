@@ -492,5 +492,7 @@
   "fastOverlap": "Da lief deine letzte Fastenphase noch.",
   "fastNotifTitle": "Du hast {hours} gefastet",
   "fastNotifBody": "Ziel erreicht. Iss, wann du magst, und beende das Fasten in der App.",
-  "fastDeleted": "Fastenphase gelöscht"
+  "fastDeleted": "Fastenphase gelöscht",
+  "sectionBasicFoods": "Häufige Lebensmittel",
+  "basicFoodsHint": "Durchschnittswerte, auch offline"
 }

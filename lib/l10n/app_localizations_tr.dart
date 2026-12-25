@@ -1698,4 +1698,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Oruç silindi';
+
+  @override
+  String get sectionBasicFoods => 'Yaygın gıdalar';
+
+  @override
+  String get basicFoodsHint => 'Ortalama değerler, çevrimdışı da çalışır';
 }

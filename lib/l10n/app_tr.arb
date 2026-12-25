@@ -484,5 +484,7 @@
   "fastOverlap": "O saatte önceki orucun hâlâ sürüyordu.",
   "fastNotifTitle": "{hours} oruç tuttun",
   "fastNotifBody": "Hedefe ulaştın. İstediğin zaman ye ve orucu uygulamada bitir.",
-  "fastDeleted": "Oruç silindi"
+  "fastDeleted": "Oruç silindi",
+  "sectionBasicFoods": "Yaygın gıdalar",
+  "basicFoodsHint": "Ortalama değerler, çevrimdışı da çalışır"
 }

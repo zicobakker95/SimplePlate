@@ -1735,4 +1735,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Post usunięty';
+
+  @override
+  String get sectionBasicFoods => 'Popularne produkty';
+
+  @override
+  String get basicFoodsHint => 'Wartości średnie, także offline';
 }

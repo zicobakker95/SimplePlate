@@ -1700,4 +1700,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Fast deleted';
+
+  @override
+  String get sectionBasicFoods => 'Common foods';
+
+  @override
+  String get basicFoodsHint => 'Average values, also offline';
 }

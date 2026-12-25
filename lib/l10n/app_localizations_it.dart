@@ -1709,4 +1709,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fastDeleted => 'Digiuno eliminato';
+
+  @override
+  String get sectionBasicFoods => 'Alimenti comuni';
+
+  @override
+  String get basicFoodsHint => 'Valori medi, anche offline';
 }

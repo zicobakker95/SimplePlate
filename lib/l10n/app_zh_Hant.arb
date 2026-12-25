@@ -484,5 +484,7 @@
   "fastOverlap": "那時上一次斷食還沒結束。",
   "fastNotifTitle": "你已斷食 {hours}",
   "fastNotifBody": "目標達成。想吃就吃，並在 App 中結束斷食。",
-  "fastDeleted": "已刪除斷食記錄"
+  "fastDeleted": "已刪除斷食記錄",
+  "sectionBasicFoods": "常見食物",
+  "basicFoodsHint": "平均數值，離線也能用"
 }
