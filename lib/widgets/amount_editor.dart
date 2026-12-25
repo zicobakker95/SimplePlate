@@ -39,6 +39,10 @@ class _AmountEditorState extends State<AmountEditor> {
   late ServingUnit _unit = widget.initial.unit;
   late final _ctrl = TextEditingController(text: widget.initial.text);
 
+  /// The number in the field came from the keyboard, and belongs to the unit
+  /// that is chosen now.
+  bool _typed = false;
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -56,6 +60,7 @@ class _AmountEditorState extends State<AmountEditor> {
   }
 
   void _set(FoodAmount amount) {
+    _typed = false;
     _unit = amount.unit;
     _ctrl.value = TextEditingValue(
       text: amount.text,
@@ -67,9 +72,12 @@ class _AmountEditorState extends State<AmountEditor> {
   void _pickUnit(ServingUnit unit) {
     if (unit == _unit) return;
     var grams = _amount?.gramsFor(widget.servingSizeGrams);
-    // Someone who typed 250 with "Serving" still chosen meant grams.
-    final typed = FoodAmount.tryParse(_ctrl.text, ServingUnit.grams, null);
-    if (typed != null && typed.quantity > 20) grams = typed.quantity;
+    // Someone who typed 250 with "Serving" still chosen meant grams. The same
+    // goes for a number that is far too much in any other unit.
+    if (_typed && (_unit == ServingUnit.serving || grams == null)) {
+      final typed = FoodAmount.tryParse(_ctrl.text, ServingUnit.grams, null);
+      if (typed != null && typed.quantity > 20) grams = typed.quantity;
+    }
     // Going to grams keeps the amount; it is the same food on the plate. Any
     // other unit starts at one, which is what people mean by "a cup".
     _set(
@@ -145,7 +153,10 @@ class _AmountEditorState extends State<AmountEditor> {
                       ? l10n.enterValidNumber
                       : null,
                 ),
-                onChanged: (_) => _changed(),
+                onChanged: (_) {
+                  _typed = true;
+                  _changed();
+                },
               ),
             ),
             const SizedBox(width: 10),

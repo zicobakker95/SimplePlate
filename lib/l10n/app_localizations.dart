@@ -2324,6 +2324,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item copied to today.} other{{count} items copied to today.}}'**
   String copiedToToday(int count);
+
+  /// No description provided for @productWithoutCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no calories in the database. Copy them from the pack.'**
+  String get productWithoutCalories;
+
+  /// No description provided for @recipeWithoutWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredients of this recipe have no weight yet. Edit the recipe first.'**
+  String get recipeWithoutWeight;
 }
 
 class _AppLocalizationsDelegate

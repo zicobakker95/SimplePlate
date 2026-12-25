@@ -367,5 +367,7 @@
   "chooseDay": "Gün seç",
   "sameAsYesterday": "Dünküyle aynı",
   "copyToToday": "Bugüne kopyala",
-  "copiedToToday": "{count, plural, =1{1 öğe bugüne kopyalandı.} other{{count} öğe bugüne kopyalandı.}}"
+  "copiedToToday": "{count, plural, =1{1 öğe bugüne kopyalandı.} other{{count} öğe bugüne kopyalandı.}}",
+  "productWithoutCalories": "Bu ürünün kalorisi veri tabanında yok. Paketin üzerinden yaz.",
+  "recipeWithoutWeight": "Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle."
 }

@@ -647,5 +647,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "productWithoutCalories": "This product has no calories in the database. Copy them from the pack.",
+  "recipeWithoutWeight": "The ingredients of this recipe have no weight yet. Edit the recipe first."
 }

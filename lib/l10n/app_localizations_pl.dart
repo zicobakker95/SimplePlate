@@ -1286,4 +1286,12 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Ten produkt nie ma kalorii w bazie. Przepisz je z opakowania.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Składniki tego przepisu nie mają jeszcze wagi. Najpierw edytuj przepis.';
 }

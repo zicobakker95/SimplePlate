@@ -367,5 +367,7 @@
   "chooseDay": "選擇日期",
   "sameAsYesterday": "和昨天一樣",
   "copyToToday": "複製到今天",
-  "copiedToToday": "{count, plural, other{已將 {count} 個項目複製到今天。}}"
+  "copiedToToday": "{count, plural, other{已將 {count} 個項目複製到今天。}}",
+  "productWithoutCalories": "資料庫中沒有這項產品的卡路里，請依包裝上的標示填寫。",
+  "recipeWithoutWeight": "這份食譜的食材還沒有重量，請先編輯食譜。"
 }

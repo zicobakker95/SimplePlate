@@ -1255,4 +1255,12 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Bu ürünün kalorisi veri tabanında yok. Paketin üzerinden yaz.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle.';
 }

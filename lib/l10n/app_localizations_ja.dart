@@ -1213,4 +1213,10 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories => 'この商品はカロリーが登録されていません。パッケージの表示を入力してください。';
+
+  @override
+  String get recipeWithoutWeight => 'このレシピの材料にはまだ重さがありません。先にレシピを編集してください。';
 }

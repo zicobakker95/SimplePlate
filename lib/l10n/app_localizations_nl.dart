@@ -1261,4 +1261,12 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Van dit product staan geen calorieën in de database. Neem ze over van de verpakking.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept.';
 }

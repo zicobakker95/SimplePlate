@@ -1267,4 +1267,12 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productWithoutCalories =>
+      'Ce produit n\'a pas de calories dans la base de données. Recopiez-les depuis l\'emballage.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Les ingrédients de cette recette n\'ont pas encore de poids. Modifiez d\'abord la recette.';
 }

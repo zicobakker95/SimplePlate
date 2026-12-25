@@ -375,5 +375,7 @@
   "chooseDay": "Kies een dag",
   "sameAsYesterday": "Zelfde als gisteren",
   "copyToToday": "Kopieer naar vandaag",
-  "copiedToToday": "{count, plural, =1{1 item naar vandaag gekopieerd.} other{{count} items naar vandaag gekopieerd.}}"
+  "copiedToToday": "{count, plural, =1{1 item naar vandaag gekopieerd.} other{{count} items naar vandaag gekopieerd.}}",
+  "productWithoutCalories": "Van dit product staan geen calorieën in de database. Neem ze over van de verpakking.",
+  "recipeWithoutWeight": "De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept."
 }

@@ -375,5 +375,7 @@
   "chooseDay": "日付を選ぶ",
   "sameAsYesterday": "昨日と同じ",
   "copyToToday": "今日にコピー",
-  "copiedToToday": "{count, plural, other{{count}件を今日にコピーしました。}}"
+  "copiedToToday": "{count, plural, other{{count}件を今日にコピーしました。}}",
+  "productWithoutCalories": "この商品はカロリーが登録されていません。パッケージの表示を入力してください。",
+  "recipeWithoutWeight": "このレシピの材料にはまだ重さがありません。先にレシピを編集してください。"
 }

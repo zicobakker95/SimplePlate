@@ -375,5 +375,7 @@
   "chooseDay": "Tag auswählen",
   "sameAsYesterday": "Wie gestern",
   "copyToToday": "Auf heute kopieren",
-  "copiedToToday": "{count, plural, =1{1 Eintrag auf heute kopiert.} other{{count} Einträge auf heute kopiert.}}"
+  "copiedToToday": "{count, plural, =1{1 Eintrag auf heute kopiert.} other{{count} Einträge auf heute kopiert.}}",
+  "productWithoutCalories": "Zu diesem Produkt stehen keine Kalorien in der Datenbank. Übernimm sie von der Packung.",
+  "recipeWithoutWeight": "Die Zutaten dieses Rezepts haben noch kein Gewicht. Bearbeite zuerst das Rezept."
 }
