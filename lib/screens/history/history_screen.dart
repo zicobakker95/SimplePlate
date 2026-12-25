@@ -169,58 +169,71 @@ class _DayCard extends StatelessWidget {
     final pct = goal > 0 ? cals / goal : 0.0;
     final isToday = DateUtils.isSameDay(date, DateTime.now());
     final color = adherenceColor(p, cals, goal);
+    final total = Text(
+      '${cals.round()} kcal',
+      style: PtText.number(15, color: p.text),
+    );
+    final bar = FillBar(value: pct, color: color, height: 6);
 
     return PtCard(
       onTap: () => showDaySheet(context, date),
       padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
-      child: Row(
-        children: [
-          MacroRing(
-            value: pct,
-            color: color,
-            size: 46,
-            stroke: 6,
-            child: Text(
-              '${(pct * 100).round()}%',
-              style: PtText.number(12, color: p.text),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isToday ? l10n.today : DateFormat.MMMEd(locale).format(date),
-                  style: PtText.tile(
-                    color: p.text,
-                  ).copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.itemsCount(entries.length),
-                  style: PtText.small(color: p.textMuted),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final stacked = totalGoesUnder(context, box.maxWidth);
+          return Row(
             children: [
-              Text(
-                '${cals.round()} kcal',
-                style: PtText.number(15, color: p.text),
+              MacroRing(
+                value: pct,
+                color: color,
+                size: 46,
+                stroke: 6,
+                child: Text(
+                  '${(pct * 100).round()}%',
+                  style: PtText.number(12, color: p.text),
+                ),
               ),
-              const SizedBox(height: 6),
-              SizedBox(
-                width: 84,
-                child: FillBar(value: pct, color: color, height: 6),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WholeWords(
+                      isToday
+                          ? l10n.today
+                          : DateFormat.MMMEd(locale).format(date),
+                      style: PtText.tile(
+                        color: p.text,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    WholeWords(
+                      l10n.itemsCount(entries.length),
+                      style: PtText.small(color: p.textMuted),
+                    ),
+                    if (stacked) ...[
+                      const SizedBox(height: 4),
+                      total,
+                      const SizedBox(height: 6),
+                      bar,
+                    ],
+                  ],
+                ),
               ),
+              if (!stacked)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    total,
+                    const SizedBox(height: 6),
+                    SizedBox(width: 84, child: bar),
+                  ],
+                ),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, color: p.textFaint),
             ],
-          ),
-          const SizedBox(width: 6),
-          Icon(Icons.chevron_right_rounded, color: p.textFaint),
-        ],
+          );
+        },
       ),
     );
   }
@@ -389,11 +402,12 @@ class _DaySheet extends StatelessWidget {
             Text(meal.emoji, style: const TextStyle(fontSize: 16)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: WholeWords(
                 meal.localizedLabel(l10n),
                 style: PtText.headline(color: p.text).copyWith(fontSize: 15),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${mealCals.round()} kcal',
               style: PtText.number(13, color: p.primary),

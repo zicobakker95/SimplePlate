@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/plate_theme.dart';
 import 'pressable.dart';
+import 'whole_words.dart';
 
 enum PtButtonTone {
   /// Filled herb green: the one main action on a surface.
@@ -103,11 +104,10 @@ class PtButton extends StatelessWidget {
           Icon(icon, size: 20, color: fg),
         if (loading || icon != null) const SizedBox(width: 8),
         Flexible(
-          child: Text(
+          child: WholeWords(
             label,
             textAlign: TextAlign.center,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 5,
             style: PtText.button(
               color: fg,
             ).copyWith(fontSize: compact ? 14.5 : 16),

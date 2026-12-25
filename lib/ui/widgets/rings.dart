@@ -41,7 +41,10 @@ class PlateRing extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: Center(child: child),
+        child: Center(
+          // Several lines need more room to the sides than one number.
+          child: _InsideRing(stroke: stroke * 1.8, child: child),
+        ),
       ),
     );
     if (context.reduceMotion) return paint(v);

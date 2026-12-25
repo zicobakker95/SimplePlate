@@ -112,7 +112,7 @@ class _TrendBody extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: WholeWords(
                   l10n.weightTrend,
                   style: PtText.headline(color: p.text).copyWith(fontSize: 16),
                 ),
@@ -387,65 +387,66 @@ class _LockedPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
+    // The text is not in the Positioned: with large text it is taller than
+    // the preview, and the upgrade button has to stay whole.
     return Stack(
+      alignment: Alignment.center,
       children: [
         IgnorePointer(child: Opacity(opacity: 0.35, child: child)),
         Positioned.fill(
-          child: Container(
-            clipBehavior: Clip.antiAlias,
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: p.surface.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(Pt.rMd),
             ),
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: SingleChildScrollView(
-                physics: const NeverScrollableScrollPhysics(),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: Pt.premiumGradient(p),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.workspace_premium_rounded,
-                        color: Color(0xFF3A2606),
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.weightTrend,
-                      style: PtText.headline(color: p.text),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.premiumFeature,
-                      style: PtText.small(color: p.textMuted),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.weightTrendTeaserSub,
-                      textAlign: TextAlign.center,
-                      style: PtText.small(color: p.text),
-                    ),
-                    const SizedBox(height: 12),
-                    PtButton(
-                      label: l10n.upgradeToPremium,
-                      icon: Icons.workspace_premium_rounded,
-                      tone: PtButtonTone.premium,
-                      compact: true,
-                      onPressed: () =>
-                          PremiumScreen.show(context, source: 'weight_trend'),
-                    ),
-                  ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: Pt.premiumGradient(p),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.workspace_premium_rounded,
+                  color: Color(0xFF3A2606),
+                  size: 26,
                 ),
               ),
-            ),
+              const SizedBox(height: 8),
+              WholeWords(
+                l10n.weightTrend,
+                textAlign: TextAlign.center,
+                style: PtText.headline(color: p.text),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.premiumFeature,
+                textAlign: TextAlign.center,
+                style: PtText.small(color: p.textMuted),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.weightTrendTeaserSub,
+                textAlign: TextAlign.center,
+                style: PtText.small(color: p.text),
+              ),
+              const SizedBox(height: 12),
+              PtButton(
+                label: l10n.upgradeToPremium,
+                icon: Icons.workspace_premium_rounded,
+                tone: PtButtonTone.premium,
+                compact: true,
+                onPressed: () =>
+                    PremiumScreen.show(context, source: 'weight_trend'),
+              ),
+            ],
           ),
         ),
       ],

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// Whether a row [width] wide has too little room for a name with a total
+/// ("2050 kcal") beside it. The total goes under the name then.
+bool totalGoesUnder(BuildContext context, double width) =>
+    width < 90 + 160 * MediaQuery.textScalerOf(context).scale(1);
+
 /// Text on one line that gets smaller instead of being cut off, for titles
 /// and tags on narrow phones and with large text.
 class OneLine extends StatelessWidget {

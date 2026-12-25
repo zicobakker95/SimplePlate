@@ -39,6 +39,13 @@ class MealSection extends StatelessWidget {
     final l10n = context.l10n;
     final p = context.pal;
     final cals = entries.fold<double>(0, (s, e) => s + e.calories);
+    final total = cals > 0
+        ? AnimatedCount(
+            value: cals,
+            format: (v) => '${v.round()} kcal',
+            style: PtText.number(14, color: p.primary),
+          )
+        : null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -55,62 +62,63 @@ class MealSection extends StatelessWidget {
               semanticLabel: l10n.add,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _tint(p),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        meal.emoji,
-                        style: const TextStyle(fontSize: 20),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          WholeWords(
-                            meal.localizedLabel(l10n),
-                            style: PtText.headline(
-                              color: p.text,
-                            ).copyWith(fontSize: 16),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final under = totalGoesUnder(context, box.maxWidth);
+                    return Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _tint(p),
+                            shape: BoxShape.circle,
                           ),
-                          Text(
-                            entries.isEmpty
-                                ? l10n.mealEmptyHint
-                                : l10n.itemsCount(entries.length),
-                            style: PtText.tiny(color: p.textMuted),
+                          child: Text(
+                            meal.emoji,
+                            style: const TextStyle(fontSize: 20),
                           ),
-                        ],
-                      ),
-                    ),
-                    if (cals > 0)
-                      AnimatedCount(
-                        value: cals,
-                        format: (v) => '${v.round()} kcal',
-                        style: PtText.number(14, color: p.primary),
-                      ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: p.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.add_rounded,
-                        size: 22,
-                        color: p.primary,
-                      ),
-                    ),
-                  ],
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              WholeWords(
+                                meal.localizedLabel(l10n),
+                                style: PtText.headline(
+                                  color: p.text,
+                                ).copyWith(fontSize: 16),
+                              ),
+                              WholeWords(
+                                entries.isEmpty
+                                    ? l10n.mealEmptyHint
+                                    : l10n.itemsCount(entries.length),
+                                style: PtText.tiny(color: p.textMuted),
+                              ),
+                              if (under) ?total,
+                            ],
+                          ),
+                        ),
+                        if (!under) ?total,
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: p.primarySoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 22,
+                            color: p.primary,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -203,6 +211,10 @@ class EntryRow extends StatelessWidget {
           onLongPress: () => showEditEntrySheet(context, entry),
           padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
           title: entry.foodName,
+          // Large text puts fewer words on a line.
+          titleMaxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3
+              ? 4
+              : 2,
           subtitle: gramsWithServings(
             l10n,
             entry.servingGrams,
@@ -243,7 +255,8 @@ class EntryRow extends StatelessWidget {
   }
 }
 
-/// "P 12 · C 30 · F 4" with each letter in its macro colour.
+/// "P 12 · C 30 · F 4" with each letter in its macro colour. The letters are
+/// the language's own: E, K, F in German; P, G, L in French.
 class MacroDots extends StatelessWidget {
   const MacroDots({
     super.key,
@@ -256,6 +269,7 @@ class MacroDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = context.pal;
     final locale = dateLocaleOf(context);
     TextSpan part(String k, double v, Color c) => TextSpan(
@@ -275,11 +289,11 @@ class MacroDots extends StatelessWidget {
         TextSpan(
           style: PtText.tiny(color: p.textMuted),
           children: [
-            part('P', protein, p.proteinInk),
+            part(l10n.macroProteinLetter, protein, p.proteinInk),
             const TextSpan(text: '  '),
-            part('C', carbs, p.carbsInk),
+            part(l10n.macroCarbsLetter, carbs, p.carbsInk),
             const TextSpan(text: '  '),
-            part('F', fat, p.fatInk),
+            part(l10n.macroFatLetter, fat, p.fatInk),
           ],
         ),
         maxLines: 1,

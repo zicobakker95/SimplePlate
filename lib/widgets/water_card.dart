@@ -20,46 +20,60 @@ class WaterCard extends StatelessWidget {
     final l10n = context.l10n;
     final p = context.pal;
     final glasses = store.waterGlasses;
+    final count = Bump(
+      trigger: glasses,
+      child: Text(
+        l10n.waterCount(glasses, goal),
+        style: PtText.small(
+          color: glasses >= goal ? p.water : p.textMuted,
+          weight: FontWeight.w600,
+        ),
+      ),
+    );
 
     return PtCard(
       padding: const EdgeInsets.fromLTRB(12, 12, 8, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              IconBadge(Icons.water_drop_rounded, color: p.water, size: 36),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OneLine(
-                  l10n.water,
-                  style: PtText.headline(color: p.text).copyWith(fontSize: 16),
-                ),
-              ),
-              Bump(
-                trigger: glasses,
-                child: Text(
-                  l10n.waterCount(glasses, goal),
-                  style: PtText.small(
-                    color: glasses >= goal ? p.water : p.textMuted,
-                    weight: FontWeight.w600,
+          LayoutBuilder(
+            builder: (context, box) {
+              final stacked = totalGoesUnder(context, box.maxWidth);
+              return Row(
+                children: [
+                  IconBadge(Icons.water_drop_rounded, color: p.water, size: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        OneLine(
+                          l10n.water,
+                          style: PtText.headline(
+                            color: p.text,
+                          ).copyWith(fontSize: 16),
+                        ),
+                        if (stacked) count,
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              AnimatedOpacity(
-                opacity: glasses > 0 ? 1 : 0,
-                duration: Pt.base,
-                child: PtIconButton(
-                  icon: Icons.restart_alt_rounded,
-                  tooltip: l10n.reset,
-                  background: Colors.transparent,
-                  color: p.textMuted,
-                  size: 36,
-                  iconSize: 20,
-                  onPressed: glasses > 0 ? () => _reset(context) : null,
-                ),
-              ),
-            ],
+                  if (!stacked) count,
+                  AnimatedOpacity(
+                    opacity: glasses > 0 ? 1 : 0,
+                    duration: Pt.base,
+                    child: PtIconButton(
+                      icon: Icons.restart_alt_rounded,
+                      tooltip: l10n.reset,
+                      background: Colors.transparent,
+                      color: p.textMuted,
+                      size: 36,
+                      iconSize: 20,
+                      onPressed: glasses > 0 ? () => _reset(context) : null,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 8),
           // Glasses share the row evenly up to a comfortable size; long
