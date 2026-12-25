@@ -319,7 +319,13 @@ void main() {
 
     testWidgets('and keeps the amount that was typed', (tester) async {
       await store.addCustomFood(_own);
-      await show(tester, detail(_own));
+      // Logging closes the food and the search it came from.
+      await show(tester, const Scaffold());
+      final screens = tester.state<NavigatorState>(find.byType(Navigator));
+      for (final screen in [const Scaffold(), detail(_own)]) {
+        screens.push(MaterialPageRoute<void>(builder: (_) => screen));
+      }
+      await settle(tester);
       final amount = find.byType(TextField);
       Future<void> edit(String serving) async {
         await tap(tester, find.byKey(const Key('own_food_menu')));
