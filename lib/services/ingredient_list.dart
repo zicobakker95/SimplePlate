@@ -810,8 +810,10 @@ class IngredientList {
   static final _paste = RegExp(
     r'^(?!.*(miso|tomato|tahini|sesame) paste).*(^| )paste( |$)|'
     r'(^| )dried .*paste|'
-    r'\w(?<!spelt|linzen|oven|soep|tarwe|meergranen)pasta$|'
-    r'^(pasta|pate) (de|di|d) (?!trigo|semola|grano|huevo|farro)|'
+    r'\w(?<!spelt|dinkel|korn|eier|frisch|linsen|erbsen|linzen|erwten|oven|soep|'
+    r'tarwe|granen)pasta$|'
+    r'^(pasta|pate) (de|di|d) (?!trigo|semola|grano|huevo|farro|espelta|arroz|'
+    r'riso|mais|maiz|legumi|legumbres|lenticchie|lentejas)|'
     r'^past[ay] (chil|curry|harissa|z )',
   );
 

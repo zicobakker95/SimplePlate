@@ -596,10 +596,17 @@ void main() {
     _expectLines('it', {
       '1 cucchiaio di pasta di acciughe': '-',
       '350 g di pasta di semola': 'pasta-dry 350',
+      '320 g di pasta di riso': 'pasta-dry 320',
+    });
+    _expectLines('de', {
+      '1 EL Currypaste': '-',
+      '300 g Vollkornpasta': 'pasta-dry 300',
+      '300 g Dinkelpasta': 'pasta-dry 300',
     });
     _expectLines('nl', {
       '1 el knoflookpasta': '-',
       '300 g speltpasta': 'pasta-dry 300',
+      '250 g eierpasta': 'pasta-dry 250',
       '300 g pasta': 'pasta-dry 300',
     });
     _expectLines('fr', {
