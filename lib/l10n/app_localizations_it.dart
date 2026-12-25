@@ -1800,7 +1800,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get macNextDay => 'Giorno successivo';
 
   @override
-  String get macSearchHint => 'Cerca un alimento o un codice a barre';
+  String get macSearchHint => 'Alimento o codice a barre';
 
   @override
   String get macSearchEmpty =>

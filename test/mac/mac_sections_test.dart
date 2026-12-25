@@ -20,6 +20,7 @@ import 'package:simple_plate/services/subscription_service.dart';
 import 'package:simple_plate/ui/kit.dart';
 import 'package:simple_plate/widgets/edit_entry_sheet.dart';
 import 'package:simple_plate/widgets/weight_card.dart';
+import 'package:simple_plate/widgets/weight_plan_sheet.dart';
 
 import '../helpers/ui_harness.dart';
 import 'mac_diary.dart';
@@ -188,6 +189,7 @@ void main() {
       () => pickFood(inside, desk.finder.source),
       () => createFood(inside, desk.finder),
       () => openRecipe(inside, desk.finder),
+      () => editWeightPlan(inside, startOver: true),
     ];
     for (final (i, show) in dialogs.indexed) {
       show();

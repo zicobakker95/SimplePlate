@@ -1805,7 +1805,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get macNextDay => 'Nächster Tag';
 
   @override
-  String get macSearchHint => 'Lebensmittel oder Barcode eingeben';
+  String get macSearchHint => 'Lebensmittel oder Barcode';
 
   @override
   String get macSearchEmpty =>

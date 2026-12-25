@@ -1803,7 +1803,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get macNextDay => 'Próximo dia';
 
   @override
-  String get macSearchHint => 'Busque um alimento ou digite um código';
+  String get macSearchHint => 'Alimento ou código de barras';
 
   @override
   String get macSearchEmpty =>

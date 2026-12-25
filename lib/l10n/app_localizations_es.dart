@@ -1800,7 +1800,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get macNextDay => 'Día siguiente';
 
   @override
-  String get macSearchHint => 'Busca un alimento o escribe un código';
+  String get macSearchHint => 'Alimento o código de barras';
 
   @override
   String get macSearchEmpty =>

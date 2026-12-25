@@ -517,7 +517,7 @@
   "macSettings": "Ajustes",
   "macPreviousDay": "Dia anterior",
   "macNextDay": "Próximo dia",
-  "macSearchHint": "Busque um alimento ou digite um código",
+  "macSearchHint": "Alimento ou código de barras",
   "macSearchEmpty": "Busque no Open Food Facts ou digite um código de barras.\nOs alimentos que você registrar aparecerão aqui.",
   "macBarcodeTitle": "Digitar código de barras",
   "macBarcodeHint": "Números abaixo das barras",

@@ -216,12 +216,14 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
     String? label,
     TextEditingController ctrl,
     String suffix,
-    IconData? icon,
-  ) {
+    IconData? icon, {
+    bool autofocus = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextField(
         controller: ctrl,
+        autofocus: autofocus,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
           labelText: label,
@@ -261,7 +263,13 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
       ),
       const SizedBox(height: 8),
 
-      _numField(l10n.fieldAge, _ageCtrl, l10n.unitYears, Icons.cake_outlined),
+      _numField(
+        l10n.fieldAge,
+        _ageCtrl,
+        l10n.unitYears,
+        Icons.cake_outlined,
+        autofocus: PlatformCaps.desktop && _ageCtrl.text.isEmpty,
+      ),
       if (_imperial)
         Row(
           children: [

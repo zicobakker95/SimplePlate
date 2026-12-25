@@ -517,7 +517,7 @@
   "macSettings": "Einstellungen",
   "macPreviousDay": "Vorheriger Tag",
   "macNextDay": "Nächster Tag",
-  "macSearchHint": "Lebensmittel oder Barcode eingeben",
+  "macSearchHint": "Lebensmittel oder Barcode",
   "macSearchEmpty": "Durchsuche Open Food Facts oder gib einen Barcode ein.\nLebensmittel, die du erfasst, erscheinen hier.",
   "macBarcodeTitle": "Barcode eingeben",
   "macBarcodeHint": "Ziffern unter den Strichen",
