@@ -1289,6 +1289,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupSubject => 'PlateSimple yedeği';
 
   @override
+  String get backupSaveHere => 'Bu cihaza kaydet';
+
+  @override
+  String get backupSend => 'Başka uygulamaya gönder';
+
+  @override
+  String get backupSaved => 'Yedek kaydedildi';
+
+  @override
+  String get backupNotSaved => 'Yedek kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
   String get backupRestore => 'Yedeği geri yükle';
 
   @override

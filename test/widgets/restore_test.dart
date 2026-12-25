@@ -1,5 +1,6 @@
 // Restoring a backup, from choosing the file to the screens behind it.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -287,6 +288,70 @@ void main() {
       -300,
       scrollable: find.byType(Scrollable).first,
     );
+    await settle(t, frames: 60);
+  });
+
+  testWidgets('Android can keep the backup on the phone', (t) async {
+    await usePhoneSurface(t);
+    final temp = Directory.systemTemp.createTempSync('plate_backup_');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => temp.path,
+    );
+    const channel = MethodChannel('platesimple/backup');
+    final files = <String>[];
+    var saves = <Future<bool> Function()>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) {
+      files.add(c.arguments as String);
+      return saves.removeAt(0)();
+    });
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final (store, _) = await _pump(
+      t,
+      const GoalsScreen(),
+      prefs: seededPrefs(),
+    );
+    final row = find.byKey(const Key('settings_backup'));
+    await t.scrollUntilVisible(
+      row,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    Future<void> save(Future<bool> Function() answer) async {
+      saves = [answer];
+      await _tap(t, row);
+      await shot(t, 'backup_where');
+      await t.tap(find.byKey(const Key('backup_save_here')));
+      for (var i = 0; saves.isNotEmpty && i < 100; i++) {
+        await t.runAsync(() => Future<void>.delayed(Pt.fast));
+        await t.pump();
+      }
+      await settle(t, frames: 25);
+    }
+
+    // The window was closed without saving: nothing to say.
+    await save(() async => false);
+    expect(find.text(_l10n.backupSaved), findsNothing);
+    expect(find.text(_l10n.backupNotSaved), findsNothing);
+
+    await save(() async => true);
+    expect(find.text(_l10n.backupSaved), findsOneWidget);
+    expect(files.last, endsWith('.json'));
+    expect(
+      Backup.decode(File(files.last).readAsStringSync()).entries,
+      hasLength(store.allEntries.length),
+    );
+    await settle(t, frames: 60);
+
+    await save(() async => throw PlatformException(code: 'not_saved'));
+    expect(find.text(_l10n.backupNotSaved), findsOneWidget);
     await settle(t, frames: 60);
   });
 

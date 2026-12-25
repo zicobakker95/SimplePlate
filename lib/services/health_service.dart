@@ -31,19 +31,44 @@ class HealthService {
 
   final _health = Health();
 
+  static bool get _android => defaultTargetPlatform == TargetPlatform.android;
+
   static final _readTypes = [
     if (Platform.isIOS) HealthDataType.STEPS,
     HealthDataType.ACTIVE_ENERGY_BURNED,
     HealthDataType.WEIGHT,
   ];
 
-  static final _writeTypes = [
-    HealthDataType.DIETARY_ENERGY_CONSUMED,
-    HealthDataType.DIETARY_PROTEIN_CONSUMED,
-    HealthDataType.DIETARY_CARBS_CONSUMED,
-    HealthDataType.DIETARY_FATS_CONSUMED,
+  static List<HealthDataType> get _writeTypes => [
+    ..._nutritionTypes,
     HealthDataType.WEIGHT,
   ];
+
+  /// Apple Health keeps every value as a sample of its own. Health Connect has
+  /// one record for a whole meal and refuses a request that names any type it
+  /// doesn't know.
+  static List<HealthDataType> get _nutritionTypes => _android
+      ? const [HealthDataType.NUTRITION]
+      : const [
+          HealthDataType.DIETARY_ENERGY_CONSUMED,
+          HealthDataType.DIETARY_PROTEIN_CONSUMED,
+          HealthDataType.DIETARY_CARBS_CONSUMED,
+          HealthDataType.DIETARY_FATS_CONSUMED,
+        ];
+
+  /// What the app asks for each type. Meals are only written on Android: the
+  /// app never reads them, and the manifest has no permission for it.
+  static Map<HealthDataType, HealthDataAccess> get _access {
+    final write = _writeTypes;
+    return {
+      for (final t in {..._readTypes, ...write})
+        t: t == HealthDataType.NUTRITION
+            ? HealthDataAccess.WRITE
+            : write.contains(t)
+            ? HealthDataAccess.READ_WRITE
+            : HealthDataAccess.READ,
+    };
+  }
 
   bool _authorised = false;
 
@@ -55,6 +80,7 @@ class HealthService {
   Future<bool> restoreAuthorisation() async {
     try {
       await _health.configure();
+      if (_android) return _authorised = await _hasAny();
       final has = await _health.hasPermissions(
         _readTypes,
         permissions: _readTypes.map((_) => HealthDataAccess.READ).toList(),
@@ -69,6 +95,22 @@ class HealthService {
     return _authorised;
   }
 
+  /// Whether Health Connect allows any of what the app asks. People choose per
+  /// type there, and allowing only the meals is as good an answer as allowing
+  /// everything; reads and writes without a permission just give nothing.
+  Future<bool> _hasAny() async {
+    for (final MapEntry(key: type, value: access) in _access.entries) {
+      for (final one in access == HealthDataAccess.READ_WRITE
+          ? const [HealthDataAccess.READ, HealthDataAccess.WRITE]
+          : [access]) {
+        if (await _health.hasPermissions([type], permissions: [one]) ?? false) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   Future<bool> requestPermissions() async {
     try {
       await _health.configure();
@@ -77,18 +119,14 @@ class HealthService {
       // the first was still closing: the call never returned and the switch
       // spun forever. A single request shows one sheet with both sections
       // and asks for exactly the same permissions as before.
-      final types = <HealthDataType>{..._readTypes, ..._writeTypes}.toList();
+      final access = _access;
       final granted = await _health.requestAuthorization(
-        types,
-        permissions: [
-          for (final t in types)
-            _writeTypes.contains(t)
-                ? HealthDataAccess.READ_WRITE
-                : HealthDataAccess.READ,
-        ],
+        access.keys.toList(),
+        permissions: access.values.toList(),
       );
-      _authorised = granted;
-      return granted;
+      // Health Connect answers for this one time: declining the rest later says
+      // nothing about what was allowed before.
+      return _authorised = granted || (_android && await _hasAny());
     } catch (e) {
       debugPrint('HealthService.requestPermissions: $e');
       return false;
@@ -199,6 +237,10 @@ class HealthService {
       }
       var ok = true;
       for (final e in entries) {
+        if (_android) {
+          ok = await _writeMeal(e) && ok;
+          continue;
+        }
         // A zero sample is noise in Health; skip it rather than write it.
         final values = {
           HealthDataType.DIETARY_ENERGY_CONSUMED: e.calories,
@@ -224,12 +266,28 @@ class HealthService {
     }
   }
 
-  static const _nutritionTypes = [
-    HealthDataType.DIETARY_ENERGY_CONSUMED,
-    HealthDataType.DIETARY_PROTEIN_CONSUMED,
-    HealthDataType.DIETARY_CARBS_CONSUMED,
-    HealthDataType.DIETARY_FATS_CONSUMED,
-  ];
+  /// One food as a Health Connect record. That has to last a moment, and it
+  /// belongs to the day it starts on: starting at the logged time keeps a food
+  /// from just after midnight in the day that is replaced next time.
+  Future<bool> _writeMeal(NutritionSample e) async {
+    double? some(double value) => value > 0 ? value : null;
+    final (kcal, protein, carbs, fat) = (
+      some(e.calories),
+      some(e.protein),
+      some(e.carbs),
+      some(e.fat),
+    );
+    if ((kcal ?? protein ?? carbs ?? fat) == null) return true;
+    return _health.writeMeal(
+      mealType: MealType.UNKNOWN,
+      startTime: e.at,
+      endTime: e.at.add(const Duration(milliseconds: 1)),
+      caloriesConsumed: kcal,
+      protein: protein,
+      carbohydrates: carbs,
+      fatTotal: fat,
+    );
+  }
 }
 
 /// One logged food as Health sees it: the four values and when it was eaten.

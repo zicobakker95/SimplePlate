@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:csv/csv.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -91,18 +92,30 @@ class ExportService {
     required String subject,
     Rect? sharePositionOrigin,
   }) async {
-    final day = (backup.createdAt ?? DateTime.now())
-        .toIso8601String()
-        .substring(0, 10);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/platesimple_backup_$day.json');
-    await file.writeAsString(backup.encode());
-
+    final file = await _backupFile(backup);
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
       subject: subject,
       sharePositionOrigin: sharePositionOrigin,
     ));
+  }
+
+  static const _android = MethodChannel('platesimple/backup');
+
+  /// Opens Android's own window to keep [backup] on the phone or in a cloud
+  /// (BackupSaver.kt). False when it was closed without saving.
+  static Future<bool> saveBackup(Backup backup) async {
+    final file = await _backupFile(backup);
+    return await _android.invokeMethod<bool>('save', file.path) ?? false;
+  }
+
+  static Future<File> _backupFile(Backup backup) async {
+    final day = (backup.createdAt ?? DateTime.now())
+        .toIso8601String()
+        .substring(0, 10);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/platesimple_backup_$day.json');
+    return file.writeAsString(backup.encode());
   }
 
   static String _buildWeightCsv(List<WeightEntry> log) {

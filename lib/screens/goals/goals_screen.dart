@@ -1,4 +1,5 @@
 import 'package:app_settings/app_settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../../ui/theme/appearance.dart';
 import '../../debug/debug_menu_screen.dart';
 import '../../utils/number_input.dart';
 import '../../utils/weight_math.dart';
+import '../../widgets/backup_sheet.dart';
 import '../../widgets/fasting_setting.dart';
 import '../../widgets/health_sync_setting.dart';
 import '../../widgets/meal_reminders_sheet.dart';
@@ -854,14 +856,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         Icons.chevron_right_rounded,
                         color: p.textMuted,
                       ),
-                      onTap: () => _export(
-                        tileContext,
-                        (origin) => ExportService.shareBackup(
-                          store.backup(),
-                          subject: l10n.backupSubject,
-                          sharePositionOrigin: origin,
-                        ),
-                      ),
+                      onTap: () => _backUp(tileContext),
                     ),
                   ),
                   const PtDivider(indent: 70),
@@ -1057,6 +1052,47 @@ class _GoalsScreenState extends State<GoalsScreen> {
       debugPrint('[export] failed: $e');
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
+  }
+
+  /// Android's share menu can't simply keep a file on the phone, so there the
+  /// app first asks where the backup should go. The iPhone's has "Save to
+  /// Files".
+  Future<void> _backUp(BuildContext tileContext) async {
+    final l10n = context.l10n;
+    final store = context.read<FoodStore>();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final here = await showBackupSheet(context);
+      if (here == null || !tileContext.mounted) return;
+      if (here) return _saveBackup(store);
+    }
+    await _export(
+      tileContext,
+      (origin) => ExportService.shareBackup(
+        store.backup(),
+        subject: l10n.backupSubject,
+        sharePositionOrigin: origin,
+      ),
+    );
+  }
+
+  Future<void> _saveBackup(FoodStore store) async {
+    final l10n = context.l10n;
+    bool? saved;
+    try {
+      saved = await ExportService.saveBackup(store.backup());
+    } catch (e) {
+      debugPrint('[backup] cannot be saved: $e');
+    }
+    // Closing the window without saving needs no message.
+    if (saved == false || !mounted) return;
+    showPtToast(
+      context,
+      saved == null ? l10n.backupNotSaved : l10n.backupSaved,
+      icon: saved == null
+          ? Icons.error_outline_rounded
+          : Icons.check_circle_rounded,
+      tone: saved == null ? PtToastTone.warning : PtToastTone.success,
+    );
   }
 
   Future<void> _pickReminderTime() async {

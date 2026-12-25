@@ -22,7 +22,7 @@
 </nl-NL>
 
 <de-DE>
-• Schneller erfassen: übliche Lebensmittel, letzte Menge, jeder beliebige Tag
+• Schneller erfassen: übliche Lebensmittel, letzte Menge, jeder Tag
 • Neuer Look fürs Widget, mit Knopf zum schnellen Erfassen
 • Zielgewicht mit voraussichtlichem Datum; mit Premium passt sich dein Tagesziel an
 • Ballaststoffe, Zucker, gesättigte Fettsäuren und Salz deiner Lebensmittel
@@ -38,7 +38,7 @@
 • Poids cible avec date estimée ; avec Premium, l'objectif quotidien s'adapte
 • Fibres, sucres, acides gras saturés et sel de vos aliments
 • Sauvegarde complète, à restaurer sur un nouveau téléphone
-• Des rappels de repas qui restent silencieux une fois le repas enregistré
+• Rappels de repas, silencieux une fois le repas enregistré
 • Un minuteur de jeûne à côté de vos repas
 • 370 aliments courants, même hors ligne
 </fr-FR>
@@ -61,7 +61,7 @@
 • Fibre, zuccheri, grassi saturi e sale dei tuoi alimenti
 • Backup di tutto, da ripristinare su un nuovo telefono
 • Promemoria dei pasti che tacciono se il pasto è già registrato
-• Un timer per il digiuno accanto ai tuoi pasti
+• Timer per il digiuno accanto ai tuoi pasti
 • 370 alimenti comuni, anche offline
 </it-IT>
 
