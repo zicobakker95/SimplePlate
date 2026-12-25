@@ -4,20 +4,32 @@ import WidgetKit
 /// The widget in every size it comes in.
 struct DayView: View {
   let family: WidgetFamily
-  let day: WidgetDay?
+  let saved: WidgetDay.Saved
+
+  private var day: WidgetDay? {
+    if case .day(let day) = saved { return day }
+    return nil
+  }
+
+  /// Only the icon while the phone is locked: asking to open the app would be
+  /// wrong for somebody who uses it every day.
+  private var asksToOpen: Bool {
+    if case .nothing = saved { return true }
+    return false
+  }
 
   /// Straight to the log screen (HomeShell). Without it a tap opens the app.
   static let log = URL(string: "platesimple://log")!
 
   var body: some View {
     if #available(iOS 16.0, *), family.isAccessory {
-      LockScreenView(family: family, day: day)
+      LockScreenView(family: family, day: day, asksToOpen: asksToOpen)
         // The space there doesn't grow with the text.
         .dynamicTypeSize(...DynamicTypeSize.large)
         .widgetURL(day == nil ? nil : Self.log)
         .card(nil)
     } else {
-      HomeScreenView(small: family == .systemSmall, day: day)
+      HomeScreenView(small: family == .systemSmall, day: day, asksToOpen: asksToOpen)
     }
   }
 }
@@ -35,6 +47,7 @@ private struct HomeScreenView: View {
   @Environment(\.colorScheme) private var scheme
   let small: Bool
   let day: WidgetDay?
+  let asksToOpen: Bool
 
   var body: some View {
     if #available(iOS 16.0, *) {
@@ -49,7 +62,7 @@ private struct HomeScreenView: View {
       if let day {
         if small { SmallView(day: day, look: look) } else { MediumView(day: day, look: look) }
       } else {
-        StartView(look: look)
+        StartView(look: look, asksToOpen: asksToOpen)
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -103,9 +116,10 @@ private struct MediumView: View {
   }
 }
 
-/// Before the app has written its first day.
+/// Without a day to show.
 private struct StartView: View {
   let look: Look
+  let asksToOpen: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -116,10 +130,12 @@ private struct StartView: View {
         .background(Circle().fill(look.button))
         .accessibilityHidden(true)
       Spacer(minLength: 0)
-      Text("start")
-        .font(.system(.subheadline, design: .rounded).weight(.bold))
-        .foregroundColor(look.text)
-        .minimumScaleFactor(0.7)
+      if asksToOpen {
+        Text("start")
+          .font(.system(.subheadline, design: .rounded).weight(.bold))
+          .foregroundColor(look.text)
+          .minimumScaleFactor(0.7)
+      }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
@@ -244,6 +260,7 @@ private struct Bar: View {
 private struct LockScreenView: View {
   let family: WidgetFamily
   let day: WidgetDay?
+  let asksToOpen: Bool
 
   var body: some View {
     if let day {
@@ -285,8 +302,13 @@ private struct LockScreenView: View {
     } else if family == .accessoryCircular {
       ZStack {
         AccessoryWidgetBackground()
-        Image(systemName: "fork.knife").font(.title3.weight(.semibold)).accessibilityLabel(Text("start"))
+        Image(systemName: "fork.knife")
+          .font(.title3.weight(.semibold))
+          .accessibilityLabel(asksToOpen ? Text("start") : Text(verbatim: "PlateSimple"))
       }
+    } else if !asksToOpen {
+      Label { Text(verbatim: "PlateSimple") } icon: { Image(systemName: "fork.knife") }
+        .font(.system(.headline, design: .rounded))
     } else {
       Text("start").font(.system(.headline, design: .rounded)).minimumScaleFactor(0.7)
     }
