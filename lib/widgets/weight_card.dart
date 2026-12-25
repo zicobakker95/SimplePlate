@@ -46,19 +46,6 @@ class _WeightCardState extends State<WeightCard> {
     );
   }
 
-  /// How wide [text] is, and the longest word in it.
-  ({double all, double word}) _measure(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final size = (all: painter.width, word: painter.minIntrinsicWidth);
-    painter.dispose();
-    return size;
-  }
-
   Future<void> _log() async {
     final store = context.read<FoodStore>();
     final typed = parseDecimal(_ctrl.text);
@@ -140,13 +127,16 @@ class _WeightCardState extends State<WeightCard> {
                     ),
                   ],
                 )
-              : LayoutBuilder(
+              // The button goes under the text where the two don't fit side by
+              // side: narrow phones, larger text, longer languages.
+              : OverflowBar(
                   key: const ValueKey('show'),
-                  builder: (context, box) {
-                    final titleStyle = PtText.tile(
-                      color: p.text,
-                    ).copyWith(fontWeight: FontWeight.w600);
-                    final about = Row(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  spacing: 8,
+                  overflowSpacing: 8,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         IconBadge(
                           Icons.monitor_weight_outlined,
@@ -154,11 +144,16 @@ class _WeightCardState extends State<WeightCard> {
                           size: 40,
                         ),
                         const SizedBox(width: 12),
-                        Expanded(
+                        Flexible(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              WholeWords(l10n.bodyWeight, style: titleStyle),
+                              WholeWords(
+                                l10n.bodyWeight,
+                                style: PtText.tile(
+                                  color: p.text,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 latest != null
@@ -170,45 +165,14 @@ class _WeightCardState extends State<WeightCard> {
                           ),
                         ),
                       ],
-                    );
-                    final label = latest == null ? l10n.logWeight : l10n.update;
-                    final button = PtButton(
-                      label: label,
+                    ),
+                    PtButton(
+                      label: latest == null ? l10n.logWeight : l10n.update,
                       tone: PtButtonTone.soft,
                       compact: true,
                       onPressed: () => setState(() => _editing = true),
-                    );
-
-                    // The button goes underneath when it would leave less
-                    // room than the longest word needs, as large text does in
-                    // German.
-                    final title = _measure(l10n.bodyWeight, titleStyle);
-                    final action = _measure(
-                      label,
-                      PtText.button().copyWith(fontSize: 14.5),
-                    );
-                    final room = box.maxWidth - 52 - 8 - action.all - 32;
-                    if (title.word <= room) {
-                      return Row(
-                        children: [
-                          Expanded(child: about),
-                          const SizedBox(width: 8),
-                          button,
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        about,
-                        const SizedBox(height: 10),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: button,
-                        ),
-                      ],
-                    );
-                  },
+                    ),
+                  ],
                 ),
         ),
       ),
