@@ -100,6 +100,8 @@
   "yourResults": "結果",
   "bmrLabel": "BMR（基礎代謝量）",
   "tdeeMaintenance": "TDEE（維持）",
+  "tdeeNoteUnderweight": "体重がすでに低めなので、減らすのではなく維持する目標にしています。",
+  "tdeeNoteMinor": "成長期なので、カロリーを減らさず、必要な量をとる目標にしています。",
   "bmiLabel": "BMI",
   "suggestedGoals": "推奨目標",
   "applyGoals": "この目標を適用",

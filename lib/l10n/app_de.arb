@@ -100,6 +100,8 @@
   "yourResults": "Deine Ergebnisse",
   "bmrLabel": "Grundumsatz (BMR)",
   "tdeeMaintenance": "TDEE (Erhaltung)",
+  "tdeeNoteUnderweight": "Dein Gewicht ist schon eher niedrig. Dieses Ziel hält es deshalb stabil, statt es zu senken.",
+  "tdeeNoteMinor": "Du bist noch im Wachstum. Dieses Ziel deckt deshalb deinen Bedarf, statt Kalorien einzusparen.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Vorgeschlagene Ziele",
   "applyGoals": "Diese Ziele übernehmen",

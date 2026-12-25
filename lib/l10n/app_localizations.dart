@@ -717,6 +717,18 @@ abstract class AppLocalizations {
   /// **'TDEE (maintenance)'**
   String get tdeeMaintenance;
 
+  /// No description provided for @tdeeNoteUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight is already on the low side, so this goal keeps it steady instead of lowering it.'**
+  String get tdeeNoteUnderweight;
+
+  /// No description provided for @tdeeNoteMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still growing, so this goal covers what you need instead of cutting calories.'**
+  String get tdeeNoteMinor;
+
   /// No description provided for @bmiLabel.
   ///
   /// In en, this message translates to:
