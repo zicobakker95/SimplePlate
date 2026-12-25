@@ -131,6 +131,45 @@ void main() {
     });
   }
 
+  // The Duo keeps its clock and Wi-Fi in a column at the right edge, which
+  // iOS reports as a safe area at the side.
+  for (final size in ['duo outer', 'duo inner', 'duo inner landscape']) {
+    for (final screen in screens.entries) {
+      testWidgets('${screen.key} keeps clear of the clock at $size', (t) async {
+        t.view.padding = const FakeViewPadding(right: 84 * 3, bottom: 34 * 3);
+        t.view.viewPadding = t.view.padding;
+        final (home, fresh) = screen.value;
+        await _pump(t, _sizes[size]!, home, fresh: fresh);
+        final edge = _sizes[size]!.width - 84;
+        void check() {
+          for (final kind in [PtCard, Text, PtButton, TextField]) {
+            for (final e in find.byType(kind).hitTestable().evaluate()) {
+              // A row that scrolls sideways may run on under it.
+              final row = Scrollable.maybeOf(e, axis: Axis.horizontal);
+              if (row != null && row.position.maxScrollExtent > 0) continue;
+              final box = e.renderObject! as RenderBox;
+              final right = box.localToGlobal(Offset(box.size.width, 0)).dx;
+              expect(
+                right,
+                lessThanOrEqualTo(edge + 0.5),
+                reason: '${e.widget}',
+              );
+            }
+          }
+        }
+
+        check();
+        final page = find.byType(Scrollable).hitTestable();
+        if (page.evaluate().isNotEmpty) {
+          await t.drag(page.first, const Offset(0, -500));
+          await _settle(t);
+          check();
+        }
+        expect(t.takeException(), isNull);
+      });
+    }
+  }
+
   testWidgets('content is capped and centred on the inner display', (t) async {
     await _pump(t, _sizes['duo inner landscape']!, const GoalsScreen());
     final card = t.getRect(find.byType(PtCard).first);

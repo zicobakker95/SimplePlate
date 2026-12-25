@@ -282,6 +282,8 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
+        left: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Pt.gutter,

@@ -103,7 +103,12 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AdBanner.bar(),
+          // The nav bar below keeps clear of the home indicator already.
+          MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: AdBanner.bar(),
+          ),
           _PlateNavBar(
             index: _index,
             onSelect: (i) => setState(() => _index = i),
@@ -156,7 +161,9 @@ class _PlateNavBar extends StatelessWidget {
         border: Border(top: BorderSide(color: p.border)),
       ),
       child: SafeArea(
+        left: false,
         top: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8).capped(context),
           child: Row(

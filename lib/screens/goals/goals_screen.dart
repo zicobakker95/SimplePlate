@@ -421,6 +421,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32).capped(context),
         children: [
           SafeArea(
+            left: false,
+            right: false,
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(4, 16, 4, 12),
