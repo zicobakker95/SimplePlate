@@ -1,0 +1,124 @@
+<en-US>
+• Faster logging: your usual foods, the last amount and any day
+• New look for the widget, with a quick log button
+• Target weight with an expected date; with Premium your daily goal adapts as you go
+• Fibre, sugar, saturated fat and salt in your foods
+• Back up everything and restore it on a new phone
+• Meal reminders that stay quiet once you have logged
+• A fasting timer next to your meals
+• 370 everyday foods that also work offline
+• Many small improvements and fixes
+</en-US>
+
+<nl-NL>
+• Sneller loggen: je vaste producten, de laatste hoeveelheid en elke dag die je wilt
+• Widget in een nieuw jasje, met een snelle logknop
+• Streefgewicht met een verwachte datum; met Premium beweegt je dagdoel mee
+• Vezels, suikers, verzadigd vet en zout van je producten
+• Maak een back-up van alles en zet die terug op een nieuwe telefoon
+• Maaltijdherinneringen die stil blijven als je al hebt gelogd
+• Een vastentimer naast je maaltijden
+• 370 alledaagse producten, ook zonder internet
+</nl-NL>
+
+<de-DE>
+• Schneller erfassen: übliche Lebensmittel, letzte Menge, jeder beliebige Tag
+• Neuer Look fürs Widget, mit Knopf zum schnellen Erfassen
+• Zielgewicht mit voraussichtlichem Datum; mit Premium passt sich dein Tagesziel an
+• Ballaststoffe, Zucker, gesättigte Fettsäuren und Salz deiner Lebensmittel
+• Alles sichern und auf einem neuen Handy wiederherstellen
+• Mahlzeiten-Erinnerungen, die nach dem Erfassen still bleiben
+• Fasten-Timer neben deinen Mahlzeiten
+• 370 häufige Lebensmittel, auch offline
+</de-DE>
+
+<fr-FR>
+• Saisie plus rapide : vos aliments habituels, la dernière quantité et n'importe quel jour
+• Widget repensé, avec un bouton de saisie rapide
+• Poids cible avec date estimée ; avec Premium, l'objectif quotidien s'adapte
+• Fibres, sucres, acides gras saturés et sel de vos aliments
+• Sauvegarde complète, à restaurer sur un nouveau téléphone
+• Des rappels de repas qui restent silencieux une fois le repas enregistré
+• Un minuteur de jeûne à côté de vos repas
+• 370 aliments courants, même hors ligne
+</fr-FR>
+
+<es-ES>
+• Registro más rápido: tus alimentos habituales, la última cantidad y cualquier día
+• Widget renovado, con un botón para registrar rápido
+• Peso objetivo con fecha estimada; con Premium, tu objetivo diario se adapta
+• Fibra, azúcares, grasas saturadas y sal de tus alimentos
+• Haz una copia de todo y restáurala en un teléfono nuevo
+• Recordatorios de comidas que callan si ya registraste la comida
+• Un temporizador de ayuno junto a tus comidas
+• 370 alimentos comunes, también sin conexión
+</es-ES>
+
+<it-IT>
+• Registrazione più veloce: i tuoi alimenti abituali, l'ultima quantità e qualsiasi giorno
+• Widget rinnovato, con un pulsante per registrare al volo
+• Peso obiettivo con data stimata; con Premium l'obiettivo giornaliero si adatta
+• Fibre, zuccheri, grassi saturi e sale dei tuoi alimenti
+• Backup di tutto, da ripristinare su un nuovo telefono
+• Promemoria dei pasti che tacciono se il pasto è già registrato
+• Un timer per il digiuno accanto ai tuoi pasti
+• 370 alimenti comuni, anche offline
+</it-IT>
+
+<pt-BR>
+• Registro mais rápido: seus alimentos de sempre, a última quantidade e qualquer dia
+• Widget renovado, com um botão de registro rápido
+• Peso-alvo com data estimada; com o Premium, sua meta diária se adapta
+• Fibras, açúcares, gorduras saturadas e sal dos seus alimentos
+• Faça backup de tudo e restaure em um celular novo
+• Lembretes de refeições que ficam em silêncio se você já registrou
+• Um timer de jejum ao lado das suas refeições
+• 370 alimentos comuns, também off-line
+</pt-BR>
+
+<tr-TR>
+• Daha hızlı kayıt: her zamanki yiyeceklerin, son miktar ve istediğin gün
+• Yenilenen widget ve hızlı kayıt düğmesi
+• Tahmini tarihiyle hedef kilo; Premium ile günlük hedefin sana uyar
+• Yiyeceklerindeki lif, şeker, doymuş yağ ve tuz
+• Her şeyi yedekle ve yeni telefonunda geri yükle
+• Kaydını yaptıysan sessiz kalan öğün hatırlatıcıları
+• Öğünlerinin yanında bir oruç sayacı
+• 370 yaygın gıda, çevrimdışı da çalışır
+• Pek çok küçük iyileştirme ve düzeltme
+</tr-TR>
+
+<pl-PL>
+• Szybsze zapisywanie: stałe produkty, ostatnia ilość i dowolny dzień
+• Odświeżony widżet z przyciskiem szybkiego zapisu
+• Waga docelowa z przewidywaną datą; w Premium cel dzienny się dostosowuje
+• Błonnik, cukry, tłuszcze nasycone i sól w Twoich produktach
+• Pełna kopia zapasowa, którą przywrócisz na nowym telefonie
+• Przypomnienia o posiłkach, które milczą, gdy posiłek jest już zapisany
+• Licznik postu obok Twoich posiłków
+• 370 popularnych produktów, także offline
+</pl-PL>
+
+<ja-JP>
+• 記録がもっと速く：いつもの食品、前回の量、好きな日付
+• ウィジェットのデザインを一新、すばやく記録できるボタン付き
+• 目標体重を決めると、いつごろ届くかがわかります。プレミアムなら1日の目標が進み具合に合わせて変わります
+• 食品の食物繊維、糖類、飽和脂肪酸、食塩も表示
+• すべてをバックアップして、新しいスマホで復元
+• 記録済みなら鳴らない食事リマインダー
+• 食事と一緒に使える断食タイマー
+• 一般的な食品370種類、オフラインでも使えます
+• 細かな改善と修正
+</ja-JP>
+
+<zh-TW>
+• 記錄更快：常吃的食物、上次的份量，任何一天都可以
+• 小工具全新改版，加入快速記錄按鈕
+• 設定目標體重，看看大約何時能達成；Premium 會依你的進度調整每日目標
+• 可查看食物的膳食纖維、糖、飽和脂肪和鹽
+• 備份全部資料，並在新手機上還原
+• 用餐提醒，已記錄就不會打擾你
+• 與餐點並列的斷食計時器
+• 370 種常見食物，離線也能用
+• 多項小幅改進與修正
+</zh-TW>
