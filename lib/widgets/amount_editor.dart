@@ -66,7 +66,10 @@ class _AmountEditorState extends State<AmountEditor> {
 
   void _pickUnit(ServingUnit unit) {
     if (unit == _unit) return;
-    final grams = _amount?.gramsFor(widget.servingSizeGrams);
+    var grams = _amount?.gramsFor(widget.servingSizeGrams);
+    // Someone who typed 250 with "Serving" still chosen meant grams.
+    final typed = FoodAmount.tryParse(_ctrl.text, ServingUnit.grams, null);
+    if (typed != null && typed.quantity > 20) grams = typed.quantity;
     // Going to grams keeps the amount; it is the same food on the plate. Any
     // other unit starts at one, which is what people mean by "a cup".
     _set(

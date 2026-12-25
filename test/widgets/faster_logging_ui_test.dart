@@ -265,6 +265,27 @@ void main() {
       expect(got, isNull);
     });
 
+    testWidgets('grams typed before choosing grams stay as typed', (t) async {
+      FoodAmount? got;
+      await pump(
+        t,
+        Scaffold(
+          body: AmountEditor(
+            initial: const FoodAmount(1, ServingUnit.serving),
+            servingSizeGrams: 250,
+            onChanged: (a) => got = a,
+          ),
+        ),
+      );
+      await t.enterText(find.byType(TextField), '250');
+      await settle(t);
+      expect(got, isNull, reason: '250 servings is no meal');
+      expect(find.text(en.enterValidNumber), findsOneWidget);
+      await t.tap(find.widgetWithText(PtChoiceChip, en.unitGram));
+      await settle(t);
+      expect((got!.quantity, got!.unit), (250, ServingUnit.grams));
+    });
+
     testWidgets('logs to the day it was opened for', (t) async {
       final store = await pump(t, const Scaffold());
       await open(t, const Scaffold());
