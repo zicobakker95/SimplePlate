@@ -1278,7 +1278,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get productWithoutCalories =>
-      'Este produto não tem calorias na base de dados. Copie-as da embalagem.';
+      'Este produto não tem calorias no banco de dados. Copie-as da embalagem.';
 
   @override
   String get recipeWithoutWeight =>

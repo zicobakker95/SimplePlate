@@ -9,6 +9,7 @@ import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/nutrition_goals.dart';
 import 'package:simple_plate/models/recipe.dart';
+import 'package:simple_plate/models/serving_unit.dart';
 import 'package:simple_plate/models/user_profile.dart';
 import 'package:simple_plate/screens/goals/goals_screen.dart';
 import 'package:simple_plate/screens/goals/tdee_calculator_sheet.dart';
@@ -22,6 +23,9 @@ import 'package:simple_plate/ui/kit.dart';
 import 'package:simple_plate/ui/theme/appearance.dart';
 import 'package:simple_plate/utils/weight_math.dart';
 import 'package:simple_plate/widgets/activity_section.dart';
+import 'package:simple_plate/widgets/amount_editor.dart';
+import 'package:simple_plate/widgets/edit_entry_sheet.dart';
+import 'package:simple_plate/widgets/meal_section.dart';
 
 import '../helpers/ui_harness.dart';
 
@@ -40,6 +44,7 @@ Future<FoodStore> _pump(
   WidgetTester t,
   Widget home, {
   Future<void> Function(FoodStore store)? seed,
+  Locale? locale,
 }) async {
   await usePhoneSurface(t);
   SharedPreferences.setMockInitialValues({'sp.onboarding.v1': true});
@@ -55,6 +60,7 @@ Future<FoodStore> _pump(
       ],
       child: MaterialApp(
         theme: buildPlateTheme(Brightness.light),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
@@ -304,5 +310,61 @@ void main() {
     await _tap(t, find.text(_en.logActivityTitle).last);
     // MET 3.5 for an hour at 100 kg, not at the default 70.
     expect(store.todayActivities.single.caloriesBurned, 350);
+  });
+
+  group('in German', () {
+    testWidgets('an amount has a comma in the field and around it', (t) async {
+      FoodAmount? amount;
+      await _pump(
+        t,
+        Scaffold(
+          body: AmountEditor(
+            initial: const FoodAmount(1.5, ServingUnit.serving),
+            servingSizeGrams: 35,
+            onChanged: (a) => amount = a,
+          ),
+        ),
+        locale: const Locale('de'),
+      );
+      String field() =>
+          t.widget<TextField>(find.byType(TextField)).controller!.text;
+      expect(field(), '1,5');
+      expect(find.text('53 g (1,5 Portionen)'), findsOneWidget);
+
+      // The buttons go on from what the field says.
+      await t.tap(find.byTooltip('+0,5'));
+      await t.pump();
+      expect(field(), '2');
+      await t.tap(find.byTooltip('+0,5'));
+      await t.pump();
+      expect(field(), '2,5');
+      expect(amount!.quantity, 2.5);
+
+      // A point is still fine.
+      await t.enterText(find.byType(TextField), '0.75');
+      await t.pump();
+      expect(amount!.quantity, 0.75);
+      await t.tap(find.byTooltip('−0,5'));
+      await t.pump();
+      expect(field(), '0,25');
+    });
+
+    testWidgets('so do the nutrients of a food', (t) async {
+      await _pump(
+        t,
+        const Scaffold(
+          body: Column(
+            children: [
+              MacroDots(protein: 12.34, carbs: 30, fat: 0.5),
+              NutrientRow(calories: 240.4, protein: 7.7, carbs: 1, fat: 0),
+            ],
+          ),
+        ),
+        locale: const Locale('de'),
+      );
+      expect(find.text('P 12,3g  C 30,0g  F 0,5g'), findsOneWidget);
+      expect(find.text('7,7'), findsOneWidget);
+      expect(find.text('240'), findsOneWidget);
+    });
   });
 }

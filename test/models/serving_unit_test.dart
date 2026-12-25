@@ -65,6 +65,16 @@ void main() {
     );
   });
 
+  test('the label has the decimal sign of the language', () {
+    final l10n = lookupAppLocalizations(const Locale('de'));
+    String label(double n, ServingUnit unit) =>
+        amountLabel(l10n, FoodAmount(n, unit));
+    expect(label(12.5, ServingUnit.grams), '12,5 g');
+    expect(label(1.5, ServingUnit.serving), '1,5 Portionen');
+    expect(label(1, ServingUnit.serving), '1 Portion');
+    expect(label(0.25, ServingUnit.cup), startsWith('0,25 × '));
+  });
+
   test('an unknown unit from a newer version reads as none', () {
     expect(ServingUnitData.parse('serving'), ServingUnit.serving);
     expect(ServingUnitData.parse('bucket'), isNull);

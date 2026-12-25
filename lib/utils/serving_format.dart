@@ -21,12 +21,15 @@ String gramsWithServings(
 }
 
 /// An amount the way it was typed: `100 g`, `2 servings`, `1.5 × Cup`.
-String amountLabel(AppLocalizations l10n, FoodAmount amount) => switch (amount.unit) {
-  ServingUnit.grams => '${amount.text} g',
-  ServingUnit.serving =>
-    amount.text == '1' ? l10n.servingOne : l10n.servingMany(amount.text),
-  _ => '${amount.text} × ${amount.unit.localizedLabel(l10n)}',
-};
+String amountLabel(AppLocalizations l10n, FoodAmount amount) {
+  final text = withDecimalSign(amount.text, l10n.localeName);
+  return switch (amount.unit) {
+    ServingUnit.grams => '$text g',
+    ServingUnit.serving =>
+      text == '1' ? l10n.servingOne : l10n.servingMany(text),
+    _ => '$text × ${amount.unit.localizedLabel(l10n)}',
+  };
+}
 
 /// "2 servings" / "1 serving", localized, or null when the food declares no
 /// serving size — which is the common case, so every caller must handle null.
@@ -38,7 +41,7 @@ String? servingLabel(
   if (servingSizeGrams == null || servingSizeGrams <= 0) return null;
   final n = grams / servingSizeGrams;
   if (!n.isFinite || n <= 0) return null;
-  final text = formatServings(n);
+  final text = withDecimalSign(formatServings(n), l10n.localeName);
   return text == '1' ? l10n.servingOne : l10n.servingMany(text);
 }
 
