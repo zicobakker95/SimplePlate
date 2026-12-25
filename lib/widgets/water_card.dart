@@ -66,7 +66,10 @@ class WaterCard extends StatelessWidget {
           // goals wrap onto more rows.
           LayoutBuilder(
             builder: (context, box) {
-              final slot = (box.maxWidth / goal).clamp(36.0, 44.0);
+              final slot = (box.maxWidth / goal).clamp(
+                Pt.desk(36.0, 32.0),
+                44.0,
+              );
               return Wrap(
                 runSpacing: 4,
                 children: List.generate(goal, (i) {

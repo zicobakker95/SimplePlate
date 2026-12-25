@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/food_entry.dart';
+import '../../models/food_item.dart';
 import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../utils/meal_time.dart';
@@ -63,6 +64,19 @@ class MacDesk extends ChangeNotifier {
   void addFood({MealType? meal}) {
     open(MacSection.today);
     finder.start(meal: meal);
+  }
+
+  /// Adds [item] to [meal] of the day on screen, as much as last time.
+  Future<void> logAgain(FoodItem item, MealType meal) {
+    final amount = _store.amountFor(item);
+    return _store.logFood(
+      item,
+      amount.gramsFor(item.servingSizeGrams),
+      meal,
+      at: logTimeFor(day, meal),
+      unit: amount.unit,
+      promptReview: false,
+    );
   }
 
   /// The entries of the day on screen.

@@ -154,14 +154,18 @@ mixin DiaryWatch<T extends StatefulWidget> on State<T> {
   }
 
   /// Adds [entries] of another day to today and offers to take them back.
-  Future<void> copyToToday(List<FoodEntry> entries) async {
+  /// [message] says so in a screen that isn't showing today.
+  Future<void> copyToToday(
+    List<FoodEntry> entries, {
+    String Function(int count)? message,
+  }) async {
     final store = context.read<FoodStore>();
     final l10n = context.l10n;
     final copies = await store.copyEntries(entries);
     if (!mounted) return;
     showPtToast(
       context,
-      l10n.copiedSnack(copies.length),
+      (message ?? l10n.copiedSnack)(copies.length),
       icon: Icons.check_circle_rounded,
       tone: PtToastTone.success,
       actionLabel: l10n.undo,
