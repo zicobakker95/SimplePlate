@@ -1714,4 +1714,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Valores medios, también sin conexión';
+
+  @override
+  String get reportTitle => 'Informe';
+
+  @override
+  String get reportSub =>
+      'Medias, comidas, días de la semana y los alimentos que más registras en 30 días, 3 meses o un año.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Media diaria';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal más que en el periodo anterior';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal menos que en el periodo anterior';
+  }
+
+  @override
+  String get reportSame => 'Más o menos igual que en el periodo anterior';
+
+  @override
+  String get reportLoggedDays => 'Días con registros';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Días cerca de tu objetivo de $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Por comida';
+
+  @override
+  String get reportByWeekday => 'Por día de la semana';
+
+  @override
+  String get reportFoods => 'Lo que más registras';
+
+  @override
+  String get reportNote =>
+      'Hoy aún no ha terminado, así que no cuenta. Los días sin registros se dejan fuera.';
+
+  @override
+  String get reportEmptyTitle => 'Aún faltan días';
+
+  @override
+  String get reportEmptyBody =>
+      'Un informe necesita al menos 3 días con alimentos registrados, sin contar hoy.';
 }

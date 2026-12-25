@@ -1706,4 +1706,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Average values, also offline';
+
+  @override
+  String get reportTitle => 'Report';
+
+  @override
+  String get reportSub =>
+      'Averages, meals, weekdays and the foods you log most, over 30 days, 3 months or a year.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Average per day';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal more than in the period before';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal less than in the period before';
+  }
+
+  @override
+  String get reportSame => 'About the same as in the period before';
+
+  @override
+  String get reportLoggedDays => 'Days with food logged';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Days around your goal of $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'By meal';
+
+  @override
+  String get reportByWeekday => 'By weekday';
+
+  @override
+  String get reportFoods => 'What you log most';
+
+  @override
+  String get reportNote =>
+      'Today isn\'t over yet, so it doesn\'t count. Days without food in your diary are left out.';
+
+  @override
+  String get reportEmptyTitle => 'Not enough days yet';
+
+  @override
+  String get reportEmptyBody =>
+      'A report needs at least 3 days with food in your diary, not counting today.';
 }

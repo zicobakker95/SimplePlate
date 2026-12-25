@@ -1641,4 +1641,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get basicFoodsHint => '平均的な数値・オフラインでも使えます';
+
+  @override
+  String get reportTitle => 'レポート';
+
+  @override
+  String get reportSub => '30日・3か月・1年の平均、食事ごと・曜日ごとのカロリー、よく記録する食品がわかります。';
+
+  @override
+  String reportMonths(int n) {
+    return '$nか月';
+  }
+
+  @override
+  String get reportPerDay => '1日の平均';
+
+  @override
+  String reportMore(String kcal) {
+    return '前の期間より$kcal kcal多めです';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '前の期間より$kcal kcal少なめです';
+  }
+
+  @override
+  String get reportSame => '前の期間とほぼ同じです';
+
+  @override
+  String get reportLoggedDays => '記録した日';
+
+  @override
+  String reportOnGoal(String goal) {
+    return '目標の$goal kcalに近かった日';
+  }
+
+  @override
+  String get reportByMeal => '食事ごと';
+
+  @override
+  String get reportByWeekday => '曜日ごと';
+
+  @override
+  String get reportFoods => 'よく記録する食品';
+
+  @override
+  String get reportNote => '今日はまだ終わっていないため、含まれません。食品の記録がない日も除いています。';
+
+  @override
+  String get reportEmptyTitle => '日数がまだ足りません';
+
+  @override
+  String get reportEmptyBody => 'レポートには、今日を除いて3日分以上の食品の記録が必要です。';
 }

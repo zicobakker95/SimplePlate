@@ -11,6 +11,7 @@ import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/screens/goals/goals_screen.dart';
 import 'package:simple_plate/screens/history/history_screen.dart';
+import 'package:simple_plate/screens/history/report_screen.dart';
 import 'package:simple_plate/screens/home/home_shell.dart';
 import 'package:simple_plate/screens/log/add_food_screen.dart';
 import 'package:simple_plate/screens/log/create_custom_food_screen.dart';
@@ -102,6 +103,7 @@ void main() {
   final screens = <String, (Widget, bool)>{
     'today': (const HomeShell(), false),
     'history': (const HistoryScreen(), false),
+    'report': (const ReportScreen(), false),
     'goals': (const GoalsScreen(), false),
     'add food': (const AddFoodScreen(defaultMeal: MealType.lunch), false),
     'food detail': (

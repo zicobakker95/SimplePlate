@@ -494,5 +494,20 @@
   "fastNotifBody": "Objectif atteint. Mangez quand vous voulez, puis terminez le jeûne dans l'app.",
   "fastDeleted": "Jeûne supprimé",
   "sectionBasicFoods": "Aliments courants",
-  "basicFoodsHint": "Valeurs moyennes, même hors ligne"
+  "basicFoodsHint": "Valeurs moyennes, même hors ligne",
+  "reportTitle": "Bilan",
+  "reportSub": "Moyennes, repas, jours de la semaine et aliments les plus enregistrés sur 30 jours, 3 mois ou un an.",
+  "reportMonths": "{n} mois",
+  "reportPerDay": "Moyenne par jour",
+  "reportMore": "{kcal} kcal de plus que sur la période précédente",
+  "reportLess": "{kcal} kcal de moins que sur la période précédente",
+  "reportSame": "À peu près comme sur la période précédente",
+  "reportLoggedDays": "Jours enregistrés",
+  "reportOnGoal": "Jours proches de votre objectif de {goal} kcal",
+  "reportByMeal": "Par repas",
+  "reportByWeekday": "Par jour de la semaine",
+  "reportFoods": "Ce que vous enregistrez le plus",
+  "reportNote": "Aujourd'hui n'est pas terminé et ne compte donc pas. Les jours sans aliment enregistré sont laissés de côté.",
+  "reportEmptyTitle": "Pas encore assez de jours",
+  "reportEmptyBody": "Un bilan demande au moins 3 jours avec des aliments enregistrés, sans compter aujourd'hui."
 }

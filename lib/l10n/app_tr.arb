@@ -486,5 +486,20 @@
   "fastNotifBody": "Hedefe ulaştın. İstediğin zaman ye ve orucu uygulamada bitir.",
   "fastDeleted": "Oruç silindi",
   "sectionBasicFoods": "Yaygın gıdalar",
-  "basicFoodsHint": "Ortalama değerler, çevrimdışı da çalışır"
+  "basicFoodsHint": "Ortalama değerler, çevrimdışı da çalışır",
+  "reportTitle": "Rapor",
+  "reportSub": "30 gün, 3 ay veya bir yıl için ortalamalar, öğünler, haftanın günleri ve en sık kaydettiğin yiyecekler.",
+  "reportMonths": "{n} ay",
+  "reportPerDay": "Günlük ortalama",
+  "reportMore": "Önceki döneme göre {kcal} kcal fazla",
+  "reportLess": "Önceki döneme göre {kcal} kcal az",
+  "reportSame": "Önceki dönemle hemen hemen aynı",
+  "reportLoggedDays": "Kayıtlı günler",
+  "reportOnGoal": "{goal} kcal hedefine yakın günler",
+  "reportByMeal": "Öğünlere göre",
+  "reportByWeekday": "Haftanın günlerine göre",
+  "reportFoods": "En sık kaydettiklerin",
+  "reportNote": "Bugün henüz bitmediği için sayılmaz. Kayıt olmayan günler dışarıda bırakılır.",
+  "reportEmptyTitle": "Henüz yeterli gün yok",
+  "reportEmptyBody": "Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir."
 }

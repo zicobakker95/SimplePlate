@@ -1741,4 +1741,68 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Wartości średnie, także offline';
+
+  @override
+  String get reportTitle => 'Raport';
+
+  @override
+  String get reportSub =>
+      'Średnie, posiłki, dni tygodnia i najczęściej zapisywane produkty z 30 dni, 3 miesięcy lub roku.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n miesiąca',
+      many: '$n miesięcy',
+      few: '$n miesiące',
+      one: '1 miesiąc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Średnio dziennie';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal więcej niż w poprzednim okresie';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal mniej niż w poprzednim okresie';
+  }
+
+  @override
+  String get reportSame => 'Mniej więcej tyle samo co w poprzednim okresie';
+
+  @override
+  String get reportLoggedDays => 'Zapisane dni';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Dni blisko celu $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Według posiłków';
+
+  @override
+  String get reportByWeekday => 'Według dni tygodnia';
+
+  @override
+  String get reportFoods => 'Najczęściej zapisywane';
+
+  @override
+  String get reportNote =>
+      'Dzisiejszy dzień jeszcze trwa, więc się nie liczy. Dni bez wpisów są pominięte.';
+
+  @override
+  String get reportEmptyTitle => 'Jeszcze za mało dni';
+
+  @override
+  String get reportEmptyBody =>
+      'Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj.';
 }

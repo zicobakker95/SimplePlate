@@ -1717,4 +1717,66 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Gemiddelde waarden, ook offline';
+
+  @override
+  String get reportTitle => 'Rapport';
+
+  @override
+  String get reportSub =>
+      'Gemiddelden, maaltijden, weekdagen en wat je het vaakst logt, over 30 dagen, 3 maanden of een jaar.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n maanden',
+      one: '1 maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Gemiddeld per dag';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal meer dan in de periode ervoor';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal minder dan in de periode ervoor';
+  }
+
+  @override
+  String get reportSame => 'Ongeveer evenveel als in de periode ervoor';
+
+  @override
+  String get reportLoggedDays => 'Gelogde dagen';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Dagen rond je doel van $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Per maaltijd';
+
+  @override
+  String get reportByWeekday => 'Per weekdag';
+
+  @override
+  String get reportFoods => 'Wat je het vaakst logt';
+
+  @override
+  String get reportNote =>
+      'Vandaag is nog niet voorbij en telt dus niet mee. Dagen zonder eten in je dagboek blijven buiten beschouwing.';
+
+  @override
+  String get reportEmptyTitle => 'Nog te weinig dagen';
+
+  @override
+  String get reportEmptyBody =>
+      'Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld.';
 }

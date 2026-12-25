@@ -98,6 +98,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
         l10n.featInsightsSub,
       ),
       (
+        Icons.insights_rounded,
+        p.primary,
+        l10n.reportTitle,
+        l10n.reportSub,
+      ),
+      (
         Icons.monitor_weight_outlined,
         p.protein,
         l10n.featWeightTrendTitle,

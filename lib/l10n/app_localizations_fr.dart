@@ -1723,4 +1723,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Valeurs moyennes, même hors ligne';
+
+  @override
+  String get reportTitle => 'Bilan';
+
+  @override
+  String get reportSub =>
+      'Moyennes, repas, jours de la semaine et aliments les plus enregistrés sur 30 jours, 3 mois ou un an.';
+
+  @override
+  String reportMonths(int n) {
+    return '$n mois';
+  }
+
+  @override
+  String get reportPerDay => 'Moyenne par jour';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal de plus que sur la période précédente';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal de moins que sur la période précédente';
+  }
+
+  @override
+  String get reportSame => 'À peu près comme sur la période précédente';
+
+  @override
+  String get reportLoggedDays => 'Jours enregistrés';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Jours proches de votre objectif de $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Par repas';
+
+  @override
+  String get reportByWeekday => 'Par jour de la semaine';
+
+  @override
+  String get reportFoods => 'Ce que vous enregistrez le plus';
+
+  @override
+  String get reportNote =>
+      'Aujourd\'hui n\'est pas terminé et ne compte donc pas. Les jours sans aliment enregistré sont laissés de côté.';
+
+  @override
+  String get reportEmptyTitle => 'Pas encore assez de jours';
+
+  @override
+  String get reportEmptyBody =>
+      'Un bilan demande au moins 3 jours avec des aliments enregistrés, sans compter aujourd\'hui.';
 }

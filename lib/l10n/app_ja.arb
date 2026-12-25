@@ -494,5 +494,20 @@
   "fastNotifBody": "目標達成です。好きなときに食べて、アプリで断食を終えましょう。",
   "fastDeleted": "断食を削除しました",
   "sectionBasicFoods": "一般的な食品",
-  "basicFoodsHint": "平均的な数値・オフラインでも使えます"
+  "basicFoodsHint": "平均的な数値・オフラインでも使えます",
+  "reportTitle": "レポート",
+  "reportSub": "30日・3か月・1年の平均、食事ごと・曜日ごとのカロリー、よく記録する食品がわかります。",
+  "reportMonths": "{n}か月",
+  "reportPerDay": "1日の平均",
+  "reportMore": "前の期間より{kcal} kcal多めです",
+  "reportLess": "前の期間より{kcal} kcal少なめです",
+  "reportSame": "前の期間とほぼ同じです",
+  "reportLoggedDays": "記録した日",
+  "reportOnGoal": "目標の{goal} kcalに近かった日",
+  "reportByMeal": "食事ごと",
+  "reportByWeekday": "曜日ごと",
+  "reportFoods": "よく記録する食品",
+  "reportNote": "今日はまだ終わっていないため、含まれません。食品の記録がない日も除いています。",
+  "reportEmptyTitle": "日数がまだ足りません",
+  "reportEmptyBody": "レポートには、今日を除いて3日分以上の食品の記録が必要です。"
 }

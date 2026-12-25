@@ -1715,4 +1715,66 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Valori medi, anche offline';
+
+  @override
+  String get reportTitle => 'Riepilogo';
+
+  @override
+  String get reportSub =>
+      'Medie, pasti, giorni della settimana e gli alimenti che registri di più, su 30 giorni, 3 mesi o un anno.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n mesi',
+      one: '1 mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Media al giorno';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal in più rispetto al periodo precedente';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal in meno rispetto al periodo precedente';
+  }
+
+  @override
+  String get reportSame => 'Più o meno come nel periodo precedente';
+
+  @override
+  String get reportLoggedDays => 'Giorni registrati';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Giorni vicini al tuo obiettivo di $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Per pasto';
+
+  @override
+  String get reportByWeekday => 'Per giorno della settimana';
+
+  @override
+  String get reportFoods => 'Cosa registri di più';
+
+  @override
+  String get reportNote =>
+      'Oggi non è ancora finito, quindi non conta. I giorni senza alimenti registrati restano fuori.';
+
+  @override
+  String get reportEmptyTitle => 'Ancora troppo pochi giorni';
+
+  @override
+  String get reportEmptyBody =>
+      'Un riepilogo richiede almeno 3 giorni con alimenti registrati, oggi escluso.';
 }
