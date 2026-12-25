@@ -203,7 +203,8 @@ Future<void> press(
 /// Words that belong to a phone, in every language of the app.
 final _phoneWords = {
   'en': r"\btap|(?<!i)phone\b|home screen|swipe|\bscan\b|touch",
-  'de': r'\btipp(?!en durchsucht)|handy|telefon|startbildschirm|(?<!z)wisch|scann',
+  'de':
+      r'\btipp(?!en durchsucht)|handy|telefon|startbildschirm|(?<!z)wisch|scann',
   'es': r'\btoca\b|teléfono|móvil|pantalla de inicio|desliza|escane',
   'fr': r"touche[rz]\b|appuyez|téléphone|écran d.accueil|balay|glissez|scanne",
   'it': r'\btocca\b|telefono|schermata home|scorri|scansion',

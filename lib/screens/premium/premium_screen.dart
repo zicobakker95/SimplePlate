@@ -414,19 +414,24 @@ class _PremiumScreenState extends State<PremiumScreen> {
         const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
         const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
       },
-      child: Scaffold(
-        backgroundColor: p.surface,
-        body: Stack(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 13, child: what),
-                Expanded(flex: 11, child: how),
-              ],
-            ),
-            const Positioned(top: 16, right: 16, child: PtCloseButton()),
-          ],
+      // The arrows only arrive while the focus is inside.
+      child: Focus(
+        autofocus: true,
+        skipTraversal: true,
+        child: Scaffold(
+          backgroundColor: p.surface,
+          body: Stack(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 13, child: what),
+                  Expanded(flex: 11, child: how),
+                ],
+              ),
+              const Positioned(top: 16, right: 16, child: PtCloseButton()),
+            ],
+          ),
         ),
       ),
     );

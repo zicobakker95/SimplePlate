@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Mac only: Return presses the main button of a dialog, wherever the focus
-/// is, unless what has the focus wants Return for itself.
+/// Mac only: Return presses the main button of a dialog and Escape closes it,
+/// wherever the focus is, unless what has the focus wants the key for itself.
 ///
 /// Every filled button inside reports itself through [DefaultAction]; the
 /// last one, at the bottom of the dialog, is the main one.
@@ -23,10 +25,16 @@ class _DefaultActionScopeState extends State<DefaultActionScope> {
   void initState() {
     super.initState();
     // Keys only reach this node once something in the dialog has the focus.
-    // A field that asks for it gets it first.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_node.hasFocus) _node.requestFocus();
-    });
+    // A field that asked for it gets it first, and that is settled just after
+    // the frame.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => scheduleMicrotask(() {
+        if (!mounted) return;
+        final chosen = FocusScope.of(context).focusedChild;
+        final inside = chosen?.ancestors.contains(_node) ?? false;
+        if (!inside) _node.requestFocus();
+      }),
+    );
   }
 
   @override
@@ -36,27 +44,36 @@ class _DefaultActionScopeState extends State<DefaultActionScope> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        (event.logicalKey != LogicalKeyboardKey.enter &&
-            event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
-      return KeyEventResult.ignored;
-    }
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final focused = FocusManager.instance.primaryFocus?.context;
     final text = focused?.findAncestorStateOfType<EditableTextState>();
-    if (text != null) {
-      // A new line, or the end of a Japanese or Chinese word being composed.
-      if (text.widget.maxLines != 1 ||
-          text.textEditingValue.composing.isValid) {
-        return KeyEventResult.ignored;
-      }
-    } else if (focused != null &&
-        !_node.hasPrimaryFocus &&
-        Actions.maybeFind<ActivateIntent>(focused) != null) {
-      return KeyEventResult.ignored; // A button of its own.
+    // Both keys belong to a Japanese or Chinese word being composed.
+    if (text?.textEditingValue.composing.isValid ?? false) {
+      return KeyEventResult.ignored;
     }
-    final press = _buttons.lastOrNull?.widget.onPressed;
-    if (press == null) return KeyEventResult.ignored;
-    press();
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        final own = text == null
+            ? !_node.hasPrimaryFocus &&
+                  focused != null &&
+                  Actions.maybeFind<ActivateIntent>(focused) != null
+            : text.widget.maxLines != 1;
+        final press = _buttons.lastOrNull?.widget.onPressed;
+        if (own || press == null) return KeyEventResult.ignored;
+        press();
+      case LogicalKeyboardKey.escape:
+        // Without this a Scaffold in the dialog keeps the key to itself.
+        final route = ModalRoute.of(context);
+        // An open right-click menu closes first. Nothing else tells if it is.
+        // ignore: invalid_use_of_visible_for_testing_member
+        final menu = text?.selectionOverlay?.toolbarIsVisible ?? false;
+        if (menu || route == null || !route.barrierDismissible) {
+          return KeyEventResult.ignored;
+        }
+        Navigator.maybePop(context);
+      default:
+        return KeyEventResult.ignored;
+    }
     return KeyEventResult.handled;
   }
 
