@@ -509,5 +509,11 @@
   "reportFoods": "Ce que vous enregistrez le plus",
   "reportNote": "Aujourd'hui n'est pas terminé et ne compte donc pas. Les jours sans aliment enregistré sont laissés de côté.",
   "reportEmptyTitle": "Pas encore assez de jours",
-  "reportEmptyBody": "Un bilan demande au moins 3 jours avec des aliments enregistrés, sans compter aujourd'hui."
+  "reportEmptyBody": "Un bilan demande au moins 3 jours avec des aliments enregistrés, sans compter aujourd'hui.",
+  "pasteIngredients": "Coller des ingrédients",
+  "pasteIngredientsBody": "Un ingrédient par ligne. L'app trouve les aliments et calcule les grammes. Vérifiez-les avant d'enregistrer.",
+  "pasteIngredientsExample": "200 g de farine\n2 œufs\n1 c. à soupe d'huile d'olive",
+  "chooseFood": "Choisir un aliment",
+  "recipeOpenTitle": "{n, plural, =1{1 ingrédient sans aliment} other{{n} ingrédients sans aliment}}",
+  "recipeOpenBody": "Si vous enregistrez maintenant, la recette ne les contiendra pas."
 }

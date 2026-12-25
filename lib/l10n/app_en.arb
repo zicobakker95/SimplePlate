@@ -823,5 +823,12 @@
   "reportFoods": "What you log most",
   "reportNote": "Today isn't over yet, so it doesn't count. Days without food in your diary are left out.",
   "reportEmptyTitle": "Not enough days yet",
-  "reportEmptyBody": "A report needs at least 3 days with food in your diary, not counting today."
+  "reportEmptyBody": "A report needs at least 3 days with food in your diary, not counting today.",
+  "pasteIngredients": "Paste ingredients",
+  "pasteIngredientsBody": "One ingredient per line. The app finds the foods and works out the grams, so check them before you save.",
+  "pasteIngredientsExample": "200 g flour\n2 eggs\n1 tbsp olive oil",
+  "chooseFood": "Choose food",
+  "recipeOpenTitle": "{n, plural, =1{1 ingredient without a food} other{{n} ingredients without a food}}",
+  "@recipeOpenTitle": {"placeholders": {"n": {"type": "int"}}},
+  "recipeOpenBody": "If you save now, they won't be part of the recipe."
 }

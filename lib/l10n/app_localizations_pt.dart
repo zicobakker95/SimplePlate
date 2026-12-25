@@ -1779,4 +1779,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Um relatório precisa de pelo menos 3 dias com alimentos registrados, sem contar hoje.';
+
+  @override
+  String get pasteIngredients => 'Colar ingredientes';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Um ingrediente por linha. O app encontra os alimentos e calcula os gramas. Confira antes de salvar.';
+
+  @override
+  String get pasteIngredientsExample =>
+      '200 g de farinha de trigo\n2 ovos\n1 colher de sopa de azeite';
+
+  @override
+  String get chooseFood => 'Escolher alimento';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingredientes sem alimento',
+      one: '1 ingrediente sem alimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Se você salvar agora, eles não farão parte da receita.';
 }

@@ -509,5 +509,11 @@
   "reportFoods": "Cosa registri di più",
   "reportNote": "Oggi non è ancora finito, quindi non conta. I giorni senza alimenti registrati restano fuori.",
   "reportEmptyTitle": "Ancora troppo pochi giorni",
-  "reportEmptyBody": "Un riepilogo richiede almeno 3 giorni con alimenti registrati, oggi escluso."
+  "reportEmptyBody": "Un riepilogo richiede almeno 3 giorni con alimenti registrati, oggi escluso.",
+  "pasteIngredients": "Incolla ingredienti",
+  "pasteIngredientsBody": "Un ingrediente per riga. L'app trova gli alimenti e calcola i grammi. Controllali prima di salvare.",
+  "pasteIngredientsExample": "200 g di farina\n2 uova\n1 cucchiaio di olio d'oliva",
+  "chooseFood": "Scegli alimento",
+  "recipeOpenTitle": "{n, plural, =1{1 ingrediente senza alimento} other{{n} ingredienti senza alimento}}",
+  "recipeOpenBody": "Se salvi ora, non faranno parte della ricetta."
 }

@@ -3128,6 +3128,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A report needs at least 3 days with food in your diary, not counting today.'**
   String get reportEmptyBody;
+
+  /// No description provided for @pasteIngredients.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste ingredients'**
+  String get pasteIngredients;
+
+  /// No description provided for @pasteIngredientsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One ingredient per line. The app finds the foods and works out the grams, so check them before you save.'**
+  String get pasteIngredientsBody;
+
+  /// No description provided for @pasteIngredientsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'200 g flour\n2 eggs\n1 tbsp olive oil'**
+  String get pasteIngredientsExample;
+
+  /// No description provided for @chooseFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose food'**
+  String get chooseFood;
+
+  /// No description provided for @recipeOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 ingredient without a food} other{{n} ingredients without a food}}'**
+  String recipeOpenTitle(int n);
+
+  /// No description provided for @recipeOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you save now, they won\'t be part of the recipe.'**
+  String get recipeOpenBody;
 }
 
 class _AppLocalizationsDelegate

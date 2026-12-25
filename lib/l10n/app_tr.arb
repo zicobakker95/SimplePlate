@@ -501,5 +501,11 @@
   "reportFoods": "En sık kaydettiklerin",
   "reportNote": "Bugün henüz bitmediği için sayılmaz. Kayıt olmayan günler dışarıda bırakılır.",
   "reportEmptyTitle": "Henüz yeterli gün yok",
-  "reportEmptyBody": "Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir."
+  "reportEmptyBody": "Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir.",
+  "pasteIngredients": "Malzemeleri yapıştır",
+  "pasteIngredientsBody": "Her satıra bir malzeme. Uygulama yiyecekleri bulur ve gramları hesaplar. Kaydetmeden önce kontrol et.",
+  "pasteIngredientsExample": "200 g un\n2 yumurta\n1 yemek kaşığı zeytinyağı",
+  "chooseFood": "Yiyecek seç",
+  "recipeOpenTitle": "Yiyeceği seçilmemiş {n} malzeme var",
+  "recipeOpenBody": "Şimdi kaydedersen tarife eklenmezler."
 }

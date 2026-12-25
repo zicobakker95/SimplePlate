@@ -501,5 +501,11 @@
   "reportFoods": "最常記錄的食物",
   "reportNote": "今天還沒結束，所以不列入計算。沒有記錄食物的日子也不計入。",
   "reportEmptyTitle": "天數還不夠",
-  "reportEmptyBody": "報告至少需要 3 天的食物紀錄，今天不算在內。"
+  "reportEmptyBody": "報告至少需要 3 天的食物紀錄，今天不算在內。",
+  "pasteIngredients": "貼上食材",
+  "pasteIngredientsBody": "每行一種食材。App 會找出對應的食物並換算成公克，儲存前請先確認。",
+  "pasteIngredientsExample": "麵粉 200 克\n雞蛋 2 顆\n橄欖油 1 大匙",
+  "chooseFood": "選擇食物",
+  "recipeOpenTitle": "有 {n} 項食材尚未選擇食物",
+  "recipeOpenBody": "若現在儲存，這些食材不會加入食譜。"
 }

@@ -509,5 +509,11 @@
   "reportFoods": "O que você mais registra",
   "reportNote": "Hoje ainda não acabou, então não conta. Dias sem registros ficam de fora.",
   "reportEmptyTitle": "Ainda faltam dias",
-  "reportEmptyBody": "Um relatório precisa de pelo menos 3 dias com alimentos registrados, sem contar hoje."
+  "reportEmptyBody": "Um relatório precisa de pelo menos 3 dias com alimentos registrados, sem contar hoje.",
+  "pasteIngredients": "Colar ingredientes",
+  "pasteIngredientsBody": "Um ingrediente por linha. O app encontra os alimentos e calcula os gramas. Confira antes de salvar.",
+  "pasteIngredientsExample": "200 g de farinha de trigo\n2 ovos\n1 colher de sopa de azeite",
+  "chooseFood": "Escolher alimento",
+  "recipeOpenTitle": "{n, plural, =1{1 ingrediente sem alimento} other{{n} ingredientes sem alimento}}",
+  "recipeOpenBody": "Se você salvar agora, eles não farão parte da receita."
 }

@@ -1781,4 +1781,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt.';
+
+  @override
+  String get pasteIngredients => 'Zutaten einfügen';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Eine Zutat pro Zeile. Die App sucht die Lebensmittel und rechnet in Gramm um. Schau vor dem Speichern kurz drüber.';
+
+  @override
+  String get pasteIngredientsExample => '200 g Mehl\n2 Eier\n1 EL Olivenöl';
+
+  @override
+  String get chooseFood => 'Lebensmittel wählen';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Zutaten ohne Lebensmittel',
+      one: '1 Zutat ohne Lebensmittel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody =>
+      'Wenn du jetzt speicherst, fehlen sie im Rezept.';
 }

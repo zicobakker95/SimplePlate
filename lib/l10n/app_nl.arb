@@ -509,5 +509,11 @@
   "reportFoods": "Wat je het vaakst logt",
   "reportNote": "Vandaag is nog niet voorbij en telt dus niet mee. Dagen zonder eten in je dagboek blijven buiten beschouwing.",
   "reportEmptyTitle": "Nog te weinig dagen",
-  "reportEmptyBody": "Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld."
+  "reportEmptyBody": "Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld.",
+  "pasteIngredients": "Ingrediënten plakken",
+  "pasteIngredientsBody": "Eén ingrediënt per regel. De app zoekt de producten en rekent ze om naar grammen. Kijk ze na voor je opslaat.",
+  "pasteIngredientsExample": "200 g bloem\n2 eieren\n1 el olijfolie",
+  "chooseFood": "Product kiezen",
+  "recipeOpenTitle": "{n, plural, =1{1 ingrediënt zonder product} other{{n} ingrediënten zonder product}}",
+  "recipeOpenBody": "Als je nu opslaat, horen ze niet bij het recept."
 }

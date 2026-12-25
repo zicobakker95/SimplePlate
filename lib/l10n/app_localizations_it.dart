@@ -1777,4 +1777,32 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get reportEmptyBody =>
       'Un riepilogo richiede almeno 3 giorni con alimenti registrati, oggi escluso.';
+
+  @override
+  String get pasteIngredients => 'Incolla ingredienti';
+
+  @override
+  String get pasteIngredientsBody =>
+      'Un ingrediente per riga. L\'app trova gli alimenti e calcola i grammi. Controllali prima di salvare.';
+
+  @override
+  String get pasteIngredientsExample =>
+      '200 g di farina\n2 uova\n1 cucchiaio di olio d\'oliva';
+
+  @override
+  String get chooseFood => 'Scegli alimento';
+
+  @override
+  String recipeOpenTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingredienti senza alimento',
+      one: '1 ingrediente senza alimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeOpenBody => 'Se salvi ora, non faranno parte della ricetta.';
 }

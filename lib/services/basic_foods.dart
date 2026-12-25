@@ -82,6 +82,115 @@ class BasicFoods {
       _item(row, math.max(languages.indexOf(language), 0)),
   ];
 
+  /// The key of the food with exactly this [name] in [language], whatever the
+  /// plural: "eggs" is the egg, "egg noodle" is nothing. Unlike [search] this
+  /// never settles for a part of a word.
+  static String? keyOf(String name, String language) {
+    final (titles, stems) = _titlesIn(language);
+    final folded = fold(name);
+    final row = titles[folded] ?? stems[stem(folded, language)];
+    return row == null ? null : basicFoodRows[row].$1;
+  }
+
+  /// Every name in [language], as [fold] writes it, with its key. The first
+  /// food with a name has it.
+  static Iterable<(String title, String key)> titles(String language) => [
+    for (final MapEntry(key: title, value: row) in _titlesIn(
+      language,
+    ).$1.entries)
+      (title, basicFoodRows[row].$1),
+  ];
+
+  /// The food with this [key], with its name in [language].
+  static FoodItem? byKey(String key, String language) {
+    final row = basicFoodRows.indexWhere((r) => r.$1 == key);
+    return row < 0
+        ? null
+        : _item(row, math.max(languages.indexOf(language), 0));
+  }
+
+  /// The key of [item] when it came with the app.
+  static String? keyIn(FoodItem item) => item.id.startsWith(_idPrefix)
+      ? item.id.substring(_idPrefix.length)
+      : null;
+
+  static final _byTitle = <String, (Map<String, int>, Map<String, int>)>{};
+
+  static (Map<String, int>, Map<String, int>) _titlesIn(String language) =>
+      _byTitle[language] ??= () {
+        final l = math.max(languages.indexOf(language), 0);
+        final titles = <String, int>{};
+        final stems = <String, int>{};
+        void add(String title, int row) {
+          if (title.isEmpty) return;
+          titles.putIfAbsent(title, () => row);
+          stems.putIfAbsent(stem(title, language), () => row);
+        }
+
+        final rows = [
+          for (var row = 0; row < basicFoodRows.length; row++)
+            (row, _Names(basicFoodRows[row].$3.split('|')[l])._titles),
+        ];
+        for (final (row, names) in rows) {
+          for (final title in names) {
+            add(title, row);
+          }
+        }
+        // "Chickpeas" for "pois chiches cuits", after every name of its own.
+        for (final (row, names) in rows) {
+          for (final title in names) {
+            add(
+              title.split(' ').where((w) => !_states.contains(w)).join(' '),
+              row,
+            );
+          }
+        }
+        return (titles, stems);
+      }();
+
+  /// How a food was prepared, in names that carry it.
+  static final _states = {
+    for (final word
+        in ('cooked boiled baked fried raw dry tinned '
+                'gekocht gekochte gekochter gekochtes gebraten gebackene '
+                'gebackener gebratener roh rohe rohes trocken '
+                'cocido cocida cocidos cocidas asado asada frito frita crudo '
+                'cruda crudos crudas seco seca '
+                'cuit cuite cuits cuites grillé grillée poêlé cru crue crus '
+                'crues sec secs sèche sèches '
+                'cotto cotta cotti cotte lesso lessi lesse croccante crudi '
+                'crude secco secca secchi secche '
+                'gekookt gekookte gebakken rauw rauwe droge gedroogde '
+                'gotowany gotowana gotowane smażony smażona smażone pieczony '
+                'pieczona pieczone surowy surowa surowe suchy sucha suche '
+                'cozido cozida cozidos cozidas grelhado grelhada cruas secos '
+                'secas '
+                'haşlanmış pişmiş kızarmış ızgara çiğ kuru')
+            .split(' '))
+      fold(word),
+  };
+
+  /// [folded] without its endings, so that a plural finds the food. A recipe
+  /// in Polish also puts what is weighed in the genitive: "200 g mąki".
+  static String stem(String folded, String language) => language != 'pl'
+      ? _Names._stem(folded)
+      : [
+          for (final word in folded.split(' '))
+            if (word.length < 4)
+              word
+            else
+              word
+                  .replaceFirst(_polishEnding, '')
+                  .replaceFirstMapped(_polishVowel, (m) => m[1]!),
+        ].join(' ');
+
+  static final _polishEnding = RegExp(
+    r'(?<=...)(ego|ej|ych|ich|ow|em|ami|[aeiouy]+)$',
+  );
+
+  /// Czosnek and czosnku, jajek and jajka, cukier and cukru.
+  static final _polishVowel = RegExp(r'(?<=..)i?e([kr])$');
+
   /// [text] as it is compared: small letters without accents, hiragana for
   /// katakana, and single spaces for everything that isn't a letter or number.
   static String fold(String text) {
