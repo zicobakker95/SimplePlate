@@ -170,6 +170,35 @@ void main() {
       expect(_text(t, _en.fieldHeight), '170');
     });
 
+    testWidgets('another weight than the last weigh-in is one', (t) async {
+      final store = await open(
+        t,
+        seed: (s) async {
+          await s.saveUserProfile(
+            const UserProfile(
+              age: 30,
+              sex: BiologicalSex.female,
+              heightCm: 170,
+              weightKg: 74,
+              activityLevel: ActivityLevel.light,
+              weightGoal: WeightGoal.lose,
+            ),
+          );
+          await s.logWeight(74);
+        },
+      );
+      await _tap(t, find.text(_en.calculate));
+      await _tap(t, find.text(_en.applyGoals));
+      expect(store.weightLog.length, 1);
+
+      await _tap(t, find.text('open'));
+      await _type(t, _en.fieldWeight, '70');
+      await _tap(t, find.text(_en.calculate));
+      await _tap(t, find.text(_en.applyGoals));
+      expect(store.latestWeight!.kg, 70);
+      expect(store.profileNow!.weightKg, 70);
+    });
+
     testWidgets('hides a result that belongs to other numbers', (t) async {
       await open(t);
       await _type(t, _en.fieldAge, '30');

@@ -12,6 +12,7 @@ import '../../widgets/meal_section.dart';
 import '../../widgets/share_card.dart';
 import '../../widgets/water_card.dart';
 import '../../widgets/weight_card.dart';
+import '../../widgets/weight_plan_card.dart';
 import '../log/add_food_screen.dart';
 
 /// The day at a glance: the plate ring, macros, meals, water and the
@@ -212,6 +213,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    const WeightPlanCheckIn(),
                     if (store.waterEnabled) ...[
                       enter(WaterCard(goal: store.waterGoal)),
                       const SizedBox(height: 14),

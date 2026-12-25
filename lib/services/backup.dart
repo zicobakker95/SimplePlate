@@ -7,6 +7,7 @@ import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
+import '../models/weight_plan.dart';
 
 /// Why a file cannot be restored.
 enum BackupProblem { notABackup, tooNew }
@@ -201,6 +202,7 @@ class BackupSettings {
   const BackupSettings({
     this.goals,
     this.profile,
+    this.weightPlan,
     this.weightUnit,
     this.themeMode,
     this.water,
@@ -209,6 +211,7 @@ class BackupSettings {
 
   final NutritionGoals? goals;
   final UserProfile? profile;
+  final WeightPlan? weightPlan;
 
   /// 'kg' or 'lb'.
   final String? weightUnit;
@@ -221,6 +224,7 @@ class BackupSettings {
   Map<String, dynamic> toJson() => {
     'goals': ?goals?.toJson(),
     'profile': ?profile?.toJson(),
+    'weight_plan': ?weightPlan?.toJson(),
     'weight_unit': ?weightUnit,
     'theme_mode': ?themeMode,
     if (water case final w?) 'water': {'enabled': w.enabled, 'goal': w.goal},
@@ -245,6 +249,7 @@ class BackupSettings {
               profile.weightKg > 0
           ? profile
           : null,
+      weightPlan: _try(j['weight_plan'], WeightPlan.fromJson),
       weightUnit: _oneOf(j['weight_unit'], const ['kg', 'lb']),
       themeMode: _oneOf(j['theme_mode'], const ['system', 'light', 'dark']),
       water: waterGoal == null

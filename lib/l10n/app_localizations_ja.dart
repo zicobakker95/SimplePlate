@@ -1296,4 +1296,128 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'お気に入り';
+
+  @override
+  String get targetWeight => '目標体重';
+
+  @override
+  String get targetWeightSub => '目指す体重を決めると、いつごろ届くかがわかります。';
+
+  @override
+  String get targetWeightNeeds => '無理のない計画を立てるために、年齢・身長・活動レベルを入力してください。';
+
+  @override
+  String get targetWeightNow => '今の体重';
+
+  @override
+  String get targetWeightPace => '1週間のペース';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return 'あと$weight';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return '$dateごろ';
+  }
+
+  @override
+  String get targetWeightSteady => '維持';
+
+  @override
+  String kcalADay(int kcal) {
+    return '1日 $kcal kcal';
+  }
+
+  @override
+  String get targetWeightUseGoal => '1日の目標にする';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return '今の1日の目標は$kcal kcalです。';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return '身長に対して健康的な体重を下回っています。$weight以上にしてください。';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      '成長期のため、PlateSimpleでは減量の計画は立てられません。体重が気になるときは、医師に相談してください。';
+
+  @override
+  String get targetWeightLimited =>
+      'これより減らすのは健康的ではないため、選んだペースよりゆっくりになります。体を動かすと近づきやすくなります。';
+
+  @override
+  String get targetWeightRemoved => '目標体重を削除しました';
+
+  @override
+  String get targetWeightReached => '目標体重を達成しました！';
+
+  @override
+  String get targetWeightKeep => 'この体重を維持';
+
+  @override
+  String get targetWeightNew => '新しい目標';
+
+  @override
+  String get adaptiveGoal => '目標の自動調整';
+
+  @override
+  String get adaptiveGoalSub => '食事と体重の記録から実際の消費カロリーを割り出し、毎週1日の目標を見直します。';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return 'すべての食事を記録した日：$count/$needed日';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '体重の記録：$count/$needed回';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      '食事をすべて記録し、何度か体重を量りましょう。2週間ほどで実際の消費カロリーがわかります。';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return '記録した運動を除いて、1日に約$kcal kcalを消費しています。';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return '体重の変化：週に$change';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return '新しい1日の目標：$kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'この目標にする';
+
+  @override
+  String get notNow => '今はしない';
+
+  @override
+  String get adaptiveFits => '今の1日の目標のままで大丈夫です。';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return '次の見直し：$date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'ここ数週間の記録から、1日$kcal kcalのほうが合っています。';
+  }
+
+  @override
+  String get adaptiveMealsMissing =>
+      '記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。';
 }

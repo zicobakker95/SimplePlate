@@ -1356,4 +1356,131 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Favorieten';
+
+  @override
+  String get targetWeight => 'Streefgewicht';
+
+  @override
+  String get targetWeightSub =>
+      'Kies een gewicht om naartoe te werken en zie wanneer je er bent.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Je leeftijd, lengte en activiteit zijn nodig om dit veilig te plannen.';
+
+  @override
+  String get targetWeightNow => 'Je gewicht nu';
+
+  @override
+  String get targetWeightPace => 'Verandering per week';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return 'Nog $weight';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return 'Rond $date';
+  }
+
+  @override
+  String get targetWeightSteady => 'Op gewicht blijven';
+
+  @override
+  String kcalADay(int kcal) {
+    return '$kcal kcal per dag';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Gebruik als mijn dagdoel';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Je dagdoel is nu $kcal kcal.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'Dat is lager dan gezond is voor je lengte. Kies $weight of meer.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'Je bent nog in de groei, dus PlateSimple plant geen gewichtsverlies voor je. Maak je je zorgen over je gewicht, praat dan met een arts.';
+
+  @override
+  String get targetWeightLimited =>
+      'Minder eten dan dit is niet gezond, dus het gaat langzamer dan je koos. Meer bewegen helpt.';
+
+  @override
+  String get targetWeightRemoved => 'Streefgewicht verwijderd';
+
+  @override
+  String get targetWeightReached => 'Je hebt je streefgewicht bereikt!';
+
+  @override
+  String get targetWeightKeep => 'Op dit gewicht blijven';
+
+  @override
+  String get targetWeightNew => 'Nieuw doel';
+
+  @override
+  String get adaptiveGoal => 'Meebewegend doel';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Leert van je maaltijden en je gewicht wat je echt verbruikt en controleert elke week je dagdoel.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return '$count van $needed dagen met al je maaltijden';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '$count van $needed keer gewogen';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Log al je maaltijden en weeg jezelf een paar keer. Na twee weken weet PlateSimple wat je echt verbruikt.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'Je verbruikt ongeveer $kcal kcal per dag, gelogde beweging niet meegeteld.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Je gewicht: $change per week.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'Nieuw dagdoel: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Dit doel gebruiken';
+
+  @override
+  String get notNow => 'Niet nu';
+
+  @override
+  String get adaptiveFits => 'Je dagdoel klopt nog steeds.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Volgende controle: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Je laatste weken laten zien dat $kcal kcal per dag beter bij je past.';
+  }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Je dagboek komt op minder uit dan een lichaam nodig heeft, dus er ontbreken waarschijnlijk maaltijden. Log alles wat je eet en drinkt, dan volgt je echte getal.';
 }

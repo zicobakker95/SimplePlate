@@ -301,6 +301,7 @@ void main() {
         'recipes',
         'profile',
         'weightunit',
+        'weightplan',
         'water',
         'reminder',
         'thememode',

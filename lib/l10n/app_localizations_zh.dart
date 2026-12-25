@@ -1347,6 +1347,133 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Favourites';
+
+  @override
+  String get targetWeight => 'Target weight';
+
+  @override
+  String get targetWeightSub =>
+      'Pick a weight to work towards and see when you\'ll get there.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Your age, height and activity are needed to plan this safely.';
+
+  @override
+  String get targetWeightNow => 'Your weight now';
+
+  @override
+  String get targetWeightPace => 'Change per week';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return '$weight to go';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return 'Around $date';
+  }
+
+  @override
+  String get targetWeightSteady => 'Holding steady';
+
+  @override
+  String kcalADay(int kcal) {
+    return '$kcal kcal a day';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Use as my daily goal';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Your daily goal is $kcal kcal at the moment.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'That\'s below a healthy weight for your height. Choose $weight or more.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'You\'re still growing, so PlateSimple doesn\'t plan weight loss for you. If your weight worries you, talk to a doctor.';
+
+  @override
+  String get targetWeightLimited =>
+      'Eating less than this isn\'t healthy, so it goes slower than the pace you chose. Moving more helps.';
+
+  @override
+  String get targetWeightRemoved => 'Target weight removed';
+
+  @override
+  String get targetWeightReached => 'You\'ve reached your target weight!';
+
+  @override
+  String get targetWeightKeep => 'Keep this weight';
+
+  @override
+  String get targetWeightNew => 'New target';
+
+  @override
+  String get adaptiveGoal => 'Adaptive goal';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Learns what you really burn from your meals and weigh-ins, and checks your daily goal every week.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return '$count of $needed days with all your meals';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '$count of $needed weigh-ins';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Log all your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'You burn about $kcal kcal a day, not counting logged exercise.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Your weight: $change per week.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'New daily goal: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Use this goal';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get adaptiveFits => 'Your daily goal still fits.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Next check: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Your last weeks show that $kcal kcal a day suits you better.';
+  }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2637,4 +2764,126 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get restoreFavourites => '我的最愛';
+
+  @override
+  String get targetWeight => '目標體重';
+
+  @override
+  String get targetWeightSub => '選一個想達到的體重，看看大約什麼時候能達成。';
+
+  @override
+  String get targetWeightNeeds => '需要你的年齡、身高和活動量，才能安全地規劃。';
+
+  @override
+  String get targetWeightNow => '目前體重';
+
+  @override
+  String get targetWeightPace => '每週變化';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return '還差 $weight';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return '$date左右';
+  }
+
+  @override
+  String get targetWeightSteady => '維持體重';
+
+  @override
+  String kcalADay(int kcal) {
+    return '每天 $kcal kcal';
+  }
+
+  @override
+  String get targetWeightUseGoal => '設為每日目標';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return '你目前的每日目標是 $kcal kcal。';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return '這低於你身高的健康體重，請選擇 $weight 或以上。';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      '你還在成長，所以 PlateSimple 不會為你規劃減重。如果擔心自己的體重，請和醫師談談。';
+
+  @override
+  String get targetWeightLimited => '吃得比這更少並不健康，所以會比你選的速度慢。多活動會有幫助。';
+
+  @override
+  String get targetWeightRemoved => '已移除目標體重';
+
+  @override
+  String get targetWeightReached => '你達到目標體重了！';
+
+  @override
+  String get targetWeightKeep => '維持這個體重';
+
+  @override
+  String get targetWeightNew => '新目標';
+
+  @override
+  String get adaptiveGoal => '自動調整目標';
+
+  @override
+  String get adaptiveGoalSub => '從你的餐點和體重記錄了解你實際消耗多少，每週檢查一次每日目標。';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return '餐點記錄完整的天數：$count/$needed';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '量體重次數：$count/$needed';
+  }
+
+  @override
+  String get adaptiveMeasuring => '記錄所有餐點，並量幾次體重。兩週後 PlateSimple 就能知道你實際消耗多少。';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return '不計已記錄的運動，你每天大約消耗 $kcal kcal。';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return '你的體重：每週 $change';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return '新的每日目標：$kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => '使用這個目標';
+
+  @override
+  String get notNow => '先不要';
+
+  @override
+  String get adaptiveFits => '你的每日目標仍然合適。';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return '下次檢查：$date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return '從你最近幾週的記錄來看，每天 $kcal kcal 更適合你。';
+  }
+
+  @override
+  String get adaptiveMealsMissing =>
+      '你記錄的熱量低於身體所需，可能漏記了幾餐。把吃的喝的都記下來，就能看到你的實際數字。';
 }

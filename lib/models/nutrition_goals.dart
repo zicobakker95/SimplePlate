@@ -39,6 +39,18 @@ class NutritionGoals {
         fatGrams: fatGrams ?? this.fatGrams,
       );
 
+  /// The same split between the macros at another number of calories.
+  NutritionGoals scaledTo(int kcal) {
+    final from = dailyCalories > 0 ? dailyCalories : kcal;
+    int grams(int g) => (g * kcal / from).round();
+    return NutritionGoals(
+      dailyCalories: kcal,
+      proteinGrams: grams(proteinGrams),
+      carbsGrams: grams(carbsGrams),
+      fatGrams: grams(fatGrams),
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'dailyCalories': dailyCalories,
         'proteinGrams': proteinGrams,

@@ -47,6 +47,16 @@ class UserProfile {
     required this.weightGoal,
   });
 
+  UserProfile copyWith({double? weightKg, WeightGoal? weightGoal}) =>
+      UserProfile(
+        age: age,
+        sex: sex,
+        heightCm: heightCm,
+        weightKg: weightKg ?? this.weightKg,
+        activityLevel: activityLevel,
+        weightGoal: weightGoal ?? this.weightGoal,
+      );
+
   // Mifflin-St Jeor
   double get bmr => sex == BiologicalSex.male
       ? 10 * weightKg + 6.25 * heightCm - 5 * age + 5
@@ -63,21 +73,24 @@ class UserProfile {
   bool get deficitWithheld =>
       weightGoal == WeightGoal.lose && (isMinor || isUnderweight);
 
-  int get suggestedCalories {
+  int get suggestedCalories =>
+      caloriesFor(tdee, weightGoal.calorieAdjustment.toDouble());
+
+  /// What to eat to use [maintenance] calories a day and end up [change] above
+  /// or below it, without going under what is safe for this person.
+  int caloriesFor(double maintenance, double change) {
     final double kcal;
-    if (weightGoal != WeightGoal.lose) {
-      kcal = tdee + weightGoal.calorieAdjustment;
-    } else if (deficitWithheld) {
-      kcal = tdee;
+    if (change >= 0) {
+      kcal = maintenance + change;
+    } else if (isMinor || isUnderweight) {
+      kcal = maintenance;
     } else {
       // The usual lower limits for losing weight without a doctor. For a
-      // small person the limit can lie above maintenance, and "lose weight"
-      // must not suggest eating more than that.
+      // small person the limit can lie above what they should use, and "lose
+      // weight" must not suggest eating more than that. This goes by the
+      // formula: a measurement never takes anybody below the limit.
       final floor = sex == BiologicalSex.male ? 1500.0 : 1200.0;
-      kcal = math.max(
-        tdee + weightGoal.calorieAdjustment,
-        math.min(floor, tdee),
-      );
+      kcal = math.max(maintenance + change, math.min(floor, tdee));
     }
     return kcal.clamp(1200, 6000).round();
   }

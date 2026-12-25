@@ -10,6 +10,7 @@ import '../models/nutrition_goals.dart';
 import '../models/recipe.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
+import '../models/weight_plan.dart';
 
 /// Local persistence using SharedPreferences (JSON-encoded).
 /// All keys are namespaced under `sp.` to avoid collisions.
@@ -37,6 +38,7 @@ class StorageService {
   static const _kLastReviewDate = 'sp.lastReviewDate.v1';
   static const _kRecipes = 'sp.recipes.v1';
   static const _kWeightUnit = 'sp.weightUnit.v1';
+  static const _kWeightPlan = 'sp.weightPlan.v1';
   static const _kHealthSync = 'sp.healthSync.enabled.v1';
   static const _kThemeMode = 'sp.themeMode.v1';
 
@@ -150,6 +152,22 @@ class StorageService {
   /// 'kg' or 'lb'. Read through [WeightUnit.parse] so a bad value is kg.
   String? get weightUnit => _prefs.getString(_kWeightUnit);
   Future<void> setWeightUnit(String unit) => _prefs.setString(_kWeightUnit, unit);
+
+  // --- Target weight ---
+  WeightPlan? loadWeightPlan() {
+    final raw = _prefs.getString(_kWeightPlan);
+    if (raw == null) return null;
+    try {
+      return WeightPlan.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('StorageService.loadWeightPlan: corrupted data ($e)');
+      return null;
+    }
+  }
+
+  Future<void> saveWeightPlan(WeightPlan? plan) => plan == null
+      ? _prefs.remove(_kWeightPlan)
+      : _prefs.setString(_kWeightPlan, jsonEncode(plan.toJson()));
 
   // --- Health sync (Premium) ---
   bool get healthSyncEnabled => _prefs.getBool(_kHealthSync) ?? false;

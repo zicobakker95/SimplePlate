@@ -38,5 +38,21 @@ void main() {
       expect(updated.carbsGrams, goals.carbsGrams);
       expect(updated.fatGrams, goals.fatGrams);
     });
+
+    test('scaledTo keeps the split between the macros', () {
+      final less = const NutritionGoals.defaults().scaledTo(1800);
+      expect(less.dailyCalories, 1800);
+      expect(
+        [less.proteinGrams, less.carbsGrams, less.fatGrams],
+        [135, 180, 59], // 90% of 150, 200 and 65
+      );
+      const none = NutritionGoals(
+        dailyCalories: 0,
+        proteinGrams: 80,
+        carbsGrams: 90,
+        fatGrams: 20,
+      );
+      expect(none.scaledTo(1500).proteinGrams, 80);
+    });
   });
 }
