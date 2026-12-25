@@ -1781,5 +1781,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get recipeOpenBody => 'Şimdi kaydedersen tarife eklenmezler.';
+  String get recipeOpenBody =>
+      'Yiyeceği seçilmemiş malzemeler tarife eklenmez.';
 }

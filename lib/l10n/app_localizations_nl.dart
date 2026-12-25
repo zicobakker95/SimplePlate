@@ -1806,5 +1806,5 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get recipeOpenBody =>
-      'Als je nu opslaat, horen ze niet bij het recept.';
+      'Ingrediënten zonder product tellen niet mee in het recept.';
 }

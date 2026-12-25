@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g de harina\n2 huevos\n1 cucharada de aceite de oliva",
   "chooseFood": "Elegir alimento",
   "recipeOpenTitle": "{n, plural, =1{1 ingrediente sin alimento} other{{n} ingredientes sin alimento}}",
-  "recipeOpenBody": "Si guardas ahora, no formarán parte de la receta."
+  "recipeOpenBody": "Los ingredientes sin alimento no cuentan en la receta."
 }

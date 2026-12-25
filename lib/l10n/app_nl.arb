@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g bloem\n2 eieren\n1 el olijfolie",
   "chooseFood": "Product kiezen",
   "recipeOpenTitle": "{n, plural, =1{1 ingrediënt zonder product} other{{n} ingrediënten zonder product}}",
-  "recipeOpenBody": "Als je nu opslaat, horen ze niet bij het recept."
+  "recipeOpenBody": "Ingrediënten zonder product tellen niet mee in het recept."
 }

@@ -1807,5 +1807,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recipeOpenBody =>
-      'Se você salvar agora, eles não farão parte da receita.';
+      'Ingredientes sem alimento não entram na receita.';
 }

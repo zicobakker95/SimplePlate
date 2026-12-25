@@ -159,6 +159,31 @@ void main() {
     );
   });
 
+  test('a cheese with a name is that cheese, any other one is Gouda', () {
+    void expectFood(String line, String language, String? key) {
+      final food = IngredientList.read(line, language).single.food;
+      expect(
+        food == null ? null : BasicFoods.keyIn(food),
+        key,
+        reason: '$line ($language)',
+      );
+    }
+
+    expectFood('100 g grated cheese', 'en', 'gouda');
+    expectFood('100 g mozzarella cheese', 'en', 'mozzarella');
+    expectFood('100 g queijo mussarela', 'pt', 'mozzarella');
+    expectFood('100 g sera feta', 'pl', 'feta');
+    expectFood('100 g Schafskäse', 'de', 'feta');
+    expectFood('50 g geraspte parmezaan', 'nl', 'parmesan');
+    // Fresh cheese has half the energy, and the list doesn't have it.
+    expectFood('100 g queijo minas', 'pt', null);
+    // Celeriac and parsley root, against celery and parsley.
+    expectFood('1 seler', 'pl', null);
+    expectFood('2 łodygi selera naciowego', 'pl', 'celery');
+    expectFood('1 pietruszka', 'pl', null);
+    expectFood('natka pietruszki', 'pl', 'fresh-herbs');
+  });
+
   test('skips bullets, numbers and headings', () {
     final lines = IngredientList.read('''
 Ingredients
@@ -185,7 +210,7 @@ For the dough:
 
   test('keeps a line it does not know, without a food', () {
     final lines = IngredientList.read(
-      '200 g flour\n1 tsp vanilla extract\n1 tsp onion powder\n'
+      '200 g flour\n1 tsp vanilla extract\n1 tsp vanilla extract\n'
           '250 g mascarpone\nMix everything well.',
       'en',
     );

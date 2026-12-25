@@ -475,37 +475,45 @@ class _IngredientRow extends StatelessWidget {
         child: PtCard(
           padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
           borderColor: p.honey,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconBadge(
-                Icons.question_mark_rounded,
-                color: p.honeyInk,
-                size: 34,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    WholeWords(
+              Row(
+                children: [
+                  IconBadge(
+                    Icons.question_mark_rounded,
+                    color: p.honeyInk,
+                    size: 34,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: WholeWords(
                       line?.text ?? '',
                       maxLines: 3,
                       style: PtText.tile(
                         color: p.text,
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 8),
-                    PtButton(
-                      label: l10n.chooseFood,
-                      icon: Icons.search_rounded,
-                      tone: PtButtonTone.soft,
-                      compact: true,
-                      onPressed: onChoose,
-                    ),
-                  ],
+                  ),
+                  remove,
+                ],
+              ),
+              Padding(
+                // Under the name; with large text the label needs the width.
+                padding: EdgeInsetsDirectional.only(
+                  start: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                      ? 0
+                      : 46,
+                  end: 10,
+                ),
+                child: PtButton(
+                  label: l10n.chooseFood,
+                  icon: Icons.search_rounded,
+                  tone: PtButtonTone.soft,
+                  compact: true,
+                  onPressed: onChoose,
                 ),
               ),
-              remove,
             ],
           ),
         ),

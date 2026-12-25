@@ -1794,7 +1794,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recipeOpenBody =>
-      'If you save now, they won\'t be part of the recipe.';
+      'Ingredients without a food don\'t count in the recipe.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

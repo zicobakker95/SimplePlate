@@ -1807,5 +1807,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recipeOpenBody =>
-      'Si vous enregistrez maintenant, la recette ne les contiendra pas.';
+      'Les ingrédients sans aliment ne comptent pas dans la recette.';
 }

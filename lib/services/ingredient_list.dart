@@ -107,7 +107,7 @@ class IngredientList {
   }) {
     final lines = [
       for (final line in text.split(RegExp(r'[\r\n]+')).map(_withoutBullet))
-        if (line.isNotEmpty && !_isHeading(line)) line,
+        if (line.isNotEmpty && !_isHeading(line) && !_isServings(line)) line,
     ].take(maxLines).toList();
     final byName = {
       for (final item in own.reversed) BasicFoods.fold(item.name): item,
@@ -143,6 +143,16 @@ class IngredientList {
       line.endsWith(':') ||
       line.endsWith('：') ||
       _headings.contains(BasicFoods.fold(line));
+
+  /// "Serves 4", "Zutaten für 4 Portionen", "（2人分）".
+  static bool _isServings(String line) =>
+      line.contains(_digit) && _servings.hasMatch(BasicFoods.fold(line));
+
+  static final _servings = RegExp(
+    r'^(serves|makes|yields?)\b|人(分|份)|kisilik|'
+    r'\b(for|voor|fur|pour|para|per|dla) (\w+ ){0,2}\d+ '
+    r'(people|servings|pers|portion|porcj|porcion|porzion|porco|osob|pessoa)',
+  );
 
   static IngredientLine _readLine(
     String line,
@@ -194,6 +204,14 @@ class IngredientList {
             key = '$key-$state';
             break;
           }
+        }
+      }
+      if (_dried.any((w) => all.contains(_isSpaced(w) ? ' $w' : w))) {
+        // Dried tomatoes have ten times the energy of fresh ones.
+        if (key == 'fresh-herbs') {
+          key = 'dried-herbs';
+        } else if (BasicFoods.byKey(key!, language)!.caloriesPer100 < 160) {
+          key = null;
         }
       }
     }
@@ -441,14 +459,23 @@ class IngredientList {
   static String? _keyFor(String phrase, String language) {
     final alias = _aliases[phrase];
     if (alias != null) return alias;
+    if (_other.contains(phrase)) return null;
     if (!_isSpaced(phrase)) return _keyInSigns(phrase, language);
 
     final headFirst = _headFirst.contains(language);
     final whole = BasicFoods.keyOf(phrase, language);
     if (whole != null) return whole;
+    bool says(String name) => ' $phrase '.contains(' $name ');
+    // Celeriac is "seler", but "seler naciowy" is celery.
+    if (_other.any(
+      (name) =>
+          says(name) && !_aliases.keys.any((a) => a.contains(name) && says(a)),
+    )) {
+      return null;
+    }
 
     // "Lait" is the first milk on the list.
-    if (headFirst && !phrase.contains(' ') && !_changes.contains(phrase)) {
+    if (headFirst && !_changes.contains(phrase)) {
       for (final (title, key) in BasicFoods.titles(language)) {
         if (title.startsWith('$phrase ')) return key;
       }
@@ -480,6 +507,13 @@ class IngredientList {
             (_compounds.contains(language) && n > 1
                 ? BasicFoods.keyOf(name.replaceAll(' ', ''), language)
                 : null);
+        if (key == 'gouda') {
+          // Any cheese is Gouda, until its own name is there as well.
+          for (final word in rest) {
+            final own = _aliases[word] ?? BasicFoods.keyOf(word, language);
+            if (own != null) return own;
+          }
+        }
         if (key != null) return _unlessOther(key, rest, language);
       }
     }
@@ -501,25 +535,37 @@ class IngredientList {
       }
       if (longest != null) {
         final (title, key) = longest;
-        return _unlessOther(_aliases[title] ?? key, [
-          word.substring(0, word.length - title.length),
-        ], language);
+        final before = word.substring(0, word.length - title.length);
+        return _changes.contains(before)
+            ? null
+            : _unlessOther(_aliases[title] ?? key, [before], language);
       }
     }
     return null;
   }
 
   /// Flour is wheat flour and milk is cow's milk, unless the line names
-  /// another food as well: almond flour, "Reismehl".
+  /// another food as well: almond flour, "Reismehl", garlic bread.
   static String? _unlessOther(String key, List<String> rest, String language) =>
-      const {'flour', 'whole-milk', 'butter'}.contains(key) &&
-          rest.any((w) => BasicFoods.keyOf(w, language) != null)
+      const {
+            'flour', 'whole-milk', 'butter', 'rice', 'white-bread', //
+            'wholemeal-bread',
+          }.contains(key) &&
+          rest.any((w) => _isFood(w, language))
       ? null
       : key;
+
+  static bool _isFood(String word, String language) =>
+      BasicFoods.keyOf(word, language) != null ||
+      (word.length > 3 &&
+          BasicFoods.languages.any((l) => BasicFoods.keyOf(word, l) != null));
 
   /// Japanese and Chinese have no spaces: the longest name in the phrase, the
   /// last one when there are more.
   static String? _keyInSigns(String phrase, String language) {
+    if (_other.any((name) => !_isSpaced(name) && phrase.contains(name))) {
+      return null;
+    }
     (String, String)? longest;
     var longestAt = -1;
     for (final entry in BasicFoods.titles(language)) {
@@ -570,7 +616,9 @@ final _particles = _set(
 /// Words that make another food of the one next to them.
 final _changes = _set(
   'extract,essence,zest,tartar,seasoning,sauce,syrup,soup,vinegar,juice,'
-  'powder,starch,beans,seeds,paper,'
+  'powder,starch,beans,seeds,paper,paste,ale,cake,pie,cocoa,chestnuts,wings,'
+  'evaporated,eyed,curry,fecola,fécule,fécula,almidón,amido,amidon,skrobia,'
+  'skrobi,polvilho,nişastası,'
   'extrakt,aroma,abrieb,schale,soße,sirup,suppe,essig,saft,pulver,stärke,'
   'extracto,esencia,ralladura,cáscara,salsa,sirope,sopa,vinagre,zumo,jugo,'
   'polvo,semillas,'
@@ -581,6 +629,53 @@ final _changes = _set(
   'octu,sok,soku,proszek,proszku,nasiona,nasion,'
   'extrato,essência,raspas,molho,xarope,suco,pó,sementes,'
   'özütü,özü,kabuğu,sosu,şurubu,çorbası,sirkesi,suyu,tozu,tohumu',
+);
+
+/// Foods the list doesn't have, with a name that looks like one it has.
+final _other = _set(
+  'whole chicken,ganzes hähnchen,hele kip,poulet entier,pollo entero,'
+  'pollo intero,frango inteiro,cały kurczak,bütün tavuk,'
+  'vanilla,vanille,vanilleschote,vanillestokje,gousse de vanille,vainilla,'
+  'vaniglia,wanilia,wanilii,baunilha,vanilya,'
+  'cocoa butter,kakaobutter,manteca de cacao,beurre de cacao,'
+  'burro di cacao,cacaoboter,manteiga de cacau,'
+  'masala paste,tikka paste,korma paste,kassler,kasseler,haricots blancs,'
+  'almond butter,cashew butter,nut butter,mandelmus,amandelpasta,'
+  'banana bread,bananenbrot,bananenbrood,pan di spagna,'
+  'desiccated coconut,kokosraspel,kokosraspeln,kokosrasp,gemalen kokos,'
+  'coco râpé,noix de coco râpée,coco rallado,cocco rapè,cocco grattugiato,'
+  'wiórki kokosowe,wiórków kokosowych,coco ralado,'
+  'pork belly,schweinebauch,buikspek,speklap,speklappen,poitrine de porc,'
+  'panceta de cerdo,barriga de porco,'
+  'turkey mince,minced turkey,ground turkey,ground chicken,minced chicken,'
+  'chicken mince,lamb mince,ground lamb,putenhackfleisch,kipgehakt,'
+  'kalkoengehakt,lamsgehakt,'
+  'leche evaporada,latte evaporato,lait concentré,lait évaporé,'
+  'kondensmilch,koffiemelk,leite evaporado,'
+  'tomates secos,tomate seco,tomate secos,'
+  'pâte feuilletée,pâte brisée,pâte sablée,pâte à pizza,pâte à tarte,'
+  'pasta sfoglia,pasta brisa,pasta brisée,pasta frolla,pasta per pizza,'
+  'pasta filo,pasta fillo,pasta de hojaldre,'
+  'miso,misopaste,misopasta,currypasta,pasta de curry,pasta di curry,'
+  'pâte de curry,crème de cassis,'
+  // Half as fat as whipping cream.
+  'single cream,light cream,half and half,cooking cream,kookroom,'
+  'kochsahne,crème légère,nata para cocinar,panna da cucina,'
+  'caixa de creme de leite,caixinha de creme de leite,creme de leite,'
+  'kwaśna śmietana,'
+  'queijo minas,queijo branco,queijo fresco,queso fresco,queso blanco,'
+  // Celeriac and parsley root, which Polish calls celery and parsley.
+  'seler,selera,seler korzeniowy,pietruszka,korzeń pietruszki,'
+  'cornmeal,maismehl,maïsmeel,harina de maíz,farine de maïs,'
+  'farina di mais,mąka kukurydziana,mąki kukurydzianej,mısır unu,'
+  'farinha de mandioca,kuru domates,kuru fasulye,biber salçası,nar ekşisi,'
+  'カレールー,カレールウ,スープの素,糯米粉,在來米粉,米酒,辣椒醬',
+);
+
+/// How a word for "dried" begins.
+final _dried = _set(
+  'dried,sun dried,getrocknet,gedroogd,zongedroogd,seche,deshidratad,secch,'
+  'essiccat,suszon,desidratad,干し,乾燥',
 );
 
 final _juice = _set('juice,saft,zumo,jugo,jus,succo,sap,suco,sok,soku,suyu');
@@ -609,18 +704,27 @@ final _aliases = {
   for (final MapEntry(key: key, value: names) in const {
     'flour':
         'flour,mehl,harina,farine,farina,farinha,bloem,meel,mąka,mąki,un,'
-        '小麦粉,麵粉',
+        '小麦粉,麵粉,強力粉,中力粉,'
+        'bread flour',
     'black-pepper':
         'pepper,ground pepper,black pepper,ground black pepper,'
-        'freshly ground pepper,freshly ground black pepper',
+        'freshly ground pepper,freshly ground black pepper,peppercorns,'
+        'black peppercorns,pfefferkörner,peperkorrels',
+    'salt':
+        'salt and pepper,salt and black pepper,salt and ground black pepper,'
+        'salt and freshly ground pepper,salt and freshly ground black pepper',
     'garlic':
         'knoblauchzehe,knoblauchzehen,knoflookteen,knoflooktenen,'
-        'knoflookteentje,knoflookteentjes,蒜頭,蒜',
+        'knoflookteentje,knoflookteentjes,蒜頭,蒜,蒜末',
     'tomato':
         'tomatoes,tomaten,tomates,pomodori,pomidory,pomidorów,domates,'
-        'cherry tomatoes,tomates cherry,tomates cerises,pomodorini',
+        'cherry tomatoes,tomates cherry,tomates cerises,pomodorini,'
+        'cherrytomaten,cherrytomaatjes,kerstomaten,kerstomaatjes,'
+        'snoeptomaatjes,kirschtomaten,pomidorki,pomidorków,'
+        'cocktailtomaten',
     'sunflower-oil':
-        'oil,öl,aceite,huile,olio,olie,olej,óleo,oleju,sıvı yağ,油,サラダ油',
+        'oil,öl,aceite,huile,olio,olie,olej,óleo,oleju,sıvı yağ,油,サラダ油,'
+        'sesame oil,sesamöl,sesamolie,susam yağı,ごま油,香油,麻油',
     'minced-beef':
         'viande hachée,steak haché,macinato,carne macinata,carne picada,'
         'carne molida,carne moída,mięso mielone,mięsa mielonego,kıyma,'
@@ -628,9 +732,72 @@ final _aliases = {
         '合いびき肉,合挽き肉',
     'olive-oil': 'azeite,oliwa,oliwy,oliwy z oliwek',
     'boiled-egg': 'œufs',
-    'yoghurt': 'yaourt,yogur,yogurt,iogurte,jogurt',
+    'yoghurt':
+        'yoghurt,yaourt,yogur,yogurt,iogurte,jogurt,jogurtu,'
+        'ヨーグルト,優格',
     'potatoes': 'pommes de terre,pomme de terre',
-    'bell-pepper': 'paprikaschote,paprikaschoten',
+    'bell-pepper':
+        'paprikaschote,paprikaschoten,yeşil biber,kırmızı biber,biber,'
+        'sivri biber',
+    'spices':
+        'pimentón,garlic powder,onion powder,knoblauchpulver,zwiebelpulver,'
+        'knoflookpoeder,uienpoeder,pepper flakes,red pepper flakes,'
+        'chilli flakes,chili flakes,chiliflocken,chilivlokken,'
+        'słodkiej papryki,ostrej papryki',
+    'cocoa-powder': 'kakao,cacao,cacau,cocoa',
+    'dark-chocolate':
+        'chocolate chips,chocolate chunks,schokotropfen,schokodrops,'
+        'pépites de chocolat,pepitas de chocolate,chispas de chocolate,'
+        'gocce di cioccolato,gotas de chocolate,chocoladedruppels,'
+        'damla çikolata,gorzka czekolada,gorzkiej czekolady,'
+        'chocolate meio amargo,chocolate amargo',
+    'pumpkin': 'squash,butternut,butternut squash,butternut kürbis',
+    'rice': 'もち米,糯米',
+    'butter': 'beurre fondu,beurre mou,beurre pommade',
+    'goats-cheese': 'goat cheese,goats cheese,ziegenfrischkäse,geitenkaas',
+    'parmesan':
+        'pecorino,pecorino romano,grana padano,pecorino cheese,parmezaan,'
+        'parmezaanse kaas',
+    'mozzarella': 'mussarela,muçarela',
+    'feta': 'schafskäse,schafkäse',
+    'cream-cheese': 'fromage frais',
+    'salmon': 'zalmfilet,zalmfilets',
+    'carrots': 'bospeen,winterpeen',
+    'beef-steak':
+        'beef,stewing beef,braising steak,beef chuck,rindfleisch,rindergulasch,'
+        'gulaschfleisch,rundvlees,runderlappen,sucadelappen,bœuf,ternera,'
+        'manzo,wołowina,wołowiny,carne bovina,dana eti,kuşbaşı et,牛肉,'
+        '牛こま切れ肉',
+    'stock':
+        'stock cube,stock cubes,bouillon cube,bouillonblokje,'
+        'bouillonblokjes,brühwürfel',
+    'soy-sauce': 'sojasauce',
+    'tomato-sauce': 'tomatensauce,tomato sauce',
+    'condensed-milk':
+        'lait concentré sucré,latte condensato,sweetened condensed milk',
+    'cabbage': 'cabbage,chou,chou blanc,lahana',
+    'cod': 'bacalhau',
+    'pork-chop': '豚ロース,豚こま切れ肉',
+    'chicken-thigh': 'kipdijfilet,kipdijfilets,雞腿',
+    'leek': 'poireau,poireaux',
+    'cashews': 'cashew nuts',
+    'sugar': 'sucre vanillé,cassonade,panela',
+    'cornflour':
+        'fécule de maïs,fécula de maíz,almidón de maíz,maïszetmeel,'
+        'skrobia kukurydziana,skrobi kukurydzianej,'
+        // Potato starch has as much energy.
+        'potato starch,kartoffelstärke,aardappelzetmeel,'
+        'fécule de pomme de terre,fecola di patate,fécula de patata,'
+        'mąka ziemniaczana,mąki ziemniaczanej,片栗粉,玉米粉',
+    // Ground almonds, whatever the packet calls them.
+    'almonds':
+        'almond flour,almond meal,mandelmehl,amandelmeel,harina de almendra,'
+        "harina de almendras,farine d'amande,farine d'amandes,"
+        "poudre d'amande,poudre d'amandes,farina di mandorle,"
+        'mąka migdałowa,mąki migdałowej,farinha de amêndoas,badem unu,'
+        'アーモンドプードル,アーモンドパウダー,杏仁粉',
+    'tuna': 'tonijn,thunfisch,thon,atún,tonno,tuńczyk,tuńczyka,ton balığı',
+    'kidney-beans': 'bruine bonen',
     'chicken-breast':
         'hähnchenbrustfilet,hähnchenbrustfilets,hühnerbrust,hühnerbrustfilet,'
         'hühnerbrüste,hähnchenbrüste',
@@ -640,11 +807,14 @@ final _aliases = {
     'baking-powder': 'levure,levadura en polvo,lievito in polvere',
     'sour-cream': 'śmietana,śmietany,smetana,schmand',
     'twarog': 'twarogu',
-    'pasta': 'makaron,makaronu',
+    'pasta':
+        'makaron,makaronu,lasagne sheets,lasagna sheets,lasagna noodles,'
+        'lasagneplatten,lasagneblätter,lasagnebladen,feuilles de lasagne,'
+        'placas de lasaña,sfoglie per lasagne',
     'bacon': 'pancetta,lardons,speck,spekjes,spekreepjes,boczek,boczku',
     'whipping-cream':
         'cream,sahne,crème,crème liquide,panna,nata,room,krema,'
-        'kookroom,cooking cream,double cream,single cream,śmietanka,śmietanki',
+        'double cream,śmietanka,śmietanki,śmietanka kremówka',
     'lemon-juice':
         'juice of lemon,juice of lemons,saft zitrone,saft von zitrone,'
         'saft einer zitrone,'
@@ -745,7 +915,7 @@ final Map<String, (IngredientMeasure, double)> _units = {
     (
       IngredientMeasure.piece,
       1.0,
-      'piece,pieces,pc,pcs,clove,cloves,slice,slices,stalk,stalks,stück,stücke,stk,st,zehe,zehen,scheibe,scheiben,stange,stangen,stangel,stuk,stuks,teen,tenen,teentje,teentjes,plak,plakken,plakje,plakjes,snee,sneetje,sneetjes,sneden,stengel,stengels,gousse,gousses,tranche,tranches,unidad,unidades,ud,uds,diente,dientes,rebanada,rebanadas,loncha,lonchas,pezzo,pezzi,pz,spicchio,spicchi,fetta,fette,costa,coste,unidade,dente,dentes,fatia,fatias,szt,sztuka,sztuki,sztuk,ząbek,ząbki,ząbków,plaster,plastry,plastrów,kromka,kromki,adet,tane,diş,dilim,個,个,コ,本,枚,片,かけ,かけら,玉,株,顆,颗,條,条,根,瓣,粒,塊,块,隻,支,朵,尾,匹,切れ',
+      'piece,pieces,pc,pcs,clove,cloves,slice,slices,stalk,stalks,stück,stücke,stk,st,zehe,zehen,scheibe,scheiben,stange,stangen,stangel,stuk,stuks,teen,tenen,teentje,teentjes,plak,plakken,plakje,plakjes,snee,sneetje,sneetjes,sneden,stengel,stengels,łodyga,łodygi,łodyg,gousse,gousses,tranche,tranches,unidad,unidades,ud,uds,diente,dientes,rebanada,rebanadas,loncha,lonchas,pezzo,pezzi,pz,spicchio,spicchi,fetta,fette,costa,coste,unidade,dente,dentes,fatia,fatias,szt,sztuka,sztuki,sztuk,ząbek,ząbki,ząbków,plaster,plastry,plastrów,kromka,kromki,adet,tane,diş,dilim,個,个,コ,本,枚,片,かけ,かけら,玉,株,顆,颗,條,条,根,瓣,粒,塊,块,隻,支,朵,尾,匹,切れ',
     ),
     (
       IngredientMeasure.head,

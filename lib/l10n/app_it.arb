@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g di farina\n2 uova\n1 cucchiaio di olio d'oliva",
   "chooseFood": "Scegli alimento",
   "recipeOpenTitle": "{n, plural, =1{1 ingrediente senza alimento} other{{n} ingredienti senza alimento}}",
-  "recipeOpenBody": "Se salvi ora, non faranno parte della ricetta."
+  "recipeOpenBody": "Gli ingredienti senza alimento non contano nella ricetta."
 }

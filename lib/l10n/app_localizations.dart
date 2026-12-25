@@ -3162,7 +3162,7 @@ abstract class AppLocalizations {
   /// No description provided for @recipeOpenBody.
   ///
   /// In en, this message translates to:
-  /// **'If you save now, they won\'t be part of the recipe.'**
+  /// **'Ingredients without a food don\'t count in the recipe.'**
   String get recipeOpenBody;
 }
 

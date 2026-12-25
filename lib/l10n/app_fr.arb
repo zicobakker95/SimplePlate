@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g de farine\n2 œufs\n1 c. à soupe d'huile d'olive",
   "chooseFood": "Choisir un aliment",
   "recipeOpenTitle": "{n, plural, =1{1 ingrédient sans aliment} other{{n} ingrédients sans aliment}}",
-  "recipeOpenBody": "Si vous enregistrez maintenant, la recette ne les contiendra pas."
+  "recipeOpenBody": "Les ingrédients sans aliment ne comptent pas dans la recette."
 }

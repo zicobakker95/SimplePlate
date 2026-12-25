@@ -1834,5 +1834,5 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get recipeOpenBody =>
-      'Jeśli zapiszesz teraz, przepis nie będzie ich zawierać.';
+      'Składniki bez produktu nie wliczają się do przepisu.';
 }

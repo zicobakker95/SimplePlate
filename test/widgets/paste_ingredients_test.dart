@@ -187,7 +187,7 @@ void main() {
     await store.addCustomFood(_mascarpone);
     await open(tester);
     await name(tester, 'Dessert');
-    await paste(tester, '100 g sugar\n250 g marscapone\n1 tsp onion powder');
+    await paste(tester, '100 g sugar\n250 g marscapone\n1 tsp vanilla extract');
     expect(find.text('250 g marscapone'), findsOneWidget);
     expect(find.text(_en.chooseFood), findsNWidgets(2));
     await shot(tester, 'paste_4_open');

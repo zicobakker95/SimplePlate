@@ -507,5 +507,5 @@
   "pasteIngredientsExample": "200 g un\n2 yumurta\n1 yemek kaşığı zeytinyağı",
   "chooseFood": "Yiyecek seç",
   "recipeOpenTitle": "Yiyeceği seçilmemiş {n} malzeme var",
-  "recipeOpenBody": "Şimdi kaydedersen tarife eklenmezler."
+  "recipeOpenBody": "Yiyeceği seçilmemiş malzemeler tarife eklenmez."
 }

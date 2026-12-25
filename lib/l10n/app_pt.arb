@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g de farinha de trigo\n2 ovos\n1 colher de sopa de azeite",
   "chooseFood": "Escolher alimento",
   "recipeOpenTitle": "{n, plural, =1{1 ingrediente sem alimento} other{{n} ingredientes sem alimento}}",
-  "recipeOpenBody": "Se você salvar agora, eles não farão parte da receita."
+  "recipeOpenBody": "Ingredientes sem alimento não entram na receita."
 }

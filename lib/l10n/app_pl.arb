@@ -507,5 +507,5 @@
   "pasteIngredientsExample": "200 g mąki\n2 jajka\n1 łyżka oliwy",
   "chooseFood": "Wybierz produkt",
   "recipeOpenTitle": "{n, plural, =1{1 składnik bez produktu} few{{n} składniki bez produktu} many{{n} składników bez produktu} other{{n} składnika bez produktu}}",
-  "recipeOpenBody": "Jeśli zapiszesz teraz, przepis nie będzie ich zawierać."
+  "recipeOpenBody": "Składniki bez produktu nie wliczają się do przepisu."
 }

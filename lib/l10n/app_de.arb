@@ -515,5 +515,5 @@
   "pasteIngredientsExample": "200 g Mehl\n2 Eier\n1 EL Olivenöl",
   "chooseFood": "Lebensmittel wählen",
   "recipeOpenTitle": "{n, plural, =1{1 Zutat ohne Lebensmittel} other{{n} Zutaten ohne Lebensmittel}}",
-  "recipeOpenBody": "Wenn du jetzt speicherst, fehlen sie im Rezept."
+  "recipeOpenBody": "Zutaten ohne Lebensmittel zählen im Rezept nicht mit."
 }

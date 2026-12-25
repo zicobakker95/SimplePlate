@@ -830,5 +830,5 @@
   "chooseFood": "Choose food",
   "recipeOpenTitle": "{n, plural, =1{1 ingredient without a food} other{{n} ingredients without a food}}",
   "@recipeOpenTitle": {"placeholders": {"n": {"type": "int"}}},
-  "recipeOpenBody": "If you save now, they won't be part of the recipe."
+  "recipeOpenBody": "Ingredients without a food don't count in the recipe."
 }
