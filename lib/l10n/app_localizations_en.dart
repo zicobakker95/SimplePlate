@@ -1225,4 +1225,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'Couldn\'t reach the food database. Check your connection and try again.';
+
+  @override
+  String get unitServing => 'Serving';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get chooseDay => 'Choose a day';
+
+  @override
+  String get sameAsYesterday => 'Same as yesterday';
+
+  @override
+  String get copyToToday => 'Copy to today';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items copied to today.',
+      one: '1 item copied to today.',
+    );
+    return '$_temp0';
+  }
 }

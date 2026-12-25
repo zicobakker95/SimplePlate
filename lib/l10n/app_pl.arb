@@ -360,5 +360,12 @@
   "shareFailed": "Nie udało się teraz udostępnić. Spróbuj ponownie.",
   "reminderPermissionDenied": "Powiadomienia dla PlateSimple są wyłączone. Włącz je w Ustawieniach, aby otrzymywać przypomnienia.",
   "privacyPolicySubtitle": "Jak PlateSimple traktuje Twoje dane",
-  "foodSearchUnreachable": "Nie udało się połączyć z bazą produktów. Sprawdź połączenie i spróbuj ponownie."
+  "foodSearchUnreachable": "Nie udało się połączyć z bazą produktów. Sprawdź połączenie i spróbuj ponownie.",
+  "unitServing": "Porcja",
+  "yesterday": "Wczoraj",
+  "undo": "Cofnij",
+  "chooseDay": "Wybierz dzień",
+  "sameAsYesterday": "To samo co wczoraj",
+  "copyToToday": "Skopiuj na dziś",
+  "copiedToToday": "{count, plural, =1{Skopiowano 1 pozycję na dziś.} few{Skopiowano {count} pozycje na dziś.} many{Skopiowano {count} pozycji na dziś.} other{Skopiowano {count} pozycji na dziś.}}"
 }

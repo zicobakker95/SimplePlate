@@ -342,7 +342,8 @@
   "featWeightTrendSub": "7日間平均と期間中の変化がわかる、30日・90日グラフ。",
   "featHealthSyncTitle": "ヘルス同期",
   "featHealthSyncSub": "記録したカロリーと体重を Apple ヘルスケアやヘルスコネクトへ。歩数と体重を取り込みます。",
-  "privacyOptions": "プライバシー設定",
+  "privacyOptions": "プライバシー設定",
+
   "privacyOptionsSubtitle": "パーソナライズ広告への同意を変更",
   "appearanceTitle": "外観",
   "appearanceSubtitle": "端末の設定に合わせるか、表示を選びます。",
@@ -367,5 +368,12 @@
   "shareFailed": "共有できませんでした。もう一度お試しください。",
   "reminderPermissionDenied": "PlateSimpleの通知がオフになっています。リマインダーを受け取るには、設定で通知をオンにしてください。",
   "privacyPolicySubtitle": "PlateSimpleによるデータの取り扱い",
-  "foodSearchUnreachable": "食品データベースに接続できませんでした。接続を確認して、もう一度お試しください。"
+  "foodSearchUnreachable": "食品データベースに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "unitServing": "食分",
+  "yesterday": "昨日",
+  "undo": "元に戻す",
+  "chooseDay": "日付を選ぶ",
+  "sameAsYesterday": "昨日と同じ",
+  "copyToToday": "今日にコピー",
+  "copiedToToday": "{count, plural, other{{count}件を今日にコピーしました。}}"
 }

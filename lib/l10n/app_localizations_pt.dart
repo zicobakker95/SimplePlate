@@ -1232,4 +1232,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'Não foi possível acessar o banco de dados de alimentos. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get unitServing => 'Porção';
+
+  @override
+  String get yesterday => 'Ontem';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get chooseDay => 'Escolher um dia';
+
+  @override
+  String get sameAsYesterday => 'Igual a ontem';
+
+  @override
+  String get copyToToday => 'Copiar para hoje';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens copiados para hoje.',
+      one: '1 item copiado para hoje.',
+    );
+    return '$_temp0';
+  }
 }

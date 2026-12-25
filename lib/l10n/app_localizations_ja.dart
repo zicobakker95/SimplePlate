@@ -1185,4 +1185,32 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       '食品データベースに接続できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get unitServing => '食分';
+
+  @override
+  String get yesterday => '昨日';
+
+  @override
+  String get undo => '元に戻す';
+
+  @override
+  String get chooseDay => '日付を選ぶ';
+
+  @override
+  String get sameAsYesterday => '昨日と同じ';
+
+  @override
+  String get copyToToday => '今日にコピー';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件を今日にコピーしました。',
+    );
+    return '$_temp0';
+  }
 }

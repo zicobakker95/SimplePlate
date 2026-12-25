@@ -1232,4 +1232,33 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'De voedseldatabase is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get unitServing => 'Portie';
+
+  @override
+  String get yesterday => 'Gisteren';
+
+  @override
+  String get undo => 'Ongedaan maken';
+
+  @override
+  String get chooseDay => 'Kies een dag';
+
+  @override
+  String get sameAsYesterday => 'Zelfde als gisteren';
+
+  @override
+  String get copyToToday => 'Kopieer naar vandaag';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items naar vandaag gekopieerd.',
+      one: '1 item naar vandaag gekopieerd.',
+    );
+    return '$_temp0';
+  }
 }

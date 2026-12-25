@@ -562,10 +562,12 @@
   "featWeightTrendSub": "30- and 90-day chart with a 7-day average and your change over the period.",
   "featHealthSyncTitle": "Health sync",
   "featHealthSyncSub": "Logged calories and weight go to Apple Health or Health Connect; steps and weight come back.",
-  "privacyOptions": "Privacy options",
+  "privacyOptions": "Privacy options",
+
   "@privacyOptions": {
     "description": "Settings entry that reopens the ad consent form (GDPR)."
-  },
+  },
+
   "privacyOptionsSubtitle": "Change your consent for personalised ads",
   "appearanceTitle": "Appearance",
   "appearanceSubtitle": "Follow your phone's setting or pick a look.",
@@ -628,5 +630,22 @@
   "foodSearchUnreachable": "Couldn't reach the food database. Check your connection and try again.",
   "@foodSearchUnreachable": {
     "description": "Shown with a Retry button when a food search or barcode lookup fails because the food database could not be reached (offline or timed out)."
+  },
+  "unitServing": "Serving",
+  "@unitServing": {
+    "description": "Unit chip: one serving as the food declares it."
+  },
+  "yesterday": "Yesterday",
+  "undo": "Undo",
+  "chooseDay": "Choose a day",
+  "sameAsYesterday": "Same as yesterday",
+  "copyToToday": "Copy to today",
+  "copiedToToday": "{count, plural, =1{1 item copied to today.} other{{count} items copied to today.}}",
+  "@copiedToToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

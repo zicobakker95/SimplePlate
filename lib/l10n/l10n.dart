@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../models/food_entry.dart';
 import '../models/serving_unit.dart';
 import '../models/user_profile.dart';
+import '../utils/meal_time.dart';
 import 'app_localizations.dart';
 
 export 'app_localizations.dart';
@@ -24,6 +26,7 @@ extension MealTypeL10n on MealType {
 extension ServingUnitL10n on ServingUnit {
   String localizedLabel(AppLocalizations l) => switch (this) {
         ServingUnit.grams => l.unitGram,
+        ServingUnit.serving => l.unitServing,
         ServingUnit.tablespoon => l.unitTablespoon,
         ServingUnit.teaspoon => l.unitTeaspoon,
         ServingUnit.cup => l.unitCup,
@@ -83,6 +86,16 @@ String dateLocaleOf(BuildContext context) {
   final l = Localizations.localeOf(context);
   if (l.languageCode == 'zh' && l.scriptCode == 'Hant') return 'zh_TW';
   return l.toString();
+}
+
+/// "Today", "Yesterday" or a short date such as "Wed, Dec 23".
+String dayLabelOf(BuildContext context, DateTime day) {
+  final now = DateTime.now();
+  if (isSameDay(day, now)) return context.l10n.today;
+  if (isSameDay(day, DateTime(now.year, now.month, now.day - 1))) {
+    return context.l10n.yesterday;
+  }
+  return DateFormat.MMMEd(dateLocaleOf(context)).format(day);
 }
 
 extension LocaleUpperX on String {
