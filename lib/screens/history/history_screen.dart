@@ -741,7 +741,7 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
     final locale = dateLocaleOf(context);
     final daysInMonth = DateUtils.getDaysInMonth(_month.year, _month.month);
     // 0 is Sunday, 1 Monday.
-    final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final firstDay = firstWeekdayOf(context);
     final startWeekday = (_month.weekday - firstDay) % 7;
     final goal = widget.goals.dailyCalories.toDouble();
     final now = DateTime.now();

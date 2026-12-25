@@ -127,7 +127,14 @@ class Report {
       foods: _foods(all),
       nutrients: {
         for (final n in Nutrient.values)
-          n: _perDay(NutrientTotal.of(all, n), byDay.length),
+          n: _perDay(
+            NutrientTotal.of(all, n),
+            // Foods logged before the app kept these state none: a day of only
+            // such foods is unknown, not a day without fibre.
+            byDay.values
+                .where((list) => list.any((e) => e.gramsOf(n) != null))
+                .length,
+          ),
       },
     );
   }
@@ -164,7 +171,8 @@ class Report {
   /// What was logged most often, the most often first.
   final List<ReportFood> foods;
 
-  /// What an average day held of each, as far as the foods say.
+  /// What an average day held of each, as far as the foods say. Only over the
+  /// days with a food that states it.
   final Map<Nutrient, NutrientTotal> nutrients;
 
   final List<double> _dayCalories;
