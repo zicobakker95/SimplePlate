@@ -1591,4 +1591,126 @@ class AppLocalizationsDe extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: Uhrzeit';
   }
+
+  @override
+  String get fastingTitle => 'Fasten';
+
+  @override
+  String get fastingSub =>
+      'Ein Timer für die Stunden zwischen Abendessen und nächster Mahlzeit.';
+
+  @override
+  String get fastingShow => 'Fasten-Timer anzeigen';
+
+  @override
+  String get fastingShowSub => 'Als Karte auf dem Heute-Bildschirm';
+
+  @override
+  String get fastingNoteTitle => 'Fasten ist nicht für alle geeignet';
+
+  @override
+  String get fastingNote =>
+      'Faste nicht, wenn du schwanger bist, stillst oder eine Essstörung hast oder hattest. Bei Diabetes, anderen Erkrankungen oder regelmäßigen Medikamenten frag vorher deinen Arzt oder deine Ärztin. Hör auf, wenn es dir nicht gut geht.';
+
+  @override
+  String get fastingTurnOn => 'Einschalten';
+
+  @override
+  String get fastingForAdults =>
+      'Der Fasten-Timer ist für Menschen ab 18 Jahren.';
+
+  @override
+  String get fastingUnderweight =>
+      'Dein Gewicht liegt unter dem gesunden Bereich für deine Größe, deshalb bleibt der Fasten-Timer aus.';
+
+  @override
+  String get fastingNotify => 'Bescheid geben, wenn mein Ziel erreicht ist';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours Std.';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours Std. $minutes Min.';
+  }
+
+  @override
+  String get fastStart => 'Fasten starten';
+
+  @override
+  String get fastEnd => 'Fasten beenden';
+
+  @override
+  String get fastStartedEarlier => 'Ich habe früher angefangen';
+
+  @override
+  String get fastEndedEarlier => 'Ich habe früher gegessen';
+
+  @override
+  String get fastStarted => 'Beginn';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Ziel: $hours, bis $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Ziel von $hours erreicht. Iss, wann du magst.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Letztes Mal: $length';
+  }
+
+  @override
+  String get fastRecent => 'Deine letzten Fastenphasen';
+
+  @override
+  String fastSaved(String length) {
+    return 'Gespeichert: $length';
+  }
+
+  @override
+  String get fastTooShort =>
+      'Beendet. Unter einer Stunde wird nichts gespeichert.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'Läuft seit $day. Wann hast du wieder gegessen?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Um $time hast du etwas eingetragen.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Um $time beenden';
+  }
+
+  @override
+  String get fastGoOn => 'Ich faste noch';
+
+  @override
+  String get fastNotYet => 'Diese Uhrzeit kommt erst noch.';
+
+  @override
+  String get fastOverlap => 'Da lief deine letzte Fastenphase noch.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Du hast $hours gefastet';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Ziel erreicht. Iss, wann du magst, und beende das Fasten in der App.';
+
+  @override
+  String get fastDeleted => 'Fastenphase gelöscht';
 }

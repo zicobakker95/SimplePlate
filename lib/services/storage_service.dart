@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/activity_entry.dart';
+import '../models/fast.dart';
 import '../models/food_entry.dart';
 import '../models/food_item.dart';
 import '../models/nutrition_goals.dart';
@@ -33,6 +34,8 @@ class StorageService {
   static const _kReminderHour = 'sp.reminder.hour.v1';
   static const _kReminderMinute = 'sp.reminder.minute.v1';
   static const _kMealReminders = 'sp.mealReminders.v1';
+  static const _kFasts = 'sp.fasts.v1';
+  static const _kFasting = 'sp.fasting.v1';
   static const _kUserProfile = 'sp.userProfile.v1';
   static const _kWeightLog = 'sp.weightLog.v1';
   static const _kActivities = 'sp.activities.v1';
@@ -137,6 +140,27 @@ class StorageService {
 
   Future<void> saveMealReminders(MealReminders reminders) =>
       _prefs.setString(_kMealReminders, jsonEncode(reminders.toJson()));
+
+  // --- Fasting ---
+  List<Fast> loadFasts() => _loadJsonList(_kFasts, Fast.fromJson);
+
+  Future<void> saveFasts(List<Fast> fasts) => _prefs.setStringList(
+      _kFasts, fasts.map((f) => jsonEncode(f.toJson())).toList());
+
+  /// Null until somebody turned the timer on.
+  FastingSettings? loadFasting() {
+    final raw = _prefs.getString(_kFasting);
+    if (raw == null) return null;
+    try {
+      return FastingSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('StorageService.loadFasting: corrupted data ($e)');
+      return null;
+    }
+  }
+
+  Future<void> saveFasting(FastingSettings settings) =>
+      _prefs.setString(_kFasting, jsonEncode(settings.toJson()));
 
   // --- Review prompt ---
   String? get lastReviewDate => _prefs.getString(_kLastReviewDate);

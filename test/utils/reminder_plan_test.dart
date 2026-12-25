@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simple_plate/models/fast.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/meal_reminders.dart';
 import 'package:simple_plate/utils/reminder_plan.dart';
@@ -69,6 +70,24 @@ void main() {
     final today = planned.where((r) => r.at.day == 12).map((r) => r.meal);
     expect(today, [MealType.lunch, MealType.dinner]);
     expect(planned.where((r) => r.at.day == 13), hasLength(3));
+  });
+
+  test('nobody is asked about a meal before the goal of their fast', () {
+    // From eight in the evening until noon, or two when that is the goal.
+    final start = DateTime(2026, 5, 11, 20);
+    List<MealType> today(int goalHours, {DateTime? end}) => [
+      for (final r in planMealReminders(
+        all,
+        now: morning,
+        logged: const [],
+        fast: Fast(start: start, end: end, goalHours: goalHours),
+      ))
+        if (r.at.day == 12) r.meal,
+    ];
+    expect(today(16), [MealType.lunch, MealType.dinner]);
+    expect(today(18), [MealType.dinner]);
+    // Thirteen hours is exactly nine o'clock.
+    expect(today(13), MealReminders.meals);
   });
 
   test('every reminder has its own id, and the same one tomorrow', () {

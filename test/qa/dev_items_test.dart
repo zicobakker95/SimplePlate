@@ -305,6 +305,8 @@ void main() {
         'water',
         'reminder',
         'mealreminders',
+        'fasts',
+        'fasting',
         'thememode',
         'streak',
       ]) {

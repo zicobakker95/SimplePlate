@@ -1589,4 +1589,126 @@ class AppLocalizationsPt extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: horário';
   }
+
+  @override
+  String get fastingTitle => 'Jejum';
+
+  @override
+  String get fastingSub =>
+      'Um timer para as horas entre o jantar e a próxima refeição.';
+
+  @override
+  String get fastingShow => 'Mostrar o timer de jejum';
+
+  @override
+  String get fastingShowSub => 'Um cartão na tela Hoje';
+
+  @override
+  String get fastingNoteTitle => 'Jejum não é para todo mundo';
+
+  @override
+  String get fastingNote =>
+      'Não faça jejum se você estiver grávida, amamentando ou se tem ou já teve um transtorno alimentar. Com diabetes, outra doença ou remédios de uso contínuo, fale antes com seu médico. Pare se não se sentir bem.';
+
+  @override
+  String get fastingTurnOn => 'Ativar';
+
+  @override
+  String get fastingForAdults =>
+      'O timer de jejum é para pessoas a partir de 18 anos.';
+
+  @override
+  String get fastingUnderweight =>
+      'Seu peso está abaixo da faixa saudável para a sua altura, por isso o timer de jejum fica desativado.';
+
+  @override
+  String get fastingNotify => 'Avisar quando eu atingir a meta';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get fastStart => 'Começar jejum';
+
+  @override
+  String get fastEnd => 'Encerrar jejum';
+
+  @override
+  String get fastStartedEarlier => 'Comecei antes';
+
+  @override
+  String get fastEndedEarlier => 'Comi antes';
+
+  @override
+  String get fastStarted => 'Início';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Meta: $hours, até $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Meta de $hours atingida. Coma quando quiser.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Última vez: $length';
+  }
+
+  @override
+  String get fastRecent => 'Seus últimos jejuns';
+
+  @override
+  String fastSaved(String length) {
+    return 'Salvo: $length';
+  }
+
+  @override
+  String get fastTooShort => 'Encerrado. Menos de uma hora não é salvo.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'Em andamento desde: $day. Quando você comeu de novo?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Você registrou comida às $time.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Encerrar às $time';
+  }
+
+  @override
+  String get fastGoOn => 'Ainda em jejum';
+
+  @override
+  String get fastNotYet => 'Esse horário ainda não chegou.';
+
+  @override
+  String get fastOverlap =>
+      'Nesse horário o último jejum ainda estava em andamento.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Você jejuou por $hours';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Meta atingida. Coma quando quiser e encerre o jejum no app.';
+
+  @override
+  String get fastDeleted => 'Jejum excluído';
 }

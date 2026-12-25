@@ -7,6 +7,7 @@ import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/meal_time.dart';
 import '../../widgets/activity_section.dart';
+import '../../widgets/fasting_card.dart';
 import '../../widgets/health_card.dart';
 import '../../widgets/meal_section.dart';
 import '../../widgets/nutrient_facts.dart';
@@ -217,6 +218,10 @@ class _TodayScreenState extends State<TodayScreen> {
                     const WeightPlanCheckIn(),
                     if (store.waterEnabled) ...[
                       enter(WaterCard(goal: store.waterGoal)),
+                      const SizedBox(height: 14),
+                    ],
+                    if (store.showFasting) ...[
+                      enter(const FastingCard()),
                       const SizedBox(height: 14),
                     ],
                     if (today.isEmpty) ...[

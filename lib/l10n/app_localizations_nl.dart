@@ -1589,4 +1589,126 @@ class AppLocalizationsNl extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$meal: tijd';
   }
+
+  @override
+  String get fastingTitle => 'Vasten';
+
+  @override
+  String get fastingSub =>
+      'Een timer voor de uren tussen je diner en de volgende maaltijd.';
+
+  @override
+  String get fastingShow => 'Vastentimer tonen';
+
+  @override
+  String get fastingShowSub => 'Als kaart op het scherm Vandaag';
+
+  @override
+  String get fastingNoteTitle => 'Vasten is niet voor iedereen';
+
+  @override
+  String get fastingNote =>
+      'Vast niet als je zwanger bent, borstvoeding geeft of een eetstoornis hebt of hebt gehad. Heb je diabetes of een andere aandoening, of gebruik je medicijnen, vraag het dan eerst aan je arts. Stop als je je niet goed voelt.';
+
+  @override
+  String get fastingTurnOn => 'Aanzetten';
+
+  @override
+  String get fastingForAdults =>
+      'De vastentimer is voor mensen van 18 jaar en ouder.';
+
+  @override
+  String get fastingUnderweight =>
+      'Je gewicht ligt onder het gezonde bereik voor je lengte, daarom blijft de vastentimer uit.';
+
+  @override
+  String get fastingNotify => 'Laat het weten als ik mijn doel haal';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours u';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours u $minutes min';
+  }
+
+  @override
+  String get fastStart => 'Vasten starten';
+
+  @override
+  String get fastEnd => 'Vasten stoppen';
+
+  @override
+  String get fastStartedEarlier => 'Ik begon eerder';
+
+  @override
+  String get fastEndedEarlier => 'Ik heb eerder gegeten';
+
+  @override
+  String get fastStarted => 'Begonnen';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return 'Doel: $hours, tot $time';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return 'Doel van $hours gehaald. Eet wanneer je wilt.';
+  }
+
+  @override
+  String fastLast(String length) {
+    return 'Vorige keer: $length';
+  }
+
+  @override
+  String get fastRecent => 'Je laatste vastenperiodes';
+
+  @override
+  String fastSaved(String length) {
+    return 'Opgeslagen: $length';
+  }
+
+  @override
+  String get fastTooShort =>
+      'Gestopt. Korter dan een uur wordt niet opgeslagen.';
+
+  @override
+  String fastForgotten(String day) {
+    return 'Loopt sinds $day. Wanneer at je weer?';
+  }
+
+  @override
+  String fastFood(String time) {
+    return 'Je hebt om $time eten gelogd.';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return 'Stop om $time';
+  }
+
+  @override
+  String get fastGoOn => 'Ik vast nog';
+
+  @override
+  String get fastNotYet => 'Die tijd moet nog komen.';
+
+  @override
+  String get fastOverlap => 'Toen was je nog bezig met de vorige keer.';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return 'Je hebt $hours gevast';
+  }
+
+  @override
+  String get fastNotifBody =>
+      'Doel gehaald. Eet wanneer je wilt en stop het vasten in de app.';
+
+  @override
+  String get fastDeleted => 'Vastenperiode verwijderd';
 }

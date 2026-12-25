@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/food_entry.dart';
+import '../../models/meal_reminders.dart';
 import '../../services/food_store.dart';
 import '../../services/notification_service.dart';
 import '../../services/widget_service.dart';
@@ -42,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
   late final VoidCallback _stopReminderTaps;
   Route<void>? _fromOutside;
 
-  /// What the meal reminders are planned from, and in which language.
+  /// What the reminders are planned from, and in which language.
   late final FoodStore _store;
   String? _language;
 
@@ -100,16 +101,18 @@ class _HomeShellState extends State<HomeShell> {
 
   /// After every change to the diary: a meal that is in it needs no reminder.
   void _planReminders() {
-    final reminders = _store.mealReminders;
-    if (reminders == null || !mounted) return;
+    if (!_store.plansReminders || !mounted) return;
+    final fast = _store.runningFast;
     unawaited(
-      NotificationService.instance.planMeals(
+      NotificationService.instance.plan(
         context.l10n,
-        planMealReminders(
-          reminders,
+        meals: planMealReminders(
+          _store.mealReminders ?? MealReminders(),
           now: DateTime.now(),
           logged: _store.todayEntries,
+          fast: fast,
         ),
+        fast: _store.fasting.notify ? fast : null,
       ),
     );
   }

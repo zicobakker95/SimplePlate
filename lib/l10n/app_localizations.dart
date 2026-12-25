@@ -2834,6 +2834,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{meal}: time'**
   String mealReminderTime(String meal);
+
+  /// No description provided for @fastingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting'**
+  String get fastingTitle;
+
+  /// No description provided for @fastingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A timer for the hours between dinner and your next meal.'**
+  String get fastingSub;
+
+  /// No description provided for @fastingShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fasting timer'**
+  String get fastingShow;
+
+  /// No description provided for @fastingShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A card on the Today screen'**
+  String get fastingShowSub;
+
+  /// No description provided for @fastingNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting isn\'t for everyone'**
+  String get fastingNoteTitle;
+
+  /// No description provided for @fastingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t fast if you are pregnant or breastfeeding, or if you have or have had an eating disorder. With diabetes, another condition or regular medicine, ask your doctor first. Stop when you feel unwell.'**
+  String get fastingNote;
+
+  /// No description provided for @fastingTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get fastingTurnOn;
+
+  /// No description provided for @fastingForAdults.
+  ///
+  /// In en, this message translates to:
+  /// **'The fasting timer is for people of 18 and over.'**
+  String get fastingForAdults;
+
+  /// No description provided for @fastingUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight is below the healthy range for your height, so the fasting timer stays off.'**
+  String get fastingUnderweight;
+
+  /// No description provided for @fastingNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when I reach my goal'**
+  String get fastingNotify;
+
+  /// No description provided for @fastHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String fastHours(int hours);
+
+  /// No description provided for @fastLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String fastLength(int hours, int minutes);
+
+  /// No description provided for @fastStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fast'**
+  String get fastStart;
+
+  /// No description provided for @fastEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End fast'**
+  String get fastEnd;
+
+  /// No description provided for @fastStartedEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'I started earlier'**
+  String get fastStartedEarlier;
+
+  /// No description provided for @fastEndedEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'I ate earlier'**
+  String get fastEndedEarlier;
+
+  /// No description provided for @fastStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get fastStarted;
+
+  /// No description provided for @fastUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {hours}, until {time}'**
+  String fastUntil(String hours, String time);
+
+  /// No description provided for @fastReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal of {hours} reached. Eat when you like.'**
+  String fastReached(String hours);
+
+  /// No description provided for @fastLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {length}'**
+  String fastLast(String length);
+
+  /// No description provided for @fastRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last fasts'**
+  String get fastRecent;
+
+  /// No description provided for @fastSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {length}'**
+  String fastSaved(String length);
+
+  /// No description provided for @fastTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Less than an hour isn\'t saved.'**
+  String get fastTooShort;
+
+  /// No description provided for @fastForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Running since {day}. When did you eat again?'**
+  String fastForgotten(String day);
+
+  /// No description provided for @fastFood.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged food at {time}.'**
+  String fastFood(String time);
+
+  /// No description provided for @fastEndAt.
+  ///
+  /// In en, this message translates to:
+  /// **'End at {time}'**
+  String fastEndAt(String time);
+
+  /// No description provided for @fastGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Still fasting'**
+  String get fastGoOn;
+
+  /// No description provided for @fastNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is still to come.'**
+  String get fastNotYet;
+
+  /// No description provided for @fastOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last fast was still running then.'**
+  String get fastOverlap;
+
+  /// No description provided for @fastNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve fasted for {hours}'**
+  String fastNotifTitle(String hours);
+
+  /// No description provided for @fastNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached. Eat when you like, and end your fast in the app.'**
+  String get fastNotifBody;
+
+  /// No description provided for @fastDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast deleted'**
+  String get fastDeleted;
 }
 
 class _AppLocalizationsDelegate

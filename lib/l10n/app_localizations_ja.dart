@@ -1518,4 +1518,121 @@ class AppLocalizationsJa extends AppLocalizations {
   String mealReminderTime(String meal) {
     return '$mealの時刻';
   }
+
+  @override
+  String get fastingTitle => '断食';
+
+  @override
+  String get fastingSub => '夕食から次の食事までの時間を計るタイマーです。';
+
+  @override
+  String get fastingShow => '断食タイマーを表示';
+
+  @override
+  String get fastingShowSub => '「今日」の画面にカードで表示します';
+
+  @override
+  String get fastingNoteTitle => '断食が合わない人もいます';
+
+  @override
+  String get fastingNote =>
+      '妊娠中・授乳中の方、摂食障害のある方や経験のある方は断食をしないでください。糖尿病などの持病がある方、薬を飲んでいる方は、先に医師に相談してください。体調が悪くなったら中止しましょう。';
+
+  @override
+  String get fastingTurnOn => 'オンにする';
+
+  @override
+  String get fastingForAdults => '断食タイマーは18歳以上の方向けです。';
+
+  @override
+  String get fastingUnderweight => '体重が身長に対する健康的な範囲を下回っているため、断食タイマーは使えません。';
+
+  @override
+  String get fastingNotify => '目標に達したら知らせる';
+
+  @override
+  String fastHours(int hours) {
+    return '$hours時間';
+  }
+
+  @override
+  String fastLength(int hours, int minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String get fastStart => '断食を始める';
+
+  @override
+  String get fastEnd => '断食を終える';
+
+  @override
+  String get fastStartedEarlier => 'もっと前に始めた';
+
+  @override
+  String get fastEndedEarlier => 'もっと前に食べた';
+
+  @override
+  String get fastStarted => '開始';
+
+  @override
+  String fastUntil(String hours, String time) {
+    return '目標：$hours（$timeまで）';
+  }
+
+  @override
+  String fastReached(String hours) {
+    return '目標の$hoursに達しました。好きなときに食べましょう。';
+  }
+
+  @override
+  String fastLast(String length) {
+    return '前回：$length';
+  }
+
+  @override
+  String get fastRecent => '最近の断食';
+
+  @override
+  String fastSaved(String length) {
+    return '記録しました：$length';
+  }
+
+  @override
+  String get fastTooShort => '終了しました。1時間未満は記録されません。';
+
+  @override
+  String fastForgotten(String day) {
+    return '$dayから続いています。次に食べたのはいつですか？';
+  }
+
+  @override
+  String fastFood(String time) {
+    return '$timeに食事を記録しました。';
+  }
+
+  @override
+  String fastEndAt(String time) {
+    return '$timeで終える';
+  }
+
+  @override
+  String get fastGoOn => 'まだ断食中';
+
+  @override
+  String get fastNotYet => 'その時刻はまだ来ていません。';
+
+  @override
+  String get fastOverlap => 'その時刻は前回の断食の途中です。';
+
+  @override
+  String fastNotifTitle(String hours) {
+    return '断食$hoursを達成しました';
+  }
+
+  @override
+  String get fastNotifBody => '目標達成です。好きなときに食べて、アプリで断食を終えましょう。';
+
+  @override
+  String get fastDeleted => '断食を削除しました';
 }
