@@ -540,5 +540,6 @@
   "macManageSubscription": "Abo verwalten",
   "macExportSaved": "Export gespeichert",
   "macExportFailed": "Speichern des Exports hat nicht geklappt. Versuche es noch einmal.",
-  "macSaveHere": "Hier speichern"
+  "macSaveHere": "Hier speichern",
+  "macTrialDays": "{count, plural, =1{1 Tag kostenlos} other{{count} Tage kostenlos}}"
 }

@@ -857,5 +857,7 @@
   "macManageSubscription": "Manage subscription",
   "macExportSaved": "Export saved",
   "macExportFailed": "Couldn't save the export. Please try again.",
-  "macSaveHere": "Save here"
+  "macSaveHere": "Save here",
+  "macTrialDays": "{count, plural, =1{1 day free} other{{count} days free}}",
+  "@macTrialDays": {"placeholders": {"count": {"type": "int"}}}
 }

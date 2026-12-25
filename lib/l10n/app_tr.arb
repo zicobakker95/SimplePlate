@@ -532,5 +532,6 @@
   "macManageSubscription": "Aboneliği yönet",
   "macExportSaved": "Dışa aktarma kaydedildi",
   "macExportFailed": "Dışa aktarma kaydedilemedi. Lütfen tekrar dene.",
-  "macSaveHere": "Buraya kaydet"
+  "macSaveHere": "Buraya kaydet",
+  "macTrialDays": "{count, plural, =1{1 gün ücretsiz} other{{count} gün ücretsiz}}"
 }

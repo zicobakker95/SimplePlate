@@ -532,5 +532,6 @@
   "macManageSubscription": "Zarządzaj subskrypcją",
   "macExportSaved": "Eksport zapisany",
   "macExportFailed": "Nie udało się zapisać eksportu. Spróbuj ponownie.",
-  "macSaveHere": "Zapisz tutaj"
+  "macSaveHere": "Zapisz tutaj",
+  "macTrialDays": "{count, plural, =1{1 dzień za darmo} few{{count} dni za darmo} many{{count} dni za darmo} other{{count} dnia za darmo}}"
 }

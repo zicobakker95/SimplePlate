@@ -1797,4 +1797,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get macSaveHere => 'ここに保存';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日間無料',
+    );
+    return '$_temp0';
+  }
 }

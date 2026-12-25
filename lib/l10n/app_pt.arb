@@ -540,5 +540,6 @@
   "macManageSubscription": "Gerenciar assinatura",
   "macExportSaved": "Exportação salva",
   "macExportFailed": "Não foi possível salvar a exportação. Tente novamente.",
-  "macSaveHere": "Salvar aqui"
+  "macSaveHere": "Salvar aqui",
+  "macTrialDays": "{count, plural, =1{1 dia grátis} other{{count} dias grátis}}"
 }

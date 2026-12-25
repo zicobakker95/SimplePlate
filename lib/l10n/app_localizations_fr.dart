@@ -1888,4 +1888,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get macSaveHere => 'Enregistrer ici';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours gratuits',
+      one: '1 jour gratuit',
+    );
+    return '$_temp0';
+  }
 }

@@ -1868,4 +1868,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get macSaveHere => 'Buraya kaydet';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün ücretsiz',
+      one: '1 gün ücretsiz',
+    );
+    return '$_temp0';
+  }
 }

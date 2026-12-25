@@ -540,5 +540,6 @@
   "macManageSubscription": "Gestisci abbonamento",
   "macExportSaved": "Esportazione salvata",
   "macExportFailed": "Salvataggio dell’esportazione non riuscito. Riprova.",
-  "macSaveHere": "Salva qui"
+  "macSaveHere": "Salva qui",
+  "macTrialDays": "{count, plural, =1{1 giorno gratis} other{{count} giorni gratis}}"
 }

@@ -532,5 +532,6 @@
   "macManageSubscription": "管理訂閱",
   "macExportSaved": "已儲存匯出檔案",
   "macExportFailed": "無法儲存匯出檔案，請再試一次。",
-  "macSaveHere": "儲存在這裡"
+  "macSaveHere": "儲存在這裡",
+  "macTrialDays": "{count, plural, other{免費 {count} 天}}"
 }

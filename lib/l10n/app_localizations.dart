@@ -3314,6 +3314,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save here'**
   String get macSaveHere;
+
+  /// No description provided for @macTrialDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day free} other{{count} days free}}'**
+  String macTrialDays(int count);
 }
 
 class _AppLocalizationsDelegate

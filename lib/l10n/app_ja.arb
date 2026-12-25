@@ -540,5 +540,6 @@
   "macManageSubscription": "サブスクリプションを管理",
   "macExportSaved": "書き出しを保存しました",
   "macExportFailed": "書き出しを保存できませんでした。もう一度お試しください。",
-  "macSaveHere": "ここに保存"
+  "macSaveHere": "ここに保存",
+  "macTrialDays": "{count, plural, other{{count}日間無料}}"
 }

@@ -1874,6 +1874,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get macSaveHere => 'Save here';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days free',
+      one: '1 day free',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3658,4 +3669,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get macSaveHere => '儲存在這裡';
+
+  @override
+  String macTrialDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '免費 $count 天',
+    );
+    return '$_temp0';
+  }
 }

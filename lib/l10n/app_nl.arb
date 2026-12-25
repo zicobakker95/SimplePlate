@@ -540,5 +540,6 @@
   "macManageSubscription": "Abonnement beheren",
   "macExportSaved": "Export bewaard",
   "macExportFailed": "Export bewaren lukte niet. Probeer het opnieuw.",
-  "macSaveHere": "Bewaar hier"
+  "macSaveHere": "Bewaar hier",
+  "macTrialDays": "{count, plural, =1{1 dag gratis} other{{count} dagen gratis}}"
 }

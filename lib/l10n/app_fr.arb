@@ -540,5 +540,6 @@
   "macManageSubscription": "Gérer l'abonnement",
   "macExportSaved": "Export enregistré",
   "macExportFailed": "L'enregistrement de l'export a échoué. Réessayez.",
-  "macSaveHere": "Enregistrer ici"
+  "macSaveHere": "Enregistrer ici",
+  "macTrialDays": "{count, plural, =1{1 jour gratuit} other{{count} jours gratuits}}"
 }
