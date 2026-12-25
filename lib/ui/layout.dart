@@ -25,19 +25,33 @@ WidthBand widthBandOf(BuildContext context) =>
 const double kContentMaxWidth = 640;
 
 /// How far to pull a screen's content in from each side to centre it in a
-/// column at most [maxWidth] wide. Zero on phones, so their layout is
-/// untouched.
+/// column at most [maxWidth] wide, inside the safe area. Zero on phones, so
+/// their layout is untouched.
 double contentInset(
   BuildContext context, {
   double maxWidth = kContentMaxWidth,
-}) => math.max(0, (MediaQuery.sizeOf(context).width - maxWidth) / 2);
+}) {
+  final room =
+      MediaQuery.sizeOf(context).width -
+      MediaQuery.paddingOf(context).horizontal;
+  return math.max(0, (room - maxWidth) / 2);
+}
 
 extension ContentPadding on EdgeInsets {
-  /// This padding plus [contentInset] at each side: for a scroll view's
-  /// padding, so the content is capped but the whole width still scrolls.
+  /// This padding plus the safe area and [contentInset] at each side: for a
+  /// scroll view's padding, so the content is capped but the whole width still
+  /// scrolls. The iPhone Duo has its clock in a column at the right edge, and
+  /// nothing may lie under it.
+  ///
+  /// A [SafeArea] around it leaves the sides alone (`left: false, right:
+  /// false`), or they would count twice.
   EdgeInsets capped(BuildContext context) {
     final inset = contentInset(context);
-    return copyWith(left: left + inset, right: right + inset);
+    final safe = MediaQuery.paddingOf(context);
+    return copyWith(
+      left: left + safe.left + inset,
+      right: right + safe.right + inset,
+    );
   }
 }
 

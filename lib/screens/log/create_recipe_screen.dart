@@ -303,6 +303,8 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         ],
       ),
       bottomNavigationBar: SafeArea(
+        left: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Pt.gutter,
