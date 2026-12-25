@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/serving_unit.dart';
 import 'package:simple_plate/screens/mac/mac_desk.dart';
+import 'package:simple_plate/screens/mac/mac_meals.dart';
 import 'package:simple_plate/screens/mac/mac_today.dart';
 import 'package:simple_plate/ui/kit.dart';
 
 import '../helpers/ui_harness.dart';
+import 'mac_diary.dart';
 import 'mac_harness.dart';
 
 final _search = find.byKey(const Key('mac_search'));
@@ -223,4 +225,40 @@ void main() {
     expect(window.store.allEntries.last.meal, MealType.dinner);
     expect(desk.finder.meal, MealType.dinner);
   }, variant: onMac);
+
+  for (final size in macSizes.take(3)) {
+    testWidgets(
+      'an added food shows, above its toast, at ${size.width.round()}',
+      (tester) async {
+        await pumpMac(tester, size: size, prefs: diaryPrefs());
+        final desk = deskOf(tester)..step(-1);
+        await settle(tester);
+        desk.addFood(meal: MealType.snack);
+        await settle(tester);
+        await type(tester, 'lentil');
+        await press(tester, LogicalKeyboardKey.enter, command: true);
+
+        final toast = tester.getRect(
+          find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.byType(Material),
+          ).first,
+        );
+        final row = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(MacMealCard),
+                matching: find.text('Lentil soup'),
+              )
+              .last,
+        );
+        expect(row.bottom, lessThan(toast.top));
+        expect(row.top, greaterThan(0));
+        final meals = tester.getRect(find.byType(MacMealCard).last);
+        expect(toast.left, greaterThanOrEqualTo(meals.left - 1));
+        expect(toast.right, lessThanOrEqualTo(meals.right + 1));
+      },
+      variant: onMac,
+    );
+  }
 }

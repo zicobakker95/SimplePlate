@@ -540,8 +540,10 @@ ThemeData buildPlateTheme(Brightness brightness) {
       backgroundColor: p.isDark ? p.surfaceAlt : p.text,
       contentTextStyle: PtText.body(color: p.isDark ? p.text : p.surface),
       elevation: 0,
-      insetPadding: desk ? null : const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      width: desk ? 480 : null,
+      // MacScaffold says where in the window a toast stands.
+      insetPadding: desk
+          ? const EdgeInsets.fromLTRB(24, 0, 24, 16)
+          : const EdgeInsets.fromLTRB(16, 0, 16, 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Pt.rMd),
         side: p.isDark ? BorderSide(color: p.border) : BorderSide.none,

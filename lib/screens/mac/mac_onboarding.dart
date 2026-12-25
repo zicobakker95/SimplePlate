@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../l10n/l10n.dart';
 import '../../models/nutrition_goals.dart';
 import '../../ui/kit.dart';
+import 'mac_pane.dart';
 
 /// The first start in a window: a picture on the left, the words, the fields
 /// and the buttons beside it. Return goes on, Escape goes back.
@@ -143,7 +144,7 @@ class MacOnboarding extends StatelessWidget {
         autofocus: true,
         skipTraversal: true,
         child: DefaultActionScope(
-          child: Scaffold(
+          child: MacScaffold(
             body: LayoutBuilder(
               builder: (context, box) => Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

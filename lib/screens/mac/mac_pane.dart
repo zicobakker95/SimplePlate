@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -12,6 +14,9 @@ const kMacNarrowPane = 800.0;
 
 /// From this width a pane has three columns.
 const kMacThreeColumns = 1180.0;
+
+/// The room a toast takes at the bottom of a column.
+const kMacToastRoom = 84.0;
 
 /// The space around the content of a pane.
 double macGutter(double paneWidth) => paneWidth < kMacNarrowPane ? 20 : 28;
@@ -64,6 +69,42 @@ class MacPane extends StatelessWidget {
   );
 }
 
+/// The Scaffold of a part of the window. Its toasts are no wider than they
+/// have to be and stand in the middle, or under the column that [toastsUnder]
+/// gives for a width, where they cover nothing that is being used.
+class MacScaffold extends StatelessWidget {
+  const MacScaffold({super.key, this.toastsUnder, required this.body});
+
+  final ({double left, double width}) Function(double width)? toastsUnder;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final theme = Theme.of(context);
+      final width = box.maxWidth;
+      final column = toastsUnder?.call(width) ?? (left: 0.0, width: width);
+      final toast = math.min(column.width, 420.0);
+      final left = column.left + (column.width - toast) / 2;
+      return Theme(
+        data: theme.copyWith(
+          snackBarTheme: theme.snackBarTheme.copyWith(
+            insetPadding: EdgeInsets.fromLTRB(
+              left,
+              0,
+              width - left - toast,
+              16,
+            ),
+          ),
+        ),
+        child: Scaffold(
+          body: Theme(data: theme, child: body),
+        ),
+      );
+    },
+  );
+}
+
 /// Tells the cards inside how much room they have. Shared with the phone,
 /// they go by the size of the screen, and here that is a column.
 class ColumnSize extends StatelessWidget {
@@ -95,6 +136,7 @@ class ScrollColumn extends StatefulWidget {
     required this.children,
     this.gutter = 8,
     this.top = 2,
+    this.bottom = 24,
   });
 
   /// The width of the cards.
@@ -103,6 +145,7 @@ class ScrollColumn extends StatefulWidget {
   /// Room beside the cards, on both sides, for the bar and the shadows.
   final double gutter;
   final double top;
+  final double bottom;
   final List<Widget> children;
 
   @override
@@ -130,7 +173,7 @@ class _ScrollColumnState extends State<ScrollColumn> {
             widget.gutter,
             widget.top,
             widget.gutter,
-            24,
+            widget.bottom,
           ),
           child: ColumnSize(
             width: widget.width,

@@ -76,9 +76,6 @@ void showPtToast(
       SnackBar(
         duration: lasts,
         persist: hasAction && MediaQuery.accessibleNavigationOf(context),
-        width: PlatformCaps.desktop
-            ? (MediaQuery.sizeOf(context).width - 48).clamp(200, 420)
-            : null,
         action: hasAction
             ? SnackBarAction(
                 label: actionLabel,

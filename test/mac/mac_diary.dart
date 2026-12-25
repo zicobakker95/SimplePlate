@@ -118,7 +118,7 @@ Map<String, Object> diaryPrefs({int days = 110}) {
   final today = now.toIso8601String().substring(0, 10);
   return {
     'sp.onboarding.v1': true,
-    'sp.streak.v1': 13,
+    'sp.streak.v1': 24,
     'sp.lastLogged.v1': today,
     'sp.water.enabled.v1': true,
     'sp.water.goal.v1': 8,

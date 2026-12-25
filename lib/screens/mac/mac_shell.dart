@@ -16,6 +16,7 @@ import 'mac_desk.dart';
 import 'mac_files.dart';
 import 'mac_goals.dart';
 import 'mac_history.dart';
+import 'mac_pane.dart';
 import 'mac_settings.dart';
 import 'mac_sidebar.dart';
 import 'mac_today.dart';
@@ -210,7 +211,16 @@ class _MacShellState extends State<MacShell> with DayKeeper {
                             window.maxHeight,
                           ),
                         ),
-                        child: Scaffold(body: _sections()),
+                        child: ListenableBuilder(
+                          listenable: _desk,
+                          builder: (context, sections) => MacScaffold(
+                            toastsUnder: _desk.section == MacSection.today
+                                ? MacToday.mealColumn
+                                : null,
+                            body: sections!,
+                          ),
+                          child: _sections(),
+                        ),
                       ),
                     ),
                   ],

@@ -56,6 +56,12 @@ class _Columns {
 class MacToday extends StatefulWidget {
   const MacToday({super.key});
 
+  /// Where the meals stand in a pane of [width].
+  static ({double left, double width}) mealColumn(double width) {
+    final columns = _Columns.of(width);
+    return (left: (width - columns.total) / 2, width: columns.meals);
+  }
+
   @override
   State<MacToday> createState() => _MacTodayState();
 }
@@ -67,6 +73,9 @@ class _MacTodayState extends State<MacToday> with DiaryWatch {
   @override
   Offset get waterOrigin => const Offset(0.72, 0.6);
 
+  DateTime? _shownDay;
+  List<FoodEntry> _shown = const [];
+
   @override
   Widget build(BuildContext context) {
     final desk = context.watch<MacDesk>();
@@ -75,6 +84,10 @@ class _MacTodayState extends State<MacToday> with DiaryWatch {
       store,
       (store.todayCalories() - store.todayBurned()).clamp(0, double.infinity),
     );
+    // A new row glows and comes into view once, not on every visit to its day.
+    if (_shownDay != desk.shownDay) fresh.removeAll(_shown.map((e) => e.id));
+    _shownDay = desk.shownDay;
+    _shown = desk.entries;
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -97,6 +110,7 @@ class _MacTodayState extends State<MacToday> with DiaryWatch {
                   key: ValueKey(desk.shownDay),
                   width: columns.meals,
                   gutter: bleed,
+                  bottom: kMacToastRoom,
                   children: _meals(desk, store),
                 ),
                 if (columns.food == null)

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +14,7 @@ import '../../utils/serving_format.dart';
 import '../../widgets/edit_entry_sheet.dart';
 import '../../widgets/meal_section.dart' show MacroDots;
 import 'food_finder.dart';
+import 'mac_pane.dart';
 
 /// From this width a meal has columns for protein, carbs and fat; in a
 /// narrower one they stand under the name of the food.
@@ -254,6 +258,31 @@ class _MacEntryRowState extends State<MacEntryRow> {
   bool _focused = false;
 
   FoodEntry get _entry => widget.entry;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.fresh) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reveal();
+    });
+  }
+
+  /// Scrolls a new row into view, above the toast that tells about it.
+  void _reveal() {
+    final scroll = Scrollable.maybeOf(context)?.position;
+    final row = context.findRenderObject();
+    if (scroll == null || row == null) return;
+    final viewport = RenderAbstractViewport.of(row);
+    final low = viewport.getOffsetToReveal(row, 1).offset + kMacToastRoom;
+    final high = viewport.getOffsetToReveal(row, 0).offset - 8;
+    final double to = scroll.pixels
+        .clamp(low, math.max<double>(low, high))
+        .clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    if (to == scroll.pixels) return;
+    if (context.reduceMotion) return scroll.jumpTo(to);
+    scroll.animateTo(to, duration: Pt.base, curve: Pt.ease);
+  }
 
   void _edit() => showEditEntrySheet(context, _entry);
 

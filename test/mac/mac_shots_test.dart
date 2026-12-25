@@ -167,7 +167,7 @@ void main() {
         protein: 92,
         carbs: 158,
         fat: 49,
-        streak: 13,
+        streak: 24,
       ),
       'reminders': () => showMealRemindersSheet(context),
       'weight_plan': () => editWeightPlan(context, startOver: true),
