@@ -203,7 +203,7 @@ class BasicFoods {
         ].join(' ');
 
   static final _polishEnding = RegExp(
-    r'(?<=...)(ego|ej|ych|ich|ow|em|ami|[aeiouy]+)$',
+    r'(?<=...)(i?ego|i?ej|ych|ich|i?ow|i?em|i?ami|[aeiouy]+)$',
   );
 
   /// Czosnek and czosnku, jajek and jajka, cukier and cukru.

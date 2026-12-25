@@ -41,6 +41,9 @@ class IngredientAmount {
   double? _gramsOf(FoodItem item, String? key) {
     double? each() => _pieces[key] ?? _portion(item);
     return switch (measure) {
+      // A branch of thyme is a sprig, a branch of celery a stalk.
+      IngredientMeasure.weight when size == _sprig && key == 'celery' =>
+        quantity * _pieces[key]!,
       IngredientMeasure.weight => quantity * size,
       IngredientMeasure.volume => quantity * size * _density(key),
       IngredientMeasure.piece => switch (each()) {
@@ -63,12 +66,14 @@ class IngredientAmount {
       IngredientMeasure.none =>
         quantity >= 25
             ? quantity
-            : switch (each()) {
+            : switch (_whole[key] ?? each()) {
                 final grams? => quantity * grams,
                 null => null,
               },
     };
   }
+
+  static const _sprig = 2.0;
 
   static double? _portion(FoodItem item) =>
       item.hasServingSize ? item.servingSizeGrams : null;
@@ -181,7 +186,7 @@ class IngredientList {
       );
     }
     final phrase = _withoutParticles(words, language);
-    final amount = _best(amounts);
+    var amount = _best(amounts);
 
     // A sentence is part of the method, not an ingredient.
     if (phrase.isEmpty ||
@@ -214,6 +219,19 @@ class IngredientList {
           key = null;
         }
       }
+      // Ten cherry tomatoes aren't a kilo.
+      if (key == 'tomato' &&
+          amount != null &&
+          (amount.measure == IngredientMeasure.piece ||
+              amount.measure == IngredientMeasure.none &&
+                  amount.quantity < 25) &&
+          _smallTomato.hasMatch(all)) {
+        amount = IngredientAmount(
+          amount.quantity,
+          IngredientMeasure.weight,
+          15,
+        );
+      }
     }
     return IngredientLine(
       line,
@@ -223,6 +241,12 @@ class IngredientList {
   }
 
   static const _wordsAtMost = 6;
+
+  static final _smallTomato = RegExp(
+    'cherry|cerise|kirsch|kiraz|kers|snoep|cocktail|koktajl|pomodorin|cilieg|'
+    'datterin|pomidork|ceri|cereja|cereza|${BasicFoods.fold('ミニ')}|'
+    '${BasicFoods.fold('プチ')}|小番茄|聖女',
+  );
 
   // Numbers
 
@@ -469,7 +493,8 @@ class IngredientList {
     // Celeriac is "seler", but "seler naciowy" is celery.
     if (_other.any(
       (name) =>
-          says(name) && !_aliases.keys.any((a) => a.contains(name) && says(a)),
+          says(name) &&
+          !_aliases.keys.any((a) => a != name && a.contains(name) && says(a)),
     )) {
       return null;
     }
@@ -568,7 +593,11 @@ class IngredientList {
     }
     (String, String)? longest;
     var longestAt = -1;
-    for (final entry in BasicFoods.titles(language)) {
+    for (final entry in [
+      for (final MapEntry(key: name, value: key) in _aliases.entries)
+        if (name.length > 1 && !_isSpaced(name)) (name, key),
+      ...BasicFoods.titles(language),
+    ]) {
       final at = phrase.lastIndexOf(entry.$1);
       if (at < 0) continue;
       final length = longest?.$1.length ?? 0;
@@ -635,41 +664,30 @@ final _changes = _set(
 final _other = _set(
   'whole chicken,ganzes hähnchen,hele kip,poulet entier,pollo entero,'
   'pollo intero,frango inteiro,cały kurczak,bütün tavuk,'
-  'vanilla,vanille,vanilleschote,vanillestokje,gousse de vanille,vainilla,'
-  'vaniglia,wanilia,wanilii,baunilha,vanilya,'
+  'vanilla,vanille,vainilla,vaniglia,wanilia,wanilii,baunilha,vanilya,'
   'cocoa butter,kakaobutter,manteca de cacao,beurre de cacao,'
   'burro di cacao,cacaoboter,manteiga de cacau,'
   'masala paste,tikka paste,korma paste,kassler,kasseler,haricots blancs,'
   'almond butter,cashew butter,nut butter,mandelmus,amandelpasta,'
   'banana bread,bananenbrot,bananenbrood,pan di spagna,'
-  'desiccated coconut,kokosraspel,kokosraspeln,kokosrasp,gemalen kokos,'
-  'coco râpé,noix de coco râpée,coco rallado,cocco rapè,cocco grattugiato,'
-  'wiórki kokosowe,wiórków kokosowych,coco ralado,'
-  'pork belly,schweinebauch,buikspek,speklap,speklappen,poitrine de porc,'
-  'panceta de cerdo,barriga de porco,'
-  'turkey mince,minced turkey,ground turkey,ground chicken,minced chicken,'
-  'chicken mince,lamb mince,ground lamb,putenhackfleisch,kipgehakt,'
-  'kalkoengehakt,lamsgehakt,'
+  'lamb mince,minced lamb,ground lamb,lammhackfleisch,lamsgehakt,'
   'leche evaporada,latte evaporato,lait concentré,lait évaporé,'
   'kondensmilch,koffiemelk,leite evaporado,'
   'tomates secos,tomate seco,tomate secos,'
-  'pâte feuilletée,pâte brisée,pâte sablée,pâte à pizza,pâte à tarte,'
-  'pasta sfoglia,pasta brisa,pasta brisée,pasta frolla,pasta per pizza,'
-  'pasta filo,pasta fillo,pasta de hojaldre,'
-  'miso,misopaste,misopasta,currypasta,pasta de curry,pasta di curry,'
+  'pâte brisée,pâte sablée,pâte à pizza,pâte à tarte,'
+  'pasta brisa,pasta brisée,pasta frolla,pasta per pizza,'
+  'pasta filo,pasta fillo,'
+  'currypasta,pasta de curry,pasta di curry,'
   'pâte de curry,crème de cassis,'
-  // Half as fat as whipping cream.
-  'single cream,light cream,half and half,cooking cream,kookroom,'
-  'kochsahne,crème légère,nata para cocinar,panna da cucina,'
-  'caixa de creme de leite,caixinha de creme de leite,creme de leite,'
   'kwaśna śmietana,'
   'queijo minas,queijo branco,queijo fresco,queso fresco,queso blanco,'
-  // Celeriac and parsley root, which Polish calls celery and parsley.
-  'seler,selera,seler korzeniowy,pietruszka,korzeń pietruszki,'
+  // Parsley root, which Polish calls parsley.
+  'pietruszka,korzeń pietruszki,'
   'cornmeal,maismehl,maïsmeel,harina de maíz,farine de maïs,'
   'farina di mais,mąka kukurydziana,mąki kukurydzianej,mısır unu,'
   'farinha de mandioca,kuru domates,kuru fasulye,biber salçası,nar ekşisi,'
-  'カレールー,カレールウ,スープの素,糯米粉,在來米粉,米酒,辣椒醬',
+  'カレールー,カレールウ,スープの素,糯米粉,在來米粉,辣椒醬,'
+  '甘酒,酒粕,ごまドレッシング,ごまだれ,油豆腐,豆腐皮,豆腐乳,臭豆腐,凍豆腐,豆乾,豆干',
 );
 
 /// How a word for "dried" begins.
@@ -696,6 +714,7 @@ final _cooked = _set(
 
 const _toTaste = {
   'salt', 'black-pepper', 'spices', 'dried-herbs', 'fresh-herbs', //
+  'vanilla-extract',
 };
 
 /// Names that mean something else in a recipe, or that the list of foods only
@@ -724,7 +743,7 @@ final _aliases = {
         'cocktailtomaten',
     'sunflower-oil':
         'oil,öl,aceite,huile,olio,olie,olej,óleo,oleju,sıvı yağ,油,サラダ油,'
-        'sesame oil,sesamöl,sesamolie,susam yağı,ごま油,香油,麻油',
+        'sesame oil,sesamöl,sesamolie,susam yağı,ごま油,芝麻油,香油,麻油',
     'minced-beef':
         'viande hachée,steak haché,macinato,carne macinata,carne picada,'
         'carne molida,carne moída,mięso mielone,mięsa mielonego,kıyma,'
@@ -743,7 +762,25 @@ final _aliases = {
         'pimentón,garlic powder,onion powder,knoblauchpulver,zwiebelpulver,'
         'knoflookpoeder,uienpoeder,pepper flakes,red pepper flakes,'
         'chilli flakes,chili flakes,chiliflocken,chilivlokken,'
-        'słodkiej papryki,ostrej papryki',
+        'słodkiej papryki,ostrej papryki,'
+        'noix de muscade,noix muscade,muskat,cumin seeds,coriander seeds,'
+        'fennel seeds,mustard seeds,caraway seeds,'
+        // A pod, or a spoon of the ground pods.
+        'vanilla pod,vanilla bean,vanille,vanilleschote,vanillestokje,'
+        'vainilla,vaina de vainilla,vaniglia,bacca di vaniglia,wanilia,'
+        'laska wanilii,baunilha,fava de baunilha,バニラビーンズ,香草莢,'
+        'vanillina,bustina di vanillina',
+    'vanilla-extract': 'vanilla',
+    'dried-herbs':
+        'bay leaves,lorbeerblätter,laurier,laurierblaadjes,laurierblaadje,'
+        'listki laurowe,listków laurowych',
+    'fresh-herbs':
+        'sage,sage leaves,salbei,salbeiblätter,sauge,salvia,salie,szałwia,'
+        'szałwii,basilikumblätter,basilikumblättchen,セージ,鼠尾草',
+    'spirits': 'ラム酒',
+    'black-beans': 'feijão',
+    'tofu': 'tofu',
+    'fruit-yoghurt': 'vanilla yoghurt,vanilla yogurt',
     'cocoa-powder': 'kakao,cacao,cacau,cocoa',
     'dark-chocolate':
         'chocolate chips,chocolate chunks,schokotropfen,schokodrops,'
@@ -761,7 +798,9 @@ final _aliases = {
     'mozzarella': 'mussarela,muçarela',
     'feta': 'schafskäse,schafkäse',
     'cream-cheese': 'fromage frais',
-    'salmon': 'zalmfilet,zalmfilets',
+    'salmon':
+        'zalmfilet,zalmfilets,lachsfilet,lachsfilets,lomo de salmón,'
+        'lomos de salmón',
     'carrots': 'bospeen,bospenen,winterpeen',
     'beef-steak':
         'beef,stewing beef,braising steak,beef chuck,rindfleisch,rindergulasch,'
@@ -781,7 +820,10 @@ final _aliases = {
     'chicken-thigh': 'kipdijfilet,kipdijfilets,雞腿',
     'leek': 'poireau,poireaux',
     'cashews': 'cashew nuts',
-    'sugar': 'sucre vanillé,cassonade,panela',
+    'sugar':
+        'sucre vanillé,cassonade,panela,vanilla sugar,'
+        // A Turkish packet of vanilla is vanilla sugar.
+        'vanilya,paket vanilya',
     'cornflour':
         'fécule de maïs,fécula de maíz,almidón de maíz,maïszetmeel,'
         'skrobia kukurydziana,skrobi kukurydzianej,'
@@ -863,6 +905,11 @@ final Map<String, (IngredientMeasure, double)> _units = {
       'handful,handfuls,handvoll,hand voll,handje,handjes,handvol,poignée,poignées,puñado,puñados,manciata,manciate,garść,garści,punhado,punhados,avuç,把',
     ),
     (IngredientMeasure.weight, 15.0, 'knob,knobs,klontje,klont'),
+    (
+      IngredientMeasure.weight,
+      500.0,
+      'loaf,loaves,laib,laibe,bochenek,bochenki',
+    ),
     (
       IngredientMeasure.weight,
       2.0,
@@ -952,9 +999,18 @@ const _pieces = {
   'fresh-herbs': 1.0,
   'dried-herbs': 0.2,
   'mozzarella': 125.0,
+  // One block, one root, one box.
+  'tofu': 300.0,
+  'celeriac': 500.0,
+  'cooking-cream': 200.0,
+  // Nobody counts it, so "one" is a packet.
+  'desiccated-coconut': 100.0,
   // A cube makes half a litre.
   'stock': 500.0,
 };
+
+/// Foods with a slice for a portion, when the line doesn't say slice.
+const _whole = {'baguette': 250.0};
 
 const _bunches = {
   'fresh-herbs': 30.0, 'spring-onions': 100.0, 'asparagus': 500.0, //
@@ -968,6 +1024,7 @@ const _tins = {
   'black-beans': 240.0, 'baked-beans': 400.0, 'sweetcorn': 285.0,
   'tuna': 110.0, 'tomato-puree': 70.0, 'condensed-milk': 397.0,
   'pineapple': 340.0, 'peach': 480.0, 'sardines': 85.0,
+  'cooking-cream': 300.0,
 };
 
 /// Grams in a millilitre of what isn't poured, and of what is heavier than
@@ -986,6 +1043,9 @@ const _densities = {
   'black-pepper': 0.45, 'baking-powder': 0.8, 'yeast': 0.6, 'spinach': 0.15,
   'cornflakes': 0.13, 'granola': 0.5, 'muesli': 0.4, 'raisins': 0.65,
   'chia-seeds': 0.7, 'sunflower-seeds': 0.6, 'linseed': 0.65, 'whey': 0.4,
+  'miso': 1.2, 'mirin': 1.2, 'maple-syrup': 1.33, 'desiccated-coconut': 0.35,
+  'pine-nuts': 0.57, 'sesame-seeds': 0.6, 'blue-cheese': 0.55,
+  'black-beans-dry': 0.8,
 };
 
 /// Poured, or soft enough to fill the spoon.
@@ -1000,4 +1060,5 @@ const _liquids = {
   'coconut-milk', 'hummus', 'apple-sauce', 'mashed-potato', 'coffee', 'tea',
   'orange-juice', 'apple-juice', 'cola', 'coconut-water', 'beer',
   'red-wine', 'white-wine', 'spirits', 'egg-white', 'egg-yolk',
+  'ricotta', 'mascarpone', 'cooking-cream', 'rice-wine', 'vanilla-extract',
 };

@@ -178,10 +178,78 @@ void main() {
     // Fresh cheese has half the energy, and the list doesn't have it.
     expectFood('100 g queijo minas', 'pt', null);
     // Celeriac and parsley root, against celery and parsley.
-    expectFood('1 seler', 'pl', null);
+    expectFood('1 seler', 'pl', 'celeriac');
     expectFood('2 łodygi selera naciowego', 'pl', 'celery');
     expectFood('1 pietruszka', 'pl', null);
     expectFood('natka pietruszki', 'pl', 'fresh-herbs');
+  });
+
+  test('names that look alike stay apart', () {
+    void expectLines(String language, Map<String, String> lines) {
+      expect(
+        IngredientList.read(lines.keys.join('\n'), language).map(_short),
+        lines.values,
+        reason: language,
+      );
+    }
+
+    expectLines('en', {
+      '1 tbsp sesame seeds': 'sesame-seeds 9',
+      '1 tsp toasted sesame oil': 'sunflower-oil 5',
+      '1 tbsp maple syrup': 'maple-syrup 20',
+      '1 tsp vanilla': 'vanilla-extract 5',
+      '1 vanilla pod, split': 'spices 2',
+      '200 g vanilla yoghurt': 'fruit-yoghurt 200',
+      '100 g vanilla sugar': 'sugar 100',
+      '1 tbsp sherry vinegar': 'vinegar 15',
+      '1 (15 oz) can black beans, rinsed': 'black-beans 425',
+      '200 g dried black beans': 'black-beans-dry 200',
+      '1 lb ground turkey': 'minced-turkey-raw 454',
+      '10 cherry tomatoes': 'tomato 150',
+      '200 g cherry tomatoes': 'tomato 200',
+      '2 tomatoes': 'tomato 200',
+      '1 baguette': 'baguette 250',
+      '4 slices of baguette': 'baguette 240',
+      '1 loaf of bread': 'wholemeal-bread 500',
+      '5 bay leaves': 'dried-herbs 1',
+      // How much a packet or a leg weighs, nobody can tell.
+      '1 sheet puff pastry': 'puff-pastry ?',
+      '1 leg of lamb': 'lamb-raw ?',
+    });
+    expectLines('pt', {
+      '500 g de feijão preto': 'black-beans-dry 500',
+      '1 lata de feijão preto': 'black-beans 240',
+      '1 pacote de coco ralado': 'desiccated-coconut 100',
+    });
+    // A branch of thyme is a sprig, a branch of celery a stalk.
+    expectLines('fr', {
+      '2 branches de céleri': 'celery 80',
+      '2 branches de thym': 'fresh-herbs 4',
+      '1/2 céleri-rave': 'celeriac 250',
+      '1 gousse de vanille': 'spices 2',
+    });
+    expectLines('pl', {
+      '200 g ciasta francuskiego': 'puff-pastry 200',
+      '100 g sera pleśniowego': 'blue-cheese 100',
+    });
+    expectLines('ja', {
+      '木綿豆腐 1丁': 'tofu 300',
+      '白ごま 大さじ1': 'sesame-seeds 9',
+      'ごま油 大さじ1': 'sunflower-oil 14',
+      '味噌 大さじ2': 'miso 36',
+      'ミニトマト 10個': 'tomato 150',
+      'みりん 大さじ1': 'mirin 18',
+      'バニラエッセンス 少々': 'vanilla-extract 1',
+      // Black soybeans, and a dressing: not in the list.
+      '黒豆 200g': '-',
+      'ごまドレッシング 大さじ1': '-',
+    });
+    expectLines('zh', {
+      '板豆腐 1塊': 'tofu 300',
+      '油豆腐 5塊': '-',
+      '白芝麻 1小匙': 'sesame-seeds 3',
+      '芝麻油 1小匙': 'sunflower-oil 5',
+    });
   });
 
   test('skips bullets, numbers and headings', () {
@@ -210,30 +278,30 @@ For the dough:
 
   test('keeps a line it does not know, without a food', () {
     final lines = IngredientList.read(
-      '200 g flour\n1 tsp vanilla extract\n1 tsp vanilla extract\n'
-          '250 g mascarpone\nMix everything well.',
+      '200 g flour\n1 tsp fish sauce\n1 tsp fish sauce\n'
+          '250 g burrata\nMix everything well.',
       'en',
     );
     expect(lines.map(_short), ['flour 200', '-', '-', '-', '-']);
-    expect(lines[1].text, '1 tsp vanilla extract');
+    expect(lines[1].text, '1 tsp fish sauce');
   });
 
   test('a food chosen later gets the amount of the line', () {
-    const mascarpone = FoodItem(
+    const burrata = FoodItem(
       id: 'own-1',
-      name: 'Mascarpone',
-      caloriesPer100: 400,
-      proteinPer100: 4,
-      carbsPer100: 4,
-      fatPer100: 41,
+      name: 'Burrata',
+      caloriesPer100: 260,
+      proteinPer100: 11,
+      carbsPer100: 1,
+      fatPer100: 24,
     );
     final [weighed, spoons, tub] = IngredientList.read(
-      '250 g mascarpone\n2 tbsp mascarpone\nmascarpone',
+      '250 g burrata\n2 tbsp burrata\nburrata',
       'en',
     );
-    expect(weighed.gramsOf(mascarpone), 250);
-    expect(spoons.gramsOf(mascarpone), 30);
-    expect(tub.gramsOf(mascarpone), isNull);
+    expect(weighed.gramsOf(burrata), 250);
+    expect(spoons.gramsOf(burrata), 30);
+    expect(tub.gramsOf(burrata), isNull);
   });
 
   test('the foods somebody made go first', () {

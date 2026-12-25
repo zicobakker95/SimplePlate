@@ -411,7 +411,7 @@
   "targetWeightKeep": "Bu kiloyu koru",
   "targetWeightNew": "Yeni hedef",
   "adaptiveGoal": "Uyarlanan hedef",
-  "adaptiveGoalSub": "Öğünlerinden ve tartılarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.",
+  "adaptiveGoalSub": "Öğünlerinden ve kilo kayıtlarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.",
   "adaptiveMeals": "Tüm öğünlerin girildiği gün: {count}/{needed}",
   "adaptiveWeighIns": "Tartılma: {count}/{needed}",
   "adaptiveMeasuring": "Tüm öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.",

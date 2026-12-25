@@ -1421,7 +1421,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adaptiveGoalSub =>
-      'Öğünlerinden ve tartılarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.';
+      'Öğünlerinden ve kilo kayıtlarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.';
 
   @override
   String adaptiveMeals(int count, int needed) {
