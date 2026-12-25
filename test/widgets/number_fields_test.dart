@@ -391,7 +391,7 @@ void main() {
         ),
         locale: const Locale('de'),
       );
-      expect(find.text('P 12,3g  C 30,0g  F 0,5g'), findsOneWidget);
+      expect(find.text('E 12,3g  K 30,0g  F 0,5g'), findsOneWidget);
       expect(find.text('7,7'), findsOneWidget);
       expect(find.text('240'), findsOneWidget);
     });

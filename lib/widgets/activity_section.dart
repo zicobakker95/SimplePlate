@@ -128,7 +128,7 @@ class _ActivityTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                WholeWords(
                   entry.name,
                   style: PtText.small(color: p.text, weight: FontWeight.w600),
                 ),

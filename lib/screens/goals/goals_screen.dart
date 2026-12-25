@@ -485,15 +485,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           runSpacing: 6,
                           children: [
                             PtTag(
-                              label: 'P ${pending.proteinGrams}g',
+                              label: '${l10n.macroProteinLetter} ${pending.proteinGrams}g',
                               color: p.proteinInk,
                             ),
                             PtTag(
-                              label: 'C ${pending.carbsGrams}g',
+                              label: '${l10n.macroCarbsLetter} ${pending.carbsGrams}g',
                               color: p.carbsInk,
                             ),
                             PtTag(
-                              label: 'F ${pending.fatGrams}g',
+                              label: '${l10n.macroFatLetter} ${pending.fatGrams}g',
                               color: p.fatInk,
                             ),
                           ],

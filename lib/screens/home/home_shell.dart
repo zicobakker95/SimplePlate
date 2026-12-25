@@ -295,10 +295,8 @@ class _NavButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              OneLine(
                 item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: PtText.tiny(
                   color: color,
                   weight: selected ? FontWeight.w700 : FontWeight.w500,

@@ -383,10 +383,8 @@ class _Header extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                WholeWords(
                   '$greeting · $date',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
                   style: PtText.small(color: p.textMuted),
                 ),
                 const SizedBox(height: 2),
@@ -649,10 +647,8 @@ class _MacroBowl extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          OneLine(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: PtText.small(color: ink, weight: FontWeight.w700),
           ),
           Text('/ ${goal}g', style: PtText.tiny(color: p.textMuted)),
