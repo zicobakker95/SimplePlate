@@ -235,6 +235,14 @@ class IngredientList {
       if (key == 'black-pepper' && counted && _onePepper.contains(phrase)) {
         key = 'bell-pepper';
       }
+      // The leaves of a lime are a spice.
+      if (key == 'lemon' && _leafOf.hasMatch(all)) key = null;
+      // A packet of vanilla sugar is a small one, one of sugar can be a kilo.
+      if (key == 'sugar' &&
+          amount?.measure == IngredientMeasure.packet &&
+          !_vanilla.hasMatch(all)) {
+        amount = null;
+      }
       // Lasagne that goes into a recipe is the sheets, not a plate of it.
       if (key == 'lasagne' &&
           (amount?.measure == IngredientMeasure.leaf ||
@@ -243,7 +251,11 @@ class IngredientList {
       }
       final fat = _fat.firstMatch(line);
       if (fat != null) {
-        final percent = int.parse(fat[1]!);
+        final percent = int.parse(fat[1] ?? fat[2]!);
+        if (key == 'whole-milk' && percent < 3) {
+          key = percent == 0 ? 'skimmed-milk' : 'semi-skimmed-milk';
+        }
+        if (key == 'milk-chocolate' && percent >= 50) key = 'dark-chocolate';
         if (key == 'whipping-cream' && percent < 25) key = 'cooking-cream';
         if (key == 'sour-cream' && percent >= 30) key = 'whipping-cream';
       }
@@ -251,12 +263,13 @@ class IngredientList {
         // Dried tomatoes have ten times the energy of fresh ones.
         if (key == 'fresh-herbs') {
           key = 'dried-herbs';
-        } else if (BasicFoods.byKey(key!, language)!.caloriesPer100 < 160) {
+        } else if (key != null &&
+            BasicFoods.byKey(key, language)!.caloriesPer100 < 160) {
           key = null;
         }
       }
       // Ten cherry tomatoes aren't a kilo.
-      if (counted) {
+      if (counted && key != null) {
         for (final (food, name, grams) in _kinds) {
           if (key == food && name.hasMatch(all)) {
             amount = IngredientAmount(
@@ -265,6 +278,12 @@ class IngredientList {
               grams,
             );
           }
+        }
+        // Nobody knows how much a whole chicken or a loaf weighs.
+        if (amount!.measure == IngredientMeasure.none &&
+                _boughtWhole.contains(key) ||
+            key.startsWith('chicken-breast') && !_oneBreast.hasMatch(all)) {
+          amount = null;
         }
       }
     }
@@ -277,8 +296,8 @@ class IngredientList {
 
   static const _wordsAtMost = 6;
 
-  /// "Cream, 18%".
-  static final _fat = RegExp(r'(\d{1,2})(?:[.,]\d+)?\s*[%％]');
+  /// "Cream, 18%", and "%18" in Turkish.
+  static final _fat = RegExp(r'(\d{1,2})(?:[.,]\d+)?\s*[%％]|[%％]\s?(\d{1,2})');
 
   static final _jar = RegExp(r' (glas|glaser|glazen|pot|potten) ');
 
@@ -291,7 +310,7 @@ class IngredientList {
 
   /// Tuna in olive oil is tuna.
   static final _packedIn = RegExp(
-    r'(?<=\S) (in|en|em|w|al|a l) (\w+ ){0,2}(oil|brine|water|juice|ol|olivenol|'
+    r'(?<=\S) (in|en|em|op|w|al|a l) (\w+ ){0,2}(oil|brine|water|juice|ol|olivenol|'
     'sonnenblumenol|wasser|saft|olie|olijfolie|zonnebloemolie|sap|aceite|agua|'
     'escabeche|natural|naturel|naturale|huile|eau|jus|oleo|azeite|salmoura|'
     r'oleju|wodzie|zalewie|olio|acqua|salamoia)\b.*$',
@@ -412,6 +431,10 @@ class IngredientList {
       final more = double.tryParse(m[3]!) ?? 0.5;
       return '${_short(double.parse(m[1]!) + more)}${m[2]}';
     });
+    t = t.replaceFirstMapped(
+      _pair,
+      (m) => '${_short((double.tryParse(m[1] ?? '') ?? 1) * 2)} ',
+    );
     return t.replaceFirstMapped(
       _dozen,
       (m) => '${_short((double.tryParse(m[1] ?? '') ?? 1) * 12)} ',
@@ -465,7 +488,7 @@ class IngredientList {
   static const _spacedNumbers = {'fr', 'pl', 'es', 'pt'};
   static final _aLittle = RegExp(
     r"^(?:(?:an?|une?|ein|een|una?|uma?)\s+)?(?:little|bit|few|some|wenig|"
-    r'bisschen|einige|beetje|enkele|wat|peu|quelques|poco|poquito|algunas|'
+    r'bisschen|einige|paar|beetje|enkele|wat|peu|quelques|poco|poquito|algunas|'
     r"algunos|po['’]|alcune|alcuni|trochę|odrobina|kilka|pouco|pouquinho|"
     r"algumas|biraz|birkaç)(?!\p{L})\s*(?:(?:of|van|de|di)\s+|d['’])?(?=\S)",
     unicode: true,
@@ -513,8 +536,14 @@ class IngredientList {
     caseSensitive: false,
   );
   static final _dozen = RegExp(
-    r'^(?:(\d+(?:\.\d+)?)\s+)?(?:dozen|dutzend|dozijn|docenas?|douzaines?|'
-    r"dozzin[ae]|tuziny?|dúzias?|düzine)(?:\s+(?:of|de|di)(?!\p{L})|\s+d['’])?\s+",
+    r'^(?:(\d+(?:\.\d+)?)\s+)?(?:an?\s+)?(?:dozen|dutzend|dozijn|docenas?|douzaines?|'
+    r"dozzin[ae]|tuzin\p{L}*|dúzias?|düzine)(?:\s+(?:of|de|di)(?!\p{L})|\s+d['’])?\s+",
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _pair = RegExp(
+    r'^(?:(\d+(?:\.\d+)?)\s+)?(?:couple|pairs?|paires?|par|pares|paio|paia)(?!\p{L})'
+    r"(?:\s+(?:of|de|di)(?!\p{L})|\s+d['’])?\s*(?=\p{L})",
     unicode: true,
     caseSensitive: false,
   );
@@ -664,13 +693,14 @@ class IngredientList {
   /// "4 fillets of 150 g each".
   static final _eachBefore = RegExp(
     '^[每各]|${BasicFoods.fold('あたり')}\$|'
-    r'(^| )(a|je|jeweils|each|of|po|da|van|de|di|biri)'
+    r'(^| )(a|je|jeweils|each|of|po|da|van|de|di|biri|elk|elke|chaque|chacun|'
+    r'chacune|kazdy|kazda|kazde|tanesi|cada|cada un[oa])'
     r'( (about|approx|ca|circa|etwa|ungefahr|ongeveer|environ|unos|unas|ok))?$',
   );
   static final _po = RegExp(r'(^| )po( ok)?$');
   static final _eachAfter = RegExp(
-    r'^(each|apiece|je|jeweils|pro stuck|per stuk|chacun|chacune|cada|'
-    r'ciascun[oa]|l un[oa])\b',
+    r'^(each|apiece|je|jeweils|pro stuck|per stuk|elk|chacun|chacune|chaque|'
+    r'cada|c u|cad|cadaun[oa]|ciascun[oa]|l un[oa]|kazdy|kazda)\b',
   );
 
   /// The measure [text] begins with and what comes after it. There may be a
@@ -776,10 +806,21 @@ class IngredientList {
     return words.join(' ');
   }
 
+  /// Chilli paste isn't pasta, whatever it is called.
+  static final _paste = RegExp(
+    r'^(?!.*(miso|tomato|tahini|sesame) paste).*(^| )paste( |$)|'
+    r'(^| )dried .*paste|'
+    r'\w(?<!spelt|linzen|oven|soep|tarwe|meergranen)pasta$|'
+    r'^(pasta|pate) (de|di|d) (?!trigo|semola|grano|huevo|farro)|'
+    r'^past[ay] (chil|curry|harissa|z )',
+  );
+
   /// The food [phrase] is about.
   static String? _keyFor(String phrase, String language) {
     final alias = _aliases[phrase];
     if (alias != null) return alias;
+    // But a tuna steak is tuna.
+    if (_justSteak.contains(phrase)) return 'beef-steak';
     if (_other.contains(phrase)) return null;
     if (!_isSpaced(phrase)) return _keyInSigns(phrase, language);
 
@@ -797,6 +838,7 @@ class IngredientList {
     }
 
     // "Lait" is the first milk on the list.
+    if (_paste.hasMatch(phrase)) return null;
     if (headFirst && !_changes.contains(phrase)) {
       for (final (title, key) in BasicFoods.titles(language)) {
         if (title.startsWith('$phrase ')) return key;
@@ -1181,7 +1223,8 @@ final _aliases = {
     'pumpkin':
         'bal kabağı,balkabağı,squash,butternut,butternut squash,butternut kürbis',
     'rice': 'もち米,糯米',
-    'butter': 'beurre fondu,beurre mou,beurre pommade',
+    'butter':
+        'beurre fondu,beurre mou,beurre pommade,beurre demi sel,beurre salé',
     'goats-cheese': 'goat cheese,goats cheese,ziegenfrischkäse,geitenkaas',
     'parmesan':
         'pecorino,pecorino romano,grana padano,pecorino cheese,parmezaan,'
@@ -1209,7 +1252,11 @@ final _aliases = {
         'オイルサーディン,沙丁魚,沙丁魚罐頭',
     'carrots': 'bospeen,bospenen,winterpeen',
     'beef-steak':
-        'beef,stewing beef,braising steak,beef chuck,rindfleisch,rindergulasch,'
+        'beef,stewing beef,braising steak,beef chuck,sirloin steak,'
+        'sirloin steaks,ribeye steak,ribeye steaks,rib eye steaks,rump steak,'
+        'rump steaks,flank steak,skirt steak,rumpsteak,rumpsteaks,hüftsteak,'
+        'hüftsteaks,rindersteaks,biefstukken,entrecôte,entrecôtes,entrecot,'
+        'rindfleisch,rindergulasch,'
         'gulaschfleisch,rundvlees,runderlappen,sucadelappen,bœuf,ternera,'
         'manzo,wołowina,wołowiny,carne bovina,dana eti,kuşbaşı et,牛肉,'
         '牛こま切れ肉',
@@ -1227,13 +1274,22 @@ final _aliases = {
         'lait concentré sucré,latte condensato,sweetened condensed milk',
     'cabbage': 'cabbage,chou,chou blanc,lahana',
     'pork-chop': '豚ロース,豚こま切れ肉',
-    'chicken-thigh': 'kipdijfilet,kipdijfilets,雞腿',
+    'chicken-thigh':
+        'chicken leg,chicken legs,chicken drumstick,chicken drumsticks,'
+        'hähnchenkeule,hähnchenkeulen,hühnerkeule,hühnerkeulen,'
+        'hühnerschenkel,hähnchenunterschenkel,hähnchenunterkeulen,'
+        'kipdijfilet,kipdijfilets,kippenbout,kippenbouten,kippenpoot,'
+        'kippenpoten,kipdrumstick,kipdrumsticks,drumsticks,'
+        'pilon de poulet,pilons de poulet,hauts de cuisse de poulet,'
+        'contramuslo de pollo,contramuslos de pollo,jamoncitos de pollo,'
+        'fusi di pollo,fuselli di pollo,pałki z kurczaka,pałek z kurczaka,'
+        'podudzia z kurczaka,coxas de frango,tavuk baget,tavuk bageti,雞腿',
     'leek': 'poireau,poireaux',
     'cashews': 'cashew nuts',
     'sugar':
         'sucre vanillé,cassonade,panela,vanilla sugar,'
         // A Turkish packet of vanilla is vanilla sugar.
-        'vanilya,paket vanilya',
+        'vanilya,paket vanilya,バニラシュガー,香草糖',
     'cornflour':
         'cornstarch,corn starch,fécule de maïs,fécula de maíz,almidón de maíz,maïszetmeel,'
         'skrobia kukurydziana,skrobi kukurydzianej,'
@@ -1263,7 +1319,18 @@ final _aliases = {
         'levure fraîche,levure de boulanger,levure boulangère,'
         'levure fraîche de boulanger',
     'smoked-salmon': 'wędzony łosoś,wędzonego łososia,łososia wędzonego',
-    'tomato-puree': 'tomate concentrado,tomate concentrada',
+    'tomato-puree':
+        'tomate concentrado,tomate concentrada,pasta de tomate,tomatenpaste,'
+        'tomatenpasta',
+    'tahini': 'tahini paste,pasta tahini,pasty tahini,tahinpaste,tahinpasta',
+    'whole-milk': 'full fat milk',
+    'semi-skimmed-milk':
+        'low fat milk,lowfat milk,teilentrahmte milch,leite meio gordo,'
+        'az yağlı süt',
+    'skimmed-milk':
+        'skim milk,fat free milk,nonfat milk,non fat milk,entrahmte milch,'
+        'latte magro,leite magro,mleko chude,mleka chudego',
+    'egg-white': 'yumurta akı,yumurtanın akı,yumurta akları',
     'spring-onions': 'bosuitje,bosuitjes',
     'baking-powder': 'levure,levadura en polvo,lievito in polvere',
     'sour-cream': 'śmietana,śmietany,smetana,schmand',
@@ -1485,6 +1552,17 @@ final _kinds = [
           'エシャロット|紅蔥頭',
       25.0,
     ),
+    (
+      'potatoes',
+      'baby|new potato|grenaille|drilling|krieltje|novelle|bolinha',
+      40.0,
+    ),
+    (
+      'chicken-thigh-raw',
+      'drumstick|unterschenkel|unterkeule|pilon|fusi |fuselli|pałk|pałek|'
+          'podudzi|jamoncito|baget',
+      70.0,
+    ),
     ('spring-onions', '長ねぎ|白ねぎ| ねぎ', 100.0),
     ('bell-pepper', 'ピーマン', 35.0),
     ('aubergine', 'なす', 80.0),
@@ -1503,6 +1581,32 @@ String _foldedName(String name) =>
 
 /// Peppers without a colour, which the list would take for ground pepper.
 const _onePepper = {'pepper', 'peppers'};
+
+const _justSteak = {'steak', 'steaks'};
+
+final _leafOf = RegExp(
+  ' leaf| leaves|blatt|blätter|blaadje|bladeren|feuille|hoja|foglia|foglie|'
+          'liść|liści|folha|yaprak|葉'
+      .split('|')
+      .map(_foldedName)
+      .join('|'),
+);
+
+final _vanilla = RegExp(
+  'vanil|vaini|vanig|wanil|baunil|バニラ|香草'.split('|').map(_foldedName).join('|'),
+);
+
+/// Foods with a slice for a portion, of which "1" is a whole one.
+const _boughtWhole = {'wholemeal-bread', 'rye-bread', 'ham', 'watermelon'};
+
+/// Chicken is the breast, but "1 chicken" is a whole one.
+final _oneBreast = RegExp(
+  'breast|filet|fillet|brust|brüste|schnitzel|borst|pechuga|blanc|escalope|'
+          'petto|petti|pierś|piersi|peito|göğs|göğüs|bonfile|むね|胸|ささみ'
+      .split('|')
+      .map(_foldedName)
+      .join('|'),
+);
 
 /// Cooked in a jar, and dry in a bag.
 const _pulses = {

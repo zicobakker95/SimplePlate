@@ -458,6 +458,211 @@ void main() {
     _expectLines('fr', {'8 feuilles de lasagne': 'pasta-dry 160'});
   });
 
+  test('a whole chicken, a loaf and a melon ask how much they weigh', () {
+    _expectLines('en', {
+      '1 rotisserie chicken, shredded': 'chicken-breast-raw ?',
+      '2 chicken breasts': 'chicken-breast-raw 300',
+      '2 chicken legs': 'chicken-thigh-raw 240',
+      '4 chicken drumsticks': 'chicken-thigh-raw 280',
+      '500 g chicken': 'chicken-breast-raw 500',
+      '1 watermelon': 'watermelon ?',
+      '2 slices of bread': 'wholemeal-bread 70',
+      '2 slices of ham': 'ham 50',
+    });
+    _expectLines('de', {
+      '1 Hähnchen': 'chicken-breast-raw ?',
+      '1 Hähnchen (ca. 1,2 kg)': 'chicken-breast-raw 1200',
+      '2 Hähnchenbrustfilets': 'chicken-breast-raw 300',
+      '4 Hähnchenkeulen': 'chicken-thigh-raw 480',
+      '1 Brot': 'wholemeal-bread ?',
+      '2 Scheiben Brot': 'wholemeal-bread 70',
+    });
+    _expectLines('fr', {
+      '1 poulet fermier': 'chicken-breast-raw ?',
+      '2 escalopes de poulet': 'chicken-breast-raw 300',
+      '1 pain': 'wholemeal-bread ?',
+    });
+    _expectLines('es', {
+      '1 pollo troceado': 'chicken-breast-raw ?',
+      '2 pechugas de pollo': 'chicken-breast-raw 300',
+    });
+    _expectLines('it', {
+      '1 pollo': 'chicken-breast-raw ?',
+      '2 petti di pollo': 'chicken-breast-raw 300',
+    });
+    _expectLines('nl', {
+      '1 kip': 'chicken-breast-raw ?',
+      '2 kipfilets': 'chicken-breast-raw 300',
+      '4 kippenbouten': 'chicken-thigh-raw 480',
+    });
+    _expectLines('pl', {
+      '1 kurczak': 'chicken-breast-raw ?',
+      '2 piersi z kurczaka': 'chicken-breast-raw 300',
+      '4 pałki z kurczaka': 'chicken-thigh-raw 280',
+    });
+    _expectLines('pt', {
+      '1 frango': 'chicken-breast-raw ?',
+      '2 peitos de frango': 'chicken-breast-raw 300',
+      '4 coxas de frango': 'chicken-thigh-raw 480',
+    });
+    _expectLines('tr', {
+      '1 adet tavuk': 'chicken-breast-raw ?',
+      '2 adet tavuk göğsü': 'chicken-breast-raw 300',
+      '4 tavuk baget': 'chicken-thigh-raw 280',
+    });
+    _expectLines('ja', {
+      '鶏むね肉 1枚': 'chicken-breast-raw 150',
+      'ハム 4枚': 'ham 100',
+    });
+    _expectLines('zh', {'雞胸肉 1片': 'chicken-breast-raw 150'});
+  });
+
+  test('a steak is beef, until it says something else', () {
+    _expectLines('en', {
+      '1 steak': 'beef-steak-raw 180',
+      '2 sirloin steaks': 'beef-steak-raw 360',
+      '2 tuna steaks': 'tuna 200',
+      '2 salmon steaks': 'salmon 250',
+    });
+    _expectLines('de', {'2 Rumpsteaks': 'beef-steak-raw 360'});
+    _expectLines('fr', {
+      '2 steaks': 'beef-steak-raw 360',
+      '2 steaks hachés': 'minced-beef-raw 250',
+    });
+    _expectLines('nl', {'2 biefstukken': 'beef-steak-raw 360'});
+  });
+
+  test('new potatoes are small', () {
+    _expectLines('en', {
+      '12 new potatoes': 'potatoes 480',
+      '3 potatoes': 'potatoes 360',
+      '500 g baby potatoes': 'potatoes 500',
+    });
+    _expectLines('fr', {'12 pommes de terre grenaille': 'potatoes 480'});
+  });
+
+  test('the leaves of a lime are no lemon', () {
+    _expectLines('en', {
+      '4 kaffir lime leaves': '-',
+      '3 dried lime leaves': '-',
+      '2 limes': 'lemon 120',
+    });
+    _expectLines('es', {'2 hojas de lima': '-'});
+    _expectLines('fr', {'4 feuilles de citron vert': '-'});
+    _expectLines('pl', {'4 liście limonki': '-'});
+    _expectLines('ja', {'ライムの葉 4枚': '-'});
+  });
+
+  test('a packet of sugar can be a kilo, one of vanilla sugar is small', () {
+    _expectLines('en', {
+      '1 bag of sugar': 'sugar ?',
+      '2 sachets vanilla sugar': 'sugar 16',
+    });
+    _expectLines('de', {
+      '1 Packung Zucker': 'sugar ?',
+      '1 Päckchen Vanillezucker': 'sugar 8',
+    });
+    _expectLines('nl', {
+      '1 pak suiker': 'sugar ?',
+      '1 zakje vanillesuiker': 'sugar 8',
+    });
+    _expectLines('pl', {'1 opakowanie cukru waniliowego': 'sugar 8'});
+    _expectLines('tr', {
+      '1 paket şeker': 'sugar ?',
+      '1 paket vanilya': 'sugar 8',
+    });
+  });
+
+  test('125 g each is for every one of them', () {
+    _expectLines('nl', {
+      '4 zalmfilets (elk 125 g)': 'salmon 500',
+      '4 zalmfilets van elk 125 g': 'salmon 500',
+    });
+    _expectLines('it', {'4 filetti di salmone, 125 g cad.': 'salmon 500'});
+    _expectLines('pl', {'4 filety z łososia, każdy ok. 125 g': 'salmon 500'});
+    _expectLines('tr', {'4 somon fileto, tanesi 125 g': 'salmon 500'});
+    _expectLines('fr', {'2 pavés de saumon, 125 g chaque': 'salmon 250'});
+    _expectLines('es', {'4 filetes de salmón, 125 g c/u': 'salmon 500'});
+  });
+
+  test('a paste is not pasta', () {
+    _expectLines('en', {
+      '1 tbsp chilli paste': '-',
+      '2 tbsp harissa paste': '-',
+      '2 tbsp tahini paste': 'tahini 32',
+      '2 tbsp white miso paste': 'miso 36',
+      '1 tbsp tomato paste': 'tomato-puree 15',
+    });
+    _expectLines('it', {
+      '1 cucchiaio di pasta di acciughe': '-',
+      '350 g di pasta di semola': 'pasta-dry 350',
+    });
+    _expectLines('nl', {
+      '1 el knoflookpasta': '-',
+      '300 g speltpasta': 'pasta-dry 300',
+      '300 g pasta': 'pasta-dry 300',
+    });
+    _expectLines('fr', {
+      '1 c. à soupe de pâte de piment': '-',
+      '200 g de pâtes': 'pasta-dry 200',
+    });
+  });
+
+  test('a dozen, half of one, and a pair', () {
+    _expectLines('en', {
+      'half a dozen eggs': 'boiled-egg 330',
+      'a dozen eggs': 'boiled-egg 660',
+      'a couple of eggs': 'boiled-egg 110',
+      '2 pears': 'pear 320',
+    });
+    _expectLines('es', {'un par de huevos': 'boiled-egg 110'});
+    _expectLines('it', {'un paio di uova': 'boiled-egg 110'});
+    _expectLines('fr', {"une paire d'œufs": 'boiled-egg 110'});
+    _expectLines('pt', {'um par de ovos': 'boiled-egg 110'});
+    // "A few".
+    _expectLines('de', {'ein paar Eier': 'boiled-egg ?'});
+    _expectLines('nl', {'een paar eieren': 'boiled-egg ?'});
+    _expectLines('pl', {
+      'parę jajek': 'boiled-egg ?',
+      'pół tuzina jajek': 'boiled-egg 330',
+    });
+  });
+
+  test('milk with little fat, and egg white in Turkish', () {
+    _expectLines('en', {
+      '200 ml 2% milk': 'semi-skimmed-milk 200',
+      '250 ml low-fat milk': 'semi-skimmed-milk 250',
+      '250 ml skim milk': 'skimmed-milk 250',
+      '200 ml milk (3.5% fat)': 'whole-milk 200',
+      '100 g chocolate (70%)': 'dark-chocolate 100',
+    });
+    _expectLines('de', {
+      '200 ml Milch (1,5 % Fett)': 'semi-skimmed-milk 200',
+      '200 ml Milch (0,3 %)': 'skimmed-milk 200',
+    });
+    _expectLines('pl', {
+      '200 ml mleka 1,5%': 'semi-skimmed-milk 200',
+      '200 ml mleka 0,5%': 'skimmed-milk 200',
+      '200 ml mleka 3,2%': 'whole-milk 200',
+    });
+    _expectLines('pt', {
+      '200 ml de leite magro': 'skimmed-milk 200',
+      '200 ml de leite meio-gordo': 'semi-skimmed-milk 200',
+    });
+    _expectLines('tr', {
+      '200 ml süt (%1,5 yağlı)': 'semi-skimmed-milk 200',
+      '2 yumurta akı': 'egg-white 66',
+    });
+  });
+
+  test('salted butter, and tuna in water', () {
+    _expectLines('fr', {'50 g de beurre demi-sel': 'butter 50'});
+    _expectLines('nl', {
+      '1 blikje tonijn op water': 'tuna 110',
+      '1 blikje tonijn op olijfolie': 'tuna 110',
+    });
+  });
+
   test('fish without a name is white, and squid is no fish', () {
     _expectLines('en', {
       '500 g fish': 'cod 500',
