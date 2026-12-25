@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../ui/kit.dart';
 
 /// The strip at the top of the window that only moves it: the window buttons
@@ -9,8 +10,59 @@ const kMacTitleBar = 28.0;
 /// Below this a pane has one column less, or smaller margins.
 const kMacNarrowPane = 800.0;
 
+/// From this width a pane has three columns.
+const kMacThreeColumns = 1180.0;
+
 /// The space around the content of a pane.
 double macGutter(double paneWidth) => paneWidth < kMacNarrowPane ? 20 : 28;
+
+/// A section of the window: its title and below it columns that scroll on
+/// their own, in the middle of the pane. The scroll bars and the shadows stand
+/// in the [gap] between them.
+class MacPane extends StatelessWidget {
+  const MacPane({
+    super.key,
+    required this.width,
+    required this.gap,
+    required this.title,
+    required this.children,
+  });
+
+  /// The width of the content, without the margins.
+  final double width;
+  final double gap;
+  final Widget title;
+
+  /// [ScrollColumn]s with half of [gap] as their gutter.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: SizedBox(
+      width: width + gap,
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              gap / 2,
+              kMacTitleBar + 4,
+              gap / 2,
+              14,
+            ),
+            child: title,
+          ),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 /// Tells the cards inside how much room they have. Shared with the phone,
 /// they go by the size of the screen, and here that is a column.
@@ -95,13 +147,22 @@ class _ScrollColumnState extends State<ScrollColumn> {
 
 /// The heading of a section of the app.
 class MacPaneTitle extends StatelessWidget {
-  const MacPaneTitle(this.title, {super.key, this.over, this.trailing});
+  const MacPaneTitle(
+    this.title, {
+    super.key,
+    this.over,
+    this.trailing,
+    this.onBack,
+  });
 
   final String title;
 
   /// The small line above it.
   final String? over;
   final Widget? trailing;
+
+  /// A page inside a section goes back to it.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +171,14 @@ class MacPaneTitle extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 42),
       child: Row(
         children: [
+          if (onBack != null) ...[
+            PtIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l10n.macBack,
+              onPressed: onBack,
+            ),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,

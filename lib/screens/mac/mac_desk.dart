@@ -29,8 +29,25 @@ class MacDesk extends ChangeNotifier {
   MacSection get section => _section;
 
   void open(MacSection section) {
-    if (section == _section) return;
+    // The section itself, not the page that is open in it.
+    if (section == MacSection.history) _reportOpen = false;
     _section = section;
+    notifyListeners();
+  }
+
+  bool _reportOpen = false;
+
+  /// Whether History shows the report instead of the days.
+  bool get reportOpen => _reportOpen;
+
+  void openReport() {
+    _reportOpen = true;
+    notifyListeners();
+  }
+
+  void closeReport() {
+    if (!_reportOpen) return;
+    _reportOpen = false;
     notifyListeners();
   }
 

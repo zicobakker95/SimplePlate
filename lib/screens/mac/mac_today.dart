@@ -22,19 +22,15 @@ import 'mac_desk.dart';
 import 'mac_meals.dart';
 import 'mac_pane.dart';
 
-/// From this width the day, what it adds up to and the food list stand side
-/// by side; in a narrower one the list takes the place of the totals while
-/// food is being added.
-const _threeColumnsFrom = 1180.0;
-
 /// How the width of the pane is divided. The food list is only a column of
-/// its own when there are three.
+/// its own when there are three; in a narrower window it takes the place of
+/// the totals while food is being added.
 class _Columns {
   const _Columns._(this.gap, this.meals, this.day, this.food);
 
   factory _Columns.of(double width) {
     final room = width - 2 * macGutter(width);
-    if (width >= _threeColumnsFrom) {
+    if (width >= kMacThreeColumns) {
       // Beyond this the lines only get longer, not better.
       final total = room.clamp(0.0, 1500.0);
       const gap = 24.0;
@@ -87,61 +83,38 @@ class _MacTodayState extends State<MacToday> with DiaryWatch {
         final bleed = columns.gap / 2;
         return Stack(
           children: [
-            Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: columns.total + 2 * bleed,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        bleed,
-                        kMacTitleBar + 4,
-                        bleed,
-                        14,
-                      ),
-                      child: _DayHeader(
-                        desk: desk,
-                        store: store,
-                        onCopyYesterday: copyYesterday,
-                        onCopyToToday: () => _copy(desk.entries),
-                      ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ScrollColumn(
-                            key: ValueKey(desk.shownDay),
-                            width: columns.meals,
-                            gutter: bleed,
-                            children: _meals(desk, store),
-                          ),
-                          if (columns.food == null)
-                            _SharedColumn(
-                              desk: desk,
-                              width: columns.day,
-                              gutter: bleed,
-                              summary: _summary(desk, store),
-                            )
-                          else ...[
-                            ScrollColumn(
-                              width: columns.day,
-                              gutter: bleed,
-                              children: _summary(desk, store),
-                            ),
-                            _FoodColumn(
-                              desk: desk,
-                              width: columns.food!,
-                              gutter: bleed,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+            MacPane(
+              width: columns.total,
+              gap: columns.gap,
+              title: _DayHeader(
+                desk: desk,
+                store: store,
+                onCopyYesterday: copyYesterday,
+                onCopyToToday: () => _copy(desk.entries),
               ),
+              children: [
+                ScrollColumn(
+                  key: ValueKey(desk.shownDay),
+                  width: columns.meals,
+                  gutter: bleed,
+                  children: _meals(desk, store),
+                ),
+                if (columns.food == null)
+                  _SharedColumn(
+                    desk: desk,
+                    width: columns.day,
+                    gutter: bleed,
+                    summary: _summary(desk, store),
+                  )
+                else ...[
+                  ScrollColumn(
+                    width: columns.day,
+                    gutter: bleed,
+                    children: _summary(desk, store),
+                  ),
+                  _FoodColumn(desk: desk, width: columns.food!, gutter: bleed),
+                ],
+              ],
             ),
             Positioned.fill(child: ConfettiLayer(controller: confetti)),
           ],

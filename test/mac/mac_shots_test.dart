@@ -5,12 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simple_plate/services/subscription_service.dart';
 
 import '../helpers/ui_harness.dart';
+import 'mac_diary.dart';
 import 'mac_harness.dart';
 
 void main() {
   setUpAll(loadMacFonts);
+  tearDown(() => SubscriptionService.instance.debugSetPremium(false));
 
   final search = find.byKey(const Key('mac_search'));
 
@@ -34,27 +37,47 @@ void main() {
     await press(tester, LogicalKeyboardKey.keyT, command: true);
   }
 
-  for (final size in macSizes) {
-    final width = size.width.toInt();
-    testWidgets('$width', (tester) async {
-      await pumpMac(tester, size: size);
-      await today(tester, '$width');
-    }, variant: onMac);
-
-    testWidgets('$width dark', (tester) async {
-      await pumpMac(tester, size: size, dark: true);
-      await today(tester, '${width}_dark');
-    }, variant: onMac);
+  /// History without and with Premium, and the report.
+  Future<void> history(WidgetTester tester, String name) async {
+    await press(tester, LogicalKeyboardKey.digit2, command: true);
+    await settle(tester, frames: 24);
+    await macShot(tester, '${name}_history_free');
+    SubscriptionService.instance.debugSetPremium(true);
+    await settle(tester, frames: 24);
+    await macShot(tester, '${name}_history');
+    await tester.ensureVisible(find.byKey(const Key('report_tile')));
+    await tester.tap(find.byKey(const Key('report_tile')));
+    await settle(tester, frames: 30);
+    await macShot(tester, '${name}_report');
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(find.byKey(const Key('report_tile')), findsOneWidget);
+    SubscriptionService.instance.debugSetPremium(false);
   }
 
-  for (final lang in ['de', 'fr', 'pl', 'pt', 'ja', 'tr']) {
-    for (final size in macSizes.take(2)) {
-      final width = size.width.toInt();
-      testWidgets('$width $lang', (tester) async {
-        await pumpMac(tester, size: size, lang: lang);
-        await today(tester, '${width}_$lang');
-      }, variant: onMac);
-    }
+  final sections = {'today': today, 'history': history};
+
+  for (final MapEntry(key: section, value: walk) in sections.entries) {
+    group(section, () {
+      for (final size in macSizes) {
+        final width = size.width.toInt();
+        for (final dark in [false, true]) {
+          final name = dark ? '${width}_dark' : '$width';
+          testWidgets(name, (tester) async {
+            await pumpMac(tester, size: size, dark: dark, prefs: diaryPrefs());
+            await walk(tester, name);
+          }, variant: onMac);
+        }
+      }
+      for (final lang in ['de', 'fr', 'pl', 'pt', 'ja', 'tr']) {
+        for (final size in macSizes.take(2)) {
+          final name = '${size.width.toInt()}_$lang';
+          testWidgets(name, (tester) async {
+            await pumpMac(tester, size: size, lang: lang, prefs: diaryPrefs());
+            await walk(tester, name);
+          }, variant: onMac);
+        }
+      }
+    });
   }
 
   testWidgets('the first day', (tester) async {

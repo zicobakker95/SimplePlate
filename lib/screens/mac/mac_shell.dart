@@ -11,12 +11,12 @@ import '../../ui/kit.dart';
 import '../../ui/theme/appearance.dart';
 import '../../widgets/restore_sheet.dart';
 import '../goals/goals_screen.dart';
-import '../history/history_screen.dart';
 import '../home/day_keeper.dart';
 import '../home/home_shell.dart' show TabFadeIn;
 import 'food_search_panel.dart';
 import 'mac_desk.dart';
 import 'mac_files.dart';
+import 'mac_history.dart';
 import 'mac_sidebar.dart';
 import 'mac_today.dart';
 
@@ -173,7 +173,11 @@ class _MacShellState extends State<MacShell> with DayKeeper {
           for (final MapEntry(key: keys, value: command) in _shortcuts.entries)
             keys: () => _command(command),
           const SingleActivator(LogicalKeyboardKey.escape): () {
-            if (_desk.section == MacSection.today) _desk.finder.back();
+            if (_desk.section == MacSection.today) {
+              _desk.finder.back();
+            } else if (_desk.section == MacSection.history) {
+              _desk.closeReport();
+            }
           },
         },
         child: FocusScope(
@@ -234,7 +238,7 @@ class _MacShellState extends State<MacShell> with DayKeeper {
                       visible: section == current,
                       child: switch (section) {
                         MacSection.today => const MacToday(),
-                        MacSection.history => const HistoryScreen(),
+                        MacSection.history => const MacHistory(),
                         MacSection.goals => const GoalsScreen(),
                         MacSection.settings => const GoalsScreen(),
                       },
