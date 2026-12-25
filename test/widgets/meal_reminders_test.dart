@@ -12,6 +12,7 @@ import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/meal_reminders.dart';
 import 'package:simple_plate/screens/home/home_shell.dart';
 import 'package:simple_plate/screens/log/add_food_screen.dart';
+import 'package:simple_plate/screens/log/food_detail_screen.dart';
 import 'package:simple_plate/services/food_store.dart';
 import 'package:simple_plate/services/notification_service.dart';
 import 'package:simple_plate/services/storage_service.dart';
@@ -356,6 +357,59 @@ void main() {
       expect(screen(t).defaultMeal, MealType.lunch);
       await pump(t, const HomeShell(), reminders: lunchOn);
       expect(find.byType(AddFoodScreen), findsNothing);
+    });
+
+    group('with the screen of the last tap still open', () {
+      final yesterday = PlannedReminder(
+        MealType.dinner,
+        DateTime(now.year, now.month, now.day - 1, 19),
+      );
+      final screens = find.byType(AddFoodScreen, skipOffstage: false);
+
+      testWidgets('shows the meal and the day that were tapped', (t) async {
+        await usePhoneSurface(t);
+        await pump(t, const HomeShell(), reminders: lunchOn);
+        for (final (reminder, day) in [
+          (PlannedReminder(MealType.lunch, now), null),
+          (PlannedReminder(MealType.dinner, now), null),
+          (yesterday, yesterday.at),
+          (PlannedReminder(MealType.breakfast, now), null),
+          (PlannedReminder(MealType.breakfast, now), null),
+        ]) {
+          await tap(t, reminder.payload('UTC'));
+          expect(screens, findsOneWidget);
+          expect(screen(t).defaultMeal, reminder.meal);
+          expect(screen(t).day, day);
+        }
+        // They are not piled up: one step back is the home screen.
+        Navigator.of(t.element(screens)).pop();
+        await settle(t);
+        expect(screens, findsNothing);
+      });
+
+      testWidgets('keeps a food that is being filled in', (t) async {
+        await usePhoneSurface(t);
+        final store = await pump(t, const HomeShell(), reminders: lunchOn);
+        await store.logFood(_bread, 80, MealType.lunch, promptReview: false);
+        final lunch = PlannedReminder(MealType.lunch, now).payload('UTC');
+        await tap(t, lunch);
+        await t.tap(find.text('Bread').last);
+        await settle(t);
+        final food = find.byType(FoodDetailScreen, skipOffstage: false);
+        expect(food, findsOneWidget);
+
+        // The same meal: it is what they were doing.
+        await tap(t, lunch);
+        expect(screens, findsOneWidget);
+        expect(find.byType(FoodDetailScreen), findsOneWidget);
+
+        // Another one comes on top, and the food is still there after it.
+        await tap(t, PlannedReminder(MealType.dinner, now).payload('UTC'));
+        expect(screen(t).defaultMeal, MealType.dinner);
+        Navigator.of(t.element(find.byType(AddFoodScreen))).pop();
+        await settle(t);
+        expect(find.byType(FoodDetailScreen), findsOneWidget);
+      });
     });
 
     testWidgets('the daily reminder just opens the app', (t) async {
