@@ -7,6 +7,7 @@ import '../models/user_profile.dart';
 import '../utils/meal_time.dart';
 import 'app_localizations.dart';
 
+export '../utils/locale_text.dart';
 export 'app_localizations.dart';
 
 /// Concise access: `context.l10n.someKey`.

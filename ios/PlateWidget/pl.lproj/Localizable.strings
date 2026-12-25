@@ -1,0 +1,9 @@
+"description" = "Zobacz, ile kalorii zostało na dziś, i dodaj jedzenie jednym dotknięciem.";
+"start" = "Otwórz PlateSimple, aby zacząć.";
+"today" = "Dziś";
+"logFood" = "Dodaj jedzenie";
+"kcalLeft" = "zostało %@ kcal";
+"kcalOver" = "%@ kcal ponad cel";
+"protein" = "Białko";
+"carbs" = "Węglow.";
+"fat" = "Tłuszcz";

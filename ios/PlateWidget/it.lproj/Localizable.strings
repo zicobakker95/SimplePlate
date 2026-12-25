@@ -1,0 +1,9 @@
+"description" = "Guarda quante calorie ti restano oggi e registra un alimento con un tocco.";
+"start" = "Apri PlateSimple per iniziare.";
+"today" = "Oggi";
+"logFood" = "Registra alimento";
+"kcalLeft" = "%@ kcal rimaste";
+"kcalOver" = "%@ kcal in più";
+"protein" = "Proteine";
+"carbs" = "Carb.";
+"fat" = "Grassi";

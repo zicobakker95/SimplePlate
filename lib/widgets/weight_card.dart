@@ -37,12 +37,12 @@ class _WeightCardState extends State<WeightCard> {
         logged.year == today.year &&
         logged.month == today.month &&
         logged.day == today.day;
-    final weight = unit.format(entry.kg);
-    if (isToday) return l10n.weightSubtitleToday(weight);
     final locale = dateLocaleOf(context);
+    final weight = unit.format(entry.kg, locale: locale);
+    if (isToday) return l10n.weightSubtitleToday(weight);
     return l10n.weightSubtitleDate(
       weight,
-      DateFormat('MMM d', locale).format(logged),
+      DateFormat.MMMd(locale).format(logged),
     );
   }
 

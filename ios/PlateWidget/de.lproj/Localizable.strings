@@ -1,0 +1,9 @@
+"description" = "Sieh, wie viele Kalorien heute noch übrig sind, und erfasse Essen mit einem Tippen.";
+"start" = "Öffne PlateSimple, um loszulegen.";
+"today" = "Heute";
+"logFood" = "Essen erfassen";
+"kcalLeft" = "%@ kcal übrig";
+"kcalOver" = "%@ kcal drüber";
+"protein" = "Eiweiß";
+"carbs" = "Kohlenh.";
+"fat" = "Fett";

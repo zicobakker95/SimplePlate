@@ -123,6 +123,16 @@
   "exportCsv": "Export as CSV",
   "exportCsvSub": "Spreadsheet-compatible format",
   "aboutTitle": "About PlateSimple",
+  "moreFromZiba": "More from ZiBa",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "foodDataCredit": "Food data provided by Open Food Facts (openfoodfacts.org) — open database, open data, made by everyone.",
   "premiumBannerUpgradeTitle": "Upgrade to Premium",
   "premiumBannerMemberTitle": "You're a Premium member",
   "premiumBannerUpgradeSub": "Weekly insights · Weight trend · Health sync · No ads",

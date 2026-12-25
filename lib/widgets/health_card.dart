@@ -274,7 +274,7 @@ class _HealthSyncCardState extends State<HealthSyncCard> {
               Expanded(
                 child: _Stat(
                   l10n.statWeight,
-                  '${unit.format(hw.kg)} · ${DateFormat('MMM d', locale).format(hw.at)}',
+                  '${unit.format(hw.kg, locale: locale)} · ${DateFormat.MMMd(locale).format(hw.at)}',
                   Icons.monitor_weight_outlined,
                   p.fresh,
                   p.primary,
@@ -289,7 +289,9 @@ class _HealthSyncCardState extends State<HealthSyncCard> {
           children: [
             if (offerImport)
               PtButton(
-                label: l10n.healthAddWeightToLog(unit.format(hw.kg)),
+                label: l10n.healthAddWeightToLog(
+                  unit.format(hw.kg, locale: locale),
+                ),
                 icon: Icons.download_rounded,
                 compact: true,
                 onPressed: () => _importWeight(hw),

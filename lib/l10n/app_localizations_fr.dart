@@ -269,6 +269,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutTitle => 'À propos de PlateSimple';
 
   @override
+  String get moreFromZiba => 'Autres apps ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Données alimentaires fournies par Open Food Facts (openfoodfacts.org) : une base de données ouverte, faite par tout le monde.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Passer à Premium';
 
   @override
@@ -486,7 +498,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthConnectGoogle =>
-      'Connectez Google Health Connect pour importer les calories brûlées et synchroniser votre nutrition.';
+      'Connectez Santé Connect pour importer les calories brûlées et synchroniser votre nutrition.';
 
   @override
   String get connectHealth => 'Connecter Santé';
@@ -497,7 +509,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthDeniedAndroid =>
-      'Ouvrez Health Connect et accordez les autorisations à PlateSimple.';
+      'Ouvrez Santé Connect et accordez les autorisations à PlateSimple.';
 
   @override
   String get statSteps => 'Pas';
@@ -760,7 +772,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enterValidNumber => 'Saisissez un nombre valide';
 
   @override
-  String get saveAndLog => 'Enregistrer et logger la portion';
+  String get saveAndLog => 'Enregistrer et ajouter la portion';
 
   @override
   String get removeFavourite => 'Retirer des favoris';
@@ -873,7 +885,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'sur $n objectif';
+    return 'objectif : $n';
   }
 
   @override
@@ -1018,7 +1030,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unlockAdUnavailable =>
-      'Aucune vidéo disponible pour le moment. Réessaie dans un instant.';
+      'Aucune vidéo disponible pour le moment. Réessayez dans un instant.';
 
   @override
   String get retry => 'Réessayer';
@@ -1075,7 +1087,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalsWeightSubtitle =>
-      'Enregistre ta pesée ici ou depuis Aujourd\'hui. Le graphique de tendance est dans l\'Historique.';
+      'Enregistrez votre pesée ici ou depuis Aujourd\'hui. Le graphique de tendance est dans l\'Historique.';
 
   @override
   String weightTrendDays(int n) {
@@ -1089,11 +1101,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get weightTrendNoChange =>
-      'Enregistre à nouveau dans quelques jours pour voir l\'évolution.';
+      'Enregistrez à nouveau votre poids dans quelques jours pour voir l\'évolution.';
 
   @override
   String get weightTrendNeedMore =>
-      'Enregistre ton poids encore une ou deux fois et la tendance s\'affichera ici.';
+      'Enregistrez votre poids encore une ou deux fois et la tendance s\'affichera ici.';
 
   @override
   String get weightTrendTeaserSub =>
@@ -1113,15 +1125,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncSettingSubtitle =>
-      'Garde ton app santé à jour avec ce que tu enregistres ici.';
+      'Gardez votre app santé à jour avec ce que vous enregistrez ici.';
 
   @override
   String get healthSyncExplainApple =>
-      'Une fois activé, PlateSimple écrit dans Apple Santé les calories, macros et poids que tu enregistres, et y lit tes pas, tes calories actives et ton poids. Tu choisis exactement ce que tu autorises dans la demande de Santé. Rien n\'est envoyé ailleurs.';
+      'Une fois activé, PlateSimple écrit dans Apple Santé les calories, macros et poids que vous enregistrez, et y lit vos pas, vos calories actives et votre poids. Vous choisissez exactement ce que vous autorisez dans la demande de Santé. Rien n\'est envoyé ailleurs.';
 
   @override
   String get healthSyncExplainGoogle =>
-      'Une fois activé, PlateSimple écrit dans Santé Connect les calories, macros et poids que tu enregistres, et y lit tes calories actives et ton poids. Tu choisis exactement ce que tu autorises dans la demande de Santé Connect. Rien n\'est envoyé ailleurs.';
+      'Une fois activé, PlateSimple écrit dans Santé Connect les calories, macros et poids que vous enregistrez, et y lit vos calories actives et votre poids. Vous choisissez exactement ce que vous autorisez dans la demande de Santé Connect. Rien n\'est envoyé ailleurs.';
 
   @override
   String get healthSyncPremiumOnly =>
@@ -1129,13 +1141,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncTeaserSub =>
-      'Envoie ce que tu enregistres vers Apple Santé ou Santé Connect, et récupère tes pas et ton poids.';
+      'Envoyez ce que vous enregistrez vers Apple Santé ou Santé Connect, et récupérez vos pas et votre poids.';
 
   @override
   String get statWeight => 'Poids';
 
   @override
-  String get healthWeightImported => 'Poids de Santé ajouté à ton journal.';
+  String get healthWeightImported => 'Poids de Santé ajouté à votre journal.';
 
   @override
   String healthAddWeightToLog(String weight) {
@@ -1147,7 +1159,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get featWeightTrendSub =>
-      'Graphique sur 30 et 90 jours avec moyenne sur 7 jours et ton évolution sur la période.';
+      'Graphique sur 30 et 90 jours avec moyenne sur 7 jours et votre évolution sur la période.';
 
   @override
   String get featHealthSyncTitle => 'Synchro Santé';

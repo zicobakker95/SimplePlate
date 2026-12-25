@@ -8,5 +8,10 @@
 	<array>
 		<string>health-records</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>AZ999RDQ84.com.zibaentertainment.simplePlate</string>
+		<string>AZ999RDQ84.com.zibaentertainment.simplePlate.shared</string>
+	</array>
 </dict>
 </plist>

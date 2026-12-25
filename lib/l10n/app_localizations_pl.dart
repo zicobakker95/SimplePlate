@@ -266,6 +266,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get aboutTitle => 'O PlateSimple';
 
   @override
+  String get moreFromZiba => 'Więcej od ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Wersja $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Dane o żywności pochodzą z Open Food Facts (openfoodfacts.org): otwartej bazy danych tworzonej przez wszystkich.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Przejdź na Premium';
 
   @override
@@ -877,7 +889,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'z celu: $n';
+    return 'cel: $n';
   }
 
   @override

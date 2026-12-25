@@ -183,7 +183,7 @@ class _DayCard extends StatelessWidget {
                 Text(
                   isToday
                       ? l10n.today
-                      : DateFormat('EEE, MMM d', locale).format(date),
+                      : DateFormat.MMMEd(locale).format(date),
                   style: PtText.tile(
                     color: p.text,
                   ).copyWith(fontWeight: FontWeight.w600),
@@ -278,7 +278,7 @@ class _DaySheet extends StatelessWidget {
           children: [
             const PtGrabHandle(),
             Text(
-              DateFormat('EEEE, MMMM d, y', locale).format(date),
+              DateFormat.yMMMMEEEEd(locale).format(date),
               style: PtText.title(color: p.text),
             ),
             const SizedBox(height: 4),
@@ -679,10 +679,7 @@ class _WeeklySummaryCard extends StatelessWidget {
                             height: 24,
                             child: Center(
                               child: Text(
-                                DateFormat(
-                                  'E',
-                                  locale,
-                                ).format(days[i]).substring(0, 1),
+                                weekdayLetter(days[i], locale),
                                 style: PtText.tiny(
                                   color: isToday ? p.primary : p.textMuted,
                                   weight: isToday
@@ -791,10 +788,7 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
     final sunday = DateTime(2024, 1, 7);
     final headers = [
       for (var i = 0; i < 7; i++)
-        DateFormat(
-          'E',
-          locale,
-        ).format(sunday.add(Duration(days: i))).substring(0, 1),
+        weekdayLetter(sunday.add(Duration(days: i)), locale),
     ];
 
     final grid = GridView.builder(
@@ -876,7 +870,7 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
                 child: AnimatedSwitcher(
                   duration: Pt.base,
                   child: Text(
-                    DateFormat('MMMM y', locale).format(_month),
+                    DateFormat.yMMMM(locale).format(_month),
                     key: ValueKey(_month),
                     textAlign: TextAlign.center,
                     style: PtText.headline(

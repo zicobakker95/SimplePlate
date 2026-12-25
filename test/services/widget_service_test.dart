@@ -43,6 +43,21 @@ void main() {
     fatPer100: 0.3,
   );
 
+  WidgetDay dayOf(
+    DateTime day, {
+    double eaten = 0,
+    double burned = 0,
+    WidgetMacro protein = (eaten: 0, goal: 150),
+  }) => WidgetDay(
+    day: day,
+    eaten: eaten,
+    burned: burned,
+    goal: 2000,
+    protein: protein,
+    carbs: (eaten: 0, goal: 200),
+    fat: (eaten: 0, goal: 65),
+  );
+
   Future<FoodStore> open([Map<String, Object> prefs = const {}]) async {
     SharedPreferences.setMockInitialValues(prefs);
     final store = FoodStore(await StorageService.init());
@@ -51,19 +66,13 @@ void main() {
   }
 
   test('a day is written the way LocalDate reads it', () {
-    WidgetDay on(DateTime day) =>
-        WidgetDay(day: day, eaten: 0, burned: 0, goal: 2000);
-    expect(on(DateTime(2026, 1, 5, 23, 59)).dayKey, '2026-01-05');
-    expect(on(DateTime(2026, 12, 25)).dayKey, '2026-12-25');
+    expect(dayOf(DateTime(2026, 1, 5, 23, 59)).dayKey, '2026-01-05');
+    expect(dayOf(DateTime(2026, 12, 25)).dayKey, '2026-12-25');
   });
 
   test('activity counts against the food, never below zero', () {
-    WidgetDay sum(double eaten, double burned) => WidgetDay(
-      day: DateTime(2026),
-      eaten: eaten,
-      burned: burned,
-      goal: 2000,
-    );
+    WidgetDay sum(double eaten, double burned) =>
+        dayOf(DateTime(2026), eaten: eaten, burned: burned);
     expect(sum(1200.4, 0).net, 1200);
     expect(sum(1200, 300).net, 900);
     expect(sum(100, 300).net, 0);

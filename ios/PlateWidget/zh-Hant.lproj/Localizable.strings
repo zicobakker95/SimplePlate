@@ -1,0 +1,9 @@
+"description" = "查看今天還剩多少卡路里，輕點一下就能記錄食物。";
+"start" = "打開 PlateSimple 開始使用。";
+"today" = "今天";
+"logFood" = "記錄食物";
+"kcalLeft" = "還剩 %@ kcal";
+"kcalOver" = "超過 %@ kcal";
+"protein" = "蛋白質";
+"carbs" = "碳水";
+"fat" = "脂肪";

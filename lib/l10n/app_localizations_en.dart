@@ -264,6 +264,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTitle => 'About PlateSimple';
 
   @override
+  String get moreFromZiba => 'More from ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Food data provided by Open Food Facts (openfoodfacts.org) — open database, open data, made by everyone.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Upgrade to Premium';
 
   @override

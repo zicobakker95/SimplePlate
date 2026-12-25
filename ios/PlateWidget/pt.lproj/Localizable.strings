@@ -1,0 +1,9 @@
+"description" = "Veja quantas calorias restam hoje e registre comida com um toque.";
+"start" = "Abra o PlateSimple para começar.";
+"today" = "Hoje";
+"logFood" = "Registrar comida";
+"kcalLeft" = "%@ kcal restantes";
+"kcalOver" = "%@ kcal a mais";
+"protein" = "Proteína";
+"carbs" = "Carbs";
+"fat" = "Gordura";

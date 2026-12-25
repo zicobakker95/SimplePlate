@@ -257,6 +257,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutTitle => 'PlateSimpleについて';
 
   @override
+  String get moreFromZiba => 'ZiBa のその他のアプリ';
+
+  @override
+  String appVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      '食品データは Open Food Facts（openfoodfacts.org）が提供しています。みんなで作るオープンなデータベースです。';
+
+  @override
   String get premiumBannerUpgradeTitle => 'プレミアムにアップグレード';
 
   @override
@@ -458,22 +470,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthSync => 'ヘルス同期';
 
   @override
-  String get healthConnectApple => 'Appleヘルスを連携して、消費カロリーを取り込み、栄養データを同期します。';
+  String get healthConnectApple => 'Apple ヘルスケアと連携して、消費カロリーを取り込み、栄養データを同期します。';
 
   @override
-  String get healthConnectGoogle =>
-      'Google Health Connectを連携して、消費カロリーを取り込み、栄養データを同期します。';
+  String get healthConnectGoogle => 'ヘルスコネクトと連携して、消費カロリーを取り込み、栄養データを同期します。';
 
   @override
-  String get connectHealth => 'ヘルスを連携';
+  String get connectHealth => 'ヘルスケアと連携';
 
   @override
   String get healthDeniedIos =>
       '設定 → プライバシーとセキュリティ → ヘルスケア → PlateSimple でアクセスを許可してください。';
 
   @override
-  String get healthDeniedAndroid =>
-      'Health Connectを開いてPlateSimpleに権限を付与してください。';
+  String get healthDeniedAndroid => 'ヘルスコネクトを開いて、PlateSimple に権限を許可してください。';
 
   @override
   String get statSteps => '歩数';
@@ -482,16 +492,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statBurned => '消費';
 
   @override
-  String get syncNutrition => '栄養をヘルスに同期';
+  String get syncNutrition => '栄養データをヘルスケアに同期';
 
   @override
-  String get healthSynced => '栄養をヘルスに同期しました！';
+  String get healthSynced => '栄養データをヘルスケアに同期しました！';
 
   @override
-  String get healthWriteFailed => 'ヘルスに書き込めませんでした。';
+  String get healthWriteFailed => 'ヘルスケアに書き込めませんでした。';
 
   @override
-  String get healthNotGranted => 'ヘルスのアクセスが許可されていません。権限を確認してください。';
+  String get healthNotGranted => 'ヘルスケアへのアクセスが許可されていません。権限を確認してください。';
 
   @override
   String get activity => 'アクティビティ';
@@ -1084,7 +1094,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statWeight => '体重';
 
   @override
-  String get healthWeightImported => 'ヘルスの体重を記録に追加しました。';
+  String get healthWeightImported => 'ヘルスケアの体重を記録に追加しました。';
 
   @override
   String healthAddWeightToLog(String weight) {
