@@ -209,13 +209,20 @@ class FoodFinder extends ChangeNotifier {
       barcodeMode = false;
     } else if (input.text.isNotEmpty) {
       input.clear();
-    } else if (_open) {
+    } else if (_open && !picking) {
       close();
     } else {
       return false;
     }
     notifyListeners();
     return true;
+  }
+
+  /// The field was clicked: back to the list, with what was typed.
+  void reopen() {
+    _open = true;
+    _leaveAmount();
+    notifyListeners();
   }
 
   // ── Searching ──────────────────────────────────────────────────────────────
@@ -399,8 +406,12 @@ class FoodFinder extends ChangeNotifier {
   /// Sections that show everything they have.
   final _expanded = <String>{};
   bool isExpanded(String section) => _expanded.contains(section);
-  void expand(String section) {
+
+  /// Shows all of [section]. The highlight goes to [next], the first row that
+  /// was hidden.
+  void expand(String section, {required String next}) {
     _expanded.add(section);
+    _cursor = next;
     notifyListeners();
   }
 
@@ -431,11 +442,17 @@ class FoodFinder extends ChangeNotifier {
   /// Return in the field.
   void submit({bool again = false}) {
     final code = barcodeIn(query);
-    if (code != null) {
+    // Looked up and not there: Return again takes the way out that is on
+    // offer. After a lost connection it tries again.
+    final answered =
+        code == _code &&
+        (_outcome == BarcodeOutcome.unknown ||
+            _outcome == BarcodeOutcome.withoutCalories);
+    if (code != null && !answered) {
       unawaited(lookUp(code));
       return;
     }
-    if (_barcodeMode) {
+    if (_barcodeMode && !answered) {
       if (query.isNotEmpty) _outcome = BarcodeOutcome.invalid;
       return notifyListeners();
     }

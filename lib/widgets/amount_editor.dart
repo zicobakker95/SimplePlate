@@ -52,10 +52,16 @@ class _AmountEditorState extends State<AmountEditor> {
   void initState() {
     super.initState();
     // On the Mac the search field next to it still has the focus, and
-    // autofocus never takes it from another.
+    // autofocus never takes it from another. The amount is selected, so that
+    // a number replaces it.
     if (PlatformCaps.desktop && widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _focus.requestFocus();
+        if (!mounted) return;
+        _focus.requestFocus();
+        _ctrl.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _ctrl.text.length,
+        );
       });
     }
   }
@@ -109,6 +115,27 @@ class _AmountEditorState extends State<AmountEditor> {
     );
   }
 
+  /// Without a mouse the unit follows from what is typed: "200g", or a number
+  /// that is far too much in servings, is an amount in grams.
+  void _readGrams(String text) {
+    if (widget.units != null) return;
+    final letter = RegExp(r'\s*[gG]$');
+    final number = text.replaceFirst(letter, '');
+    final grams = FoodAmount.tryParse(number, ServingUnit.grams, null);
+    if (grams == null) return;
+    final servings = _amount;
+    final tooMuch =
+        _unit == ServingUnit.serving &&
+        grams.quantity > 20 &&
+        (servings == null || servings.gramsFor(widget.servingSizeGrams) > 1000);
+    if (!letter.hasMatch(text) && !tooMuch) return;
+    _unit = ServingUnit.grams;
+    _ctrl.value = TextEditingValue(
+      text: number,
+      selection: TextSelection.collapsed(offset: number.length),
+    );
+  }
+
   /// The amount one step up or down, or null when that is not possible.
   FoodAmount? _stepped(int direction) {
     final now = _amount?.quantity ?? 0;
@@ -142,8 +169,8 @@ class _AmountEditorState extends State<AmountEditor> {
     final units =
         widget.units ?? ServingUnitData.forServingSize(widget.servingSizeGrams);
 
-    // In line with the field, which is lower on the Mac.
-    final buttonInset = EdgeInsets.only(top: Pt.desk(6, 8));
+    // In line with the field, which is less tall on the Mac.
+    final buttonInset = EdgeInsets.only(top: Pt.desk(6, 3));
 
     Widget stepButton(IconData icon, String sign, int direction) {
       final next = _stepped(direction);
@@ -200,8 +227,9 @@ class _AmountEditorState extends State<AmountEditor> {
                           ? l10n.enterValidNumber
                           : null,
                     ),
-                    onChanged: (_) {
+                    onChanged: (text) {
                       _typed = true;
+                      if (PlatformCaps.desktop) _readGrams(text);
                       _changed();
                     },
                   ),
