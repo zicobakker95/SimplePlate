@@ -1,0 +1,7 @@
+/* Permission prompts, localized. Keep in sync with Info.plist. */
+
+"NSCameraUsageDescription" = "PlateSimple, gıda barkodlarını taramak için kameraya erişmek istiyor.";
+"NSPhotoLibraryAddUsageDescription" = "Paylaştığın gün kartını fotoğraf olarak kaydetmeyi seçtiğinde PlateSimple onu Fotoğraflar'a ekler.";
+"NSHealthShareUsageDescription" = "PlateSimple, yediklerinin yanında net kaloriyi göstermek ve tartının ölçümünü kilo kaydına eklemek için aktif kalorini, adımlarını ve kilonu okur.";
+"NSHealthUpdateUsageDescription" = "PlateSimple, kaydettiğin kalori, makro ve kiloyu Sağlık uygulamasına yazabilir; böylece tüm sağlık verilerin tek yerde olur.";
+"NSUserTrackingUsageDescription" = "PlateSimple bunu sana daha ilgili reklamlar göstermek için kullanır; reklamlar uygulamanın ücretsiz kalmasını sağlar. Yemek günlüğün asla reklam için kullanılmaz.";

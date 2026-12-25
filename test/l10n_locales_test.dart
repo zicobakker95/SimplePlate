@@ -67,6 +67,41 @@ void main() {
     });
   });
 
+  test('iOS asks for every permission in every language of the app', () {
+    String read(String path) => File(path).readAsStringSync();
+    final plist = read('ios/Runner/Info.plist');
+    final questions = RegExp(
+      r'<key>(NS\w+UsageDescription)</key>',
+    ).allMatches(plist).map((m) => m[1]!).toSet();
+    expect(questions, contains('NSCameraUsageDescription'));
+    final langs = RegExp(r'<string>(.+)</string>').allMatches(
+      plist.split('<key>CFBundleLocalizations</key>')[1].split('</array>')[0],
+    );
+    expect(langs, hasLength(11));
+
+    final english = <String>{};
+    final project = read('ios/Runner.xcodeproj/project.pbxproj');
+    for (final lang in langs.map((m) => m[1]!)) {
+      final texts = {
+        for (final m in RegExp(
+          r'^"(\w+)" = "(.+)";$',
+          multiLine: true,
+        ).allMatches(read('ios/Runner/$lang.lproj/InfoPlist.strings')))
+          m[1]!: m[2]!,
+      };
+      expect(texts.keys.toSet(), questions, reason: lang);
+      if (lang == 'en') {
+        english.addAll(texts.values);
+      } else {
+        expect(texts.values.where(english.contains), isEmpty, reason: lang);
+      }
+      expect(
+        project,
+        contains(RegExp('path = "?$lang\\.lproj/InfoPlist\\.strings')),
+      );
+    }
+  });
+
   group('locale resolution', () {
     Locale? r(Locale d) => resolveAppLocale(d, supportedLocales);
 

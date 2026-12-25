@@ -1,0 +1,7 @@
+/* Permission prompts, localized. Keep in sync with Info.plist. */
+
+"NSCameraUsageDescription" = "PlateSimple potrzebuje dostępu do aparatu, aby skanować kody kreskowe produktów.";
+"NSPhotoLibraryAddUsageDescription" = "PlateSimple zapisuje udostępnianą kartę dnia w Twojej bibliotece zdjęć, gdy wybierzesz zapisanie obrazu.";
+"NSHealthShareUsageDescription" = "PlateSimple odczytuje aktywne kalorie, kroki i wagę, aby pokazywać kalorie netto obok tego, co jesz, i dodawać pomiary z wagi do Twojego dziennika.";
+"NSHealthUpdateUsageDescription" = "PlateSimple może zapisywać kalorie, makroskładniki i wagę w aplikacji Zdrowie, aby wszystkie dane o Twoim zdrowiu były w jednym miejscu.";
+"NSUserTrackingUsageDescription" = "PlateSimple używa tego, aby pokazywać Ci trafniejsze reklamy, dzięki którym aplikacja pozostaje darmowa. Twój dziennik jedzenia nigdy nie służy do celów reklamowych.";
