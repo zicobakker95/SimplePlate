@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Bugün kaç kalori kaldığını gör ve tek dokunuşla yemek kaydet.</string>
+    <string name="widget_eaten">kcal alındı</string>
+    <string name="widget_net">net kcal</string>
+    <string name="widget_left">%1$d kaldı</string>
+    <string name="widget_over">%1$d fazla</string>
+    <string name="widget_log">Yemek kaydet</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Voyez les calories qu\'il vous reste aujourd\'hui et enregistrez un aliment d\'un seul geste.</string>
+    <string name="widget_eaten">kcal consommées</string>
+    <string name="widget_net">kcal nettes</string>
+    <string name="widget_left">%1$d restantes</string>
+    <string name="widget_over">%1$d en trop</string>
+    <string name="widget_log">Enregistrer un aliment</string>
+</resources>

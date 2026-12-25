@@ -7,6 +7,7 @@ import '../../models/food_entry.dart';
 import '../../models/food_item.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
+import '../../utils/number_input.dart';
 import 'food_detail_screen.dart';
 
 /// Screen for creating a custom food item.
@@ -16,12 +17,16 @@ class CreateCustomFoodScreen extends StatefulWidget {
     super.key,
     required this.defaultMeal,
     this.initialName,
+    this.day,
   });
   final MealType defaultMeal;
 
   /// Pre-fills the name — the search screen passes the query that found
   /// nothing, so "Add as custom food" starts with the typing already done.
   final String? initialName;
+
+  /// The day to log to; null means today.
+  final DateTime? day;
 
   @override
   State<CreateCustomFoodScreen> createState() => _CreateCustomFoodScreenState();
@@ -65,14 +70,18 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
   /// The serving size as typed, or null when it is blank or not a usable
   /// positive number.
   double? get _parsedServingSize {
-    final raw = _servingCtrl.text.trim().replaceAll(',', '.');
-    if (raw.isEmpty) return null;
-    final v = double.tryParse(raw);
-    if (v == null || v <= 0) return null;
-    return v;
+    final v = _parse(_servingCtrl.text);
+    return v == null || v <= 0 ? null : v;
   }
 
-  double _num(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+  /// A typed value, or null when it is not a number or far too large to be
+  /// one of these fields.
+  static double? _parse(String text) {
+    final v = parseDecimal(text);
+    return v == null || v > 10000 ? null : v;
+  }
+
+  double _num(TextEditingController c) => _parse(c.text) ?? 0;
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -82,10 +91,10 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
       id: 'custom-${const Uuid().v4()}',
       name: _nameCtrl.text.trim(),
       brand: _brandCtrl.text.trim(),
-      caloriesPer100: double.parse(_calCtrl.text),
-      proteinPer100: double.parse(_proteinCtrl.text),
-      carbsPer100: double.parse(_carbCtrl.text),
-      fatPer100: double.parse(_fatCtrl.text),
+      caloriesPer100: _num(_calCtrl),
+      proteinPer100: _num(_proteinCtrl),
+      carbsPer100: _num(_carbCtrl),
+      fatPer100: _num(_fatCtrl),
       isCustom: true,
       // Optional. Blank, unparseable or non-positive all mean "no serving
       // size", which is what null already says -- better than a zero that
@@ -100,8 +109,11 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
     // Replace this screen with FoodDetailScreen so the user logs a serving
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) =>
-            FoodDetailScreen(item: item, defaultMeal: widget.defaultMeal),
+        builder: (_) => FoodDetailScreen(
+          item: item,
+          defaultMeal: widget.defaultMeal,
+          day: widget.day,
+        ),
       ),
     );
   }
@@ -137,7 +149,7 @@ class _CreateCustomFoodScreenState extends State<CreateCustomFoodScreen> {
             ? (v) {
                 final s = v?.trim() ?? '';
                 if (s.isEmpty) return context.l10n.fieldRequired;
-                if (decimal && double.tryParse(s) == null) {
+                if (decimal && _parse(s) == null) {
                   return context.l10n.enterValidNumber;
                 }
                 return null;

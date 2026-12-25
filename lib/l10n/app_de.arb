@@ -103,6 +103,8 @@
   "yourResults": "Deine Ergebnisse",
   "bmrLabel": "Grundumsatz (BMR)",
   "tdeeMaintenance": "TDEE (Erhaltung)",
+  "tdeeNoteUnderweight": "Dein Gewicht ist schon eher niedrig. Dieses Ziel hält es deshalb stabil, statt es zu senken.",
+  "tdeeNoteMinor": "Du bist noch im Wachstum. Dieses Ziel deckt deshalb deinen Bedarf, statt Kalorien einzusparen.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Vorgeschlagene Ziele",
   "applyGoals": "Diese Ziele übernehmen",
@@ -345,7 +347,8 @@
   "featWeightTrendSub": "30- und 90-Tage-Diagramm mit 7-Tage-Durchschnitt und deiner Veränderung im Zeitraum.",
   "featHealthSyncTitle": "Health-Sync",
   "featHealthSyncSub": "Erfasste Kalorien und Gewicht gehen an Apple Health oder Health Connect; Schritte und Gewicht kommen zurück.",
-  "privacyOptions": "Datenschutzoptionen",
+  "privacyOptions": "Datenschutzoptionen",
+
   "privacyOptionsSubtitle": "Ändere deine Einwilligung zu personalisierter Werbung",
   "appearanceTitle": "Darstellung",
   "appearanceSubtitle": "Wie dein Handy, oder wähle selbst hell oder dunkel.",
@@ -370,5 +373,14 @@
   "shareFailed": "Teilen hat gerade nicht geklappt. Versuche es noch einmal.",
   "reminderPermissionDenied": "Benachrichtigungen für PlateSimple sind aus. Aktiviere sie in den Einstellungen, um Erinnerungen zu bekommen.",
   "privacyPolicySubtitle": "Wie PlateSimple mit deinen Daten umgeht",
-  "foodSearchUnreachable": "Die Lebensmitteldatenbank ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  "foodSearchUnreachable": "Die Lebensmitteldatenbank ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "unitServing": "Portion",
+  "yesterday": "Gestern",
+  "undo": "Rückgängig",
+  "chooseDay": "Tag auswählen",
+  "sameAsYesterday": "Wie gestern",
+  "copyToToday": "Auf heute kopieren",
+  "copiedToToday": "{count, plural, =1{1 Eintrag auf heute kopiert.} other{{count} Einträge auf heute kopiert.}}",
+  "productWithoutCalories": "Zu diesem Produkt stehen keine Kalorien in der Datenbank. Übernimm sie von der Packung.",
+  "recipeWithoutWeight": "Die Zutaten dieses Rezepts haben noch kein Gewicht. Bearbeite zuerst das Rezept."
 }

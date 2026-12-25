@@ -16,6 +16,7 @@ import '../../services/subscription_service.dart';
 import '../../ui/kit.dart';
 import '../../ui/theme/appearance.dart';
 import '../../debug/debug_menu_screen.dart';
+import '../../utils/number_input.dart';
 import '../../utils/weight_math.dart';
 import '../../widgets/health_sync_setting.dart';
 import '../../widgets/weight_card.dart';
@@ -47,25 +48,30 @@ class GoalsScreen extends StatefulWidget {
 
 class _GoalsScreenState extends State<GoalsScreen> {
   // Manual mode controllers
-  late TextEditingController _calCtrl;
-  late TextEditingController _proCtrl;
-  late TextEditingController _carbCtrl;
-  late TextEditingController _fatCtrl;
+  final _calCtrl = TextEditingController();
+  final _proCtrl = TextEditingController();
+  final _carbCtrl = TextEditingController();
+  final _fatCtrl = TextEditingController();
 
   // Percentage mode controllers
-  late TextEditingController _calPctCtrl;
-  late TextEditingController _proPctCtrl;
-  late TextEditingController _carbPctCtrl;
-  late TextEditingController _fatPctCtrl;
+  final _calPctCtrl = TextEditingController();
+  final _proPctCtrl = TextEditingController();
+  final _carbPctCtrl = TextEditingController();
+  final _fatPctCtrl = TextEditingController();
 
   // Macros → calories mode controllers
-  late TextEditingController _proGCtrl;
-  late TextEditingController _carbGCtrl;
-  late TextEditingController _fatGCtrl;
+  final _proGCtrl = TextEditingController();
+  final _carbGCtrl = TextEditingController();
+  final _fatGCtrl = TextEditingController();
 
   _GoalMode _mode = _GoalMode.manual;
   bool _saving = false;
   bool _initialised = false;
+
+  late final FoodStore _store;
+
+  /// The goals the fields were last filled with, or saved from.
+  NutritionGoals? _shownGoals;
 
   // Reminder state
   bool _reminderEnabled = false;
@@ -81,10 +87,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
     if (_initialised) return;
     _initialised = true;
 
-    final g = context.read<FoodStore>().goals;
-
     // Load reminder prefs
-    final store = context.read<FoodStore>();
+    final store = _store = context.read<FoodStore>();
     _reminderEnabled = store.reminderEnabled;
     _reminderTime = TimeOfDay(
       hour: store.reminderHour,
@@ -95,26 +99,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
     _waterEnabled = store.waterEnabled;
     _waterGoalCtrl.text = store.waterGoal.toString();
 
-    // Manual
-    _calCtrl = TextEditingController(text: g.dailyCalories.toString());
-    _proCtrl = TextEditingController(text: g.proteinGrams.toString());
-    _carbCtrl = TextEditingController(text: g.carbsGrams.toString());
-    _fatCtrl = TextEditingController(text: g.fatGrams.toString());
-
-    // Percentage mode — derive starting percentages from current goals
-    final totalKcal = g.dailyCalories > 0 ? g.dailyCalories : 2000;
-    final proPct = ((g.proteinGrams * 4 / totalKcal) * 100).round();
-    final carbPct = ((g.carbsGrams * 4 / totalKcal) * 100).round();
-    final fatPct = ((g.fatGrams * 9 / totalKcal) * 100).round();
-    _calPctCtrl = TextEditingController(text: g.dailyCalories.toString());
-    _proPctCtrl = TextEditingController(text: proPct.toString());
-    _carbPctCtrl = TextEditingController(text: carbPct.toString());
-    _fatPctCtrl = TextEditingController(text: fatPct.toString());
-
-    // Macros → calories
-    _proGCtrl = TextEditingController(text: g.proteinGrams.toString());
-    _carbGCtrl = TextEditingController(text: g.carbsGrams.toString());
-    _fatGCtrl = TextEditingController(text: g.fatGrams.toString());
+    _fillFields(store.goals);
+    store.addListener(_showNewGoals);
 
     // Rebuild when any field changes so live calculations (and the preview
     // ring) update.
@@ -135,8 +121,48 @@ class _GoalsScreenState extends State<GoalsScreen> {
     }
   }
 
+  /// Puts [g] in the fields, except those of [keep]: the mode somebody just
+  /// saved from still shows what they typed.
+  void _fillFields(NutritionGoals g, {_GoalMode? keep}) {
+    _shownGoals = g;
+
+    if (keep != _GoalMode.manual) {
+      _calCtrl.text = g.dailyCalories.toString();
+      _proCtrl.text = g.proteinGrams.toString();
+      _carbCtrl.text = g.carbsGrams.toString();
+      _fatCtrl.text = g.fatGrams.toString();
+    }
+
+    // Percentage mode — derive starting percentages from current goals
+    if (keep != _GoalMode.percentages) {
+      final totalKcal = g.dailyCalories > 0 ? g.dailyCalories : 2000;
+      final proPct = ((g.proteinGrams * 4 / totalKcal) * 100).round();
+      final carbPct = ((g.carbsGrams * 4 / totalKcal) * 100).round();
+      final fatPct = ((g.fatGrams * 9 / totalKcal) * 100).round();
+      _calPctCtrl.text = g.dailyCalories.toString();
+      _proPctCtrl.text = proPct.toString();
+      _carbPctCtrl.text = carbPct.toString();
+      _fatPctCtrl.text = fatPct.toString();
+    }
+
+    // Macros → calories
+    if (keep != _GoalMode.macrosToCalories) {
+      _proGCtrl.text = g.proteinGrams.toString();
+      _carbGCtrl.text = g.carbsGrams.toString();
+      _fatGCtrl.text = g.fatGrams.toString();
+    }
+  }
+
+  /// The goals can change without this form: the calculator sets them. The
+  /// fields have to follow, or the next Save puts the old ones back.
+  void _showNewGoals() {
+    if (identical(_store.goals, _shownGoals)) return;
+    _fillFields(_store.goals);
+  }
+
   @override
   void dispose() {
+    _store.removeListener(_showNewGoals);
     for (final c in [
       _calCtrl,
       _proCtrl,
@@ -159,29 +185,41 @@ class _GoalsScreenState extends State<GoalsScreen> {
   // ── Derived values ──────────────────────────────────────────────────────
 
   /// Calories entered in percentage mode.
-  int get _pctCalories => int.tryParse(_calPctCtrl.text) ?? 0;
-  double get _proPct => double.tryParse(_proPctCtrl.text) ?? 0;
-  double get _carbPct => double.tryParse(_carbPctCtrl.text) ?? 0;
-  double get _fatPct => double.tryParse(_fatPctCtrl.text) ?? 0;
+  int get _pctCalories => parseWhole(_calPctCtrl.text) ?? 0;
+  double get _proPct => parseDecimal(_proPctCtrl.text) ?? 0;
+  double get _carbPct => parseDecimal(_carbPctCtrl.text) ?? 0;
+  double get _fatPct => parseDecimal(_fatPctCtrl.text) ?? 0;
   double get _pctSum => _proPct + _carbPct + _fatPct;
 
   int get _calcProteinG => ((_pctCalories * _proPct / 100) / 4).round();
   int get _calcCarbsG => ((_pctCalories * _carbPct / 100) / 4).round();
   int get _calcFatG => ((_pctCalories * _fatPct / 100) / 9).round();
 
-  int get _macroProteinG => int.tryParse(_proGCtrl.text) ?? 0;
-  int get _macroCarbsG => int.tryParse(_carbGCtrl.text) ?? 0;
-  int get _macroFatG => int.tryParse(_fatGCtrl.text) ?? 0;
+  int get _macroProteinG => parseWhole(_proGCtrl.text) ?? 0;
+  int get _macroCarbsG => parseWhole(_carbGCtrl.text) ?? 0;
+  int get _macroFatG => parseWhole(_fatGCtrl.text) ?? 0;
   int get _calcCalories =>
       _macroProteinG * 4 + _macroCarbsG * 4 + _macroFatG * 9;
+
+  /// The fields the current mode reads.
+  List<TextEditingController> get _usedFields => switch (_mode) {
+    _GoalMode.manual => [_calCtrl, _proCtrl, _carbCtrl, _fatCtrl],
+    _GoalMode.percentages => [
+      _calPctCtrl,
+      _proPctCtrl,
+      _carbPctCtrl,
+      _fatPctCtrl,
+    ],
+    _GoalMode.macrosToCalories => [_proGCtrl, _carbGCtrl, _fatGCtrl],
+  };
 
   /// What Save would store right now, for the preview ring.
   NutritionGoals get _pending => switch (_mode) {
     _GoalMode.manual => NutritionGoals(
-      dailyCalories: int.tryParse(_calCtrl.text) ?? 2000,
-      proteinGrams: int.tryParse(_proCtrl.text) ?? 150,
-      carbsGrams: int.tryParse(_carbCtrl.text) ?? 200,
-      fatGrams: int.tryParse(_fatCtrl.text) ?? 65,
+      dailyCalories: parseWhole(_calCtrl.text) ?? 0,
+      proteinGrams: parseWhole(_proCtrl.text) ?? 0,
+      carbsGrams: parseWhole(_carbCtrl.text) ?? 0,
+      fatGrams: parseWhole(_fatCtrl.text) ?? 0,
     ),
     _GoalMode.percentages => NutritionGoals(
       dailyCalories: _pctCalories,
@@ -201,6 +239,17 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   Future<void> _save() async {
     final goals = _pending;
+    if (_usedFields.any((c) => parseWhole(c.text) == null) ||
+        !goals.isPlausible) {
+      showPtToast(
+        context,
+        context.l10n.tdeeInvalid,
+        icon: Icons.error_outline_rounded,
+        tone: PtToastTone.warning,
+      );
+      return;
+    }
+    _fillFields(goals, keep: _mode);
     setState(() => _saving = true);
     await context.read<FoodStore>().saveGoals(goals);
     if (!mounted) return;

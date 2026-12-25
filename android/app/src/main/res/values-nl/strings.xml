@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Zie hoeveel calorieën je vandaag nog over hebt en log eten met één tik.</string>
+    <string name="widget_eaten">kcal gegeten</string>
+    <string name="widget_net">netto kcal</string>
+    <string name="widget_left">%1$d over</string>
+    <string name="widget_over">%1$d te veel</string>
+    <string name="widget_log">Eten loggen</string>
+</resources>

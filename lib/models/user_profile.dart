@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 enum BiologicalSex { male, female }
 
 enum ActivityLevel {
@@ -52,8 +54,33 @@ class UserProfile {
 
   double get tdee => bmr * activityLevel.multiplier;
 
-  int get suggestedCalories =>
-      (tdee + weightGoal.calorieAdjustment).clamp(1200, 6000).round();
+  bool get isMinor => age < 18;
+  bool get isUnderweight => bmi < 18.5;
+
+  /// True when somebody who wants to lose weight gets their maintenance
+  /// calories instead. Eating less is nothing an app should tell a growing
+  /// child, or someone who already weighs too little, to do.
+  bool get deficitWithheld =>
+      weightGoal == WeightGoal.lose && (isMinor || isUnderweight);
+
+  int get suggestedCalories {
+    final double kcal;
+    if (weightGoal != WeightGoal.lose) {
+      kcal = tdee + weightGoal.calorieAdjustment;
+    } else if (deficitWithheld) {
+      kcal = tdee;
+    } else {
+      // The usual lower limits for losing weight without a doctor. For a
+      // small person the limit can lie above maintenance, and "lose weight"
+      // must not suggest eating more than that.
+      final floor = sex == BiologicalSex.male ? 1500.0 : 1200.0;
+      kcal = math.max(
+        tdee + weightGoal.calorieAdjustment,
+        math.min(floor, tdee),
+      );
+    }
+    return kcal.clamp(1200, 6000).round();
+  }
 
   // 30% protein, 40% carbs, 30% fat
   int get suggestedProtein => (suggestedCalories * 0.30 / 4).round();
@@ -80,11 +107,19 @@ class UserProfile {
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
         age: (j['age'] as num).toInt(),
-        sex: BiologicalSex.values[(j['sex'] as num).toInt()],
+        sex: _at(BiologicalSex.values, j['sex'], BiologicalSex.male),
         heightCm: (j['heightCm'] as num).toDouble(),
         weightKg: (j['weightKg'] as num).toDouble(),
-        activityLevel:
-            ActivityLevel.values[(j['activityLevel'] as num).toInt()],
-        weightGoal: WeightGoal.values[(j['weightGoal'] as num).toInt()],
+        activityLevel: _at(
+            ActivityLevel.values, j['activityLevel'], ActivityLevel.moderate),
+        weightGoal:
+            _at(WeightGoal.values, j['weightGoal'], WeightGoal.maintain),
       );
+
+  /// An enum stored by index. An index this version doesn't know (a backup
+  /// from a newer one) becomes [fallback].
+  static T _at<T>(List<T> values, Object? index, T fallback) =>
+      index is num && index >= 0 && index < values.length
+          ? values[index.toInt()]
+          : fallback;
 }

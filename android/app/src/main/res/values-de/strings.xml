@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Sieh, wie viele Kalorien heute noch übrig sind, und erfasse Essen mit einem Tippen.</string>
+    <string name="widget_eaten">kcal gegessen</string>
+    <string name="widget_net">netto kcal</string>
+    <string name="widget_left">%1$d übrig</string>
+    <string name="widget_over">%1$d drüber</string>
+    <string name="widget_log">Essen erfassen</string>
+</resources>

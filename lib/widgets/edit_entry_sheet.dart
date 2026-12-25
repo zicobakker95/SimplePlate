@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 import '../models/food_entry.dart';
+import '../models/serving_unit.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
-import '../utils/serving_format.dart';
+import 'amount_editor.dart';
 
-/// Bottom sheet for changing the serving size of an existing [FoodEntry].
+/// Bottom sheet for correcting an existing [FoodEntry]: how much it was, and
+/// which meal it belongs to.
 ///
 /// Shared by the Today screen and the history day sheet so editing behaves
 /// identically wherever the user finds the entry.
@@ -41,35 +43,28 @@ class _EditEntrySheet extends StatefulWidget {
 }
 
 class _EditEntrySheetState extends State<_EditEntrySheet> {
-  late final TextEditingController _ctrl;
+  late FoodAmount? _amount = widget.entry.amount;
+  late MealType _meal = widget.entry.meal;
 
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(
-      text: widget.entry.servingGrams.round().toString(),
-    );
-    // Live-preview the recalculated totals as the user types.
-    _ctrl.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  double? get _grams {
-    final g = double.tryParse(_ctrl.text.replaceAll(',', '.'));
-    return (g != null && g > 0) ? g : null;
-  }
+  /// Grams, servings when the food has them, and whatever unit the entry was
+  /// logged in. The full list belongs on the log screen.
+  List<ServingUnit> get _units => [
+    for (final u in ServingUnitData.forServingSize(
+      widget.entry.servingSizeGrams,
+    ))
+      if (u == ServingUnit.serving ||
+          u == ServingUnit.grams ||
+          u == widget.entry.unit)
+        u,
+  ];
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.pal;
     final e = widget.entry;
-    final grams = _grams ?? e.servingGrams;
+    final amount = _amount;
+    final grams = amount?.gramsFor(e.servingSizeGrams) ?? e.servingGrams;
     final factor = grams / 100;
 
     return Column(
@@ -86,7 +81,7 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                 color: p.sunken,
                 shape: BoxShape.circle,
               ),
-              child: Text(e.meal.emoji, style: const TextStyle(fontSize: 22)),
+              child: Text(_meal.emoji, style: const TextStyle(fontSize: 22)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -107,26 +102,15 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
           ],
         ),
         const SizedBox(height: 18),
-        TextField(
-          controller: _ctrl,
+        // The size snapshotted on the entry, not the food's, so an old entry
+        // keeps its own meaning.
+        AmountEditor(
+          initial: e.amount,
+          servingSizeGrams: e.servingSizeGrams,
+          units: _units,
           autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          style: PtText.number(20, color: p.text),
-          decoration: InputDecoration(
-            labelText: l10n.servingSizeLabel,
-            suffixText: 'g',
-          ),
+          onChanged: (a) => setState(() => _amount = a),
         ),
-        // Same serving equivalent the log screen shows, so editing an entry
-        // reads the same way as creating one. Uses the size snapshotted on
-        // the entry, not the food, so an old entry keeps its own meaning.
-        if (servingLabel(l10n, grams, e.servingSizeGrams) != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            gramsWithServings(l10n, grams, e.servingSizeGrams),
-            style: PtText.small(color: p.textMuted),
-          ),
-        ],
         const SizedBox(height: 16),
         // Live preview of what this serving works out to.
         NutrientRow(
@@ -134,6 +118,21 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
           protein: e.proteinPer100 * factor,
           carbs: e.carbsPer100 * factor,
           fat: e.fatPer100 * factor,
+        ),
+        const SizedBox(height: 16),
+        // Logged to the wrong meal: one tap moves it.
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in MealType.values)
+              PtChoiceChip(
+                label: m.localizedLabel(l10n),
+                leading: m.emoji,
+                selected: _meal == m,
+                onTap: () => setState(() => _meal = m),
+              ),
+          ],
         ),
         const SizedBox(height: 20),
         Row(
@@ -152,12 +151,14 @@ class _EditEntrySheetState extends State<_EditEntrySheet> {
                 label: l10n.update,
                 expand: true,
                 haptic: true,
-                onPressed: _grams == null
+                onPressed: amount == null
                     ? null
                     : () {
                         context.read<FoodStore>().updateEntryServing(
                           e.id,
-                          _grams!,
+                          grams,
+                          unit: amount.unit,
+                          meal: _meal,
                         );
                         Navigator.pop(context);
                       },

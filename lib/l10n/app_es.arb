@@ -103,6 +103,8 @@
   "yourResults": "Tus resultados",
   "bmrLabel": "TMB (tasa metabólica basal)",
   "tdeeMaintenance": "TDEE (mantenimiento)",
+  "tdeeNoteUnderweight": "Tu peso ya es más bien bajo, así que este objetivo lo mantiene en lugar de reducirlo.",
+  "tdeeNoteMinor": "Todavía estás creciendo, así que este objetivo cubre lo que necesitas en lugar de recortar calorías.",
   "bmiLabel": "IMC",
   "suggestedGoals": "Objetivos sugeridos",
   "applyGoals": "Aplicar estos objetivos",
@@ -345,7 +347,8 @@
   "featWeightTrendSub": "Gráfico de 30 y 90 días con media de 7 días y tu cambio en el periodo.",
   "featHealthSyncTitle": "Sincronización de Salud",
   "featHealthSyncSub": "Las calorías y el peso registrados van a Apple Salud o Health Connect; los pasos y el peso vuelven.",
-  "privacyOptions": "Opciones de privacidad",
+  "privacyOptions": "Opciones de privacidad",
+
   "privacyOptionsSubtitle": "Cambia tu consentimiento para anuncios personalizados",
   "appearanceTitle": "Apariencia",
   "appearanceSubtitle": "Igual que tu teléfono o elige un estilo.",
@@ -370,5 +373,14 @@
   "shareFailed": "No se pudo compartir. Inténtalo de nuevo.",
   "reminderPermissionDenied": "Las notificaciones de PlateSimple están desactivadas. Actívalas en Ajustes para recibir recordatorios.",
   "privacyPolicySubtitle": "Cómo trata PlateSimple tus datos",
-  "foodSearchUnreachable": "No se pudo conectar con la base de datos de alimentos. Revisa tu conexión e inténtalo de nuevo."
+  "foodSearchUnreachable": "No se pudo conectar con la base de datos de alimentos. Revisa tu conexión e inténtalo de nuevo.",
+  "unitServing": "Ración",
+  "yesterday": "Ayer",
+  "undo": "Deshacer",
+  "chooseDay": "Elegir un día",
+  "sameAsYesterday": "Lo mismo que ayer",
+  "copyToToday": "Copiar a hoy",
+  "copiedToToday": "{count, plural, =1{Se copió 1 elemento a hoy.} other{Se copiaron {count} elementos a hoy.}}",
+  "productWithoutCalories": "Este producto no tiene calorías en la base de datos. Cópialas del envase.",
+  "recipeWithoutWeight": "Los ingredientes de esta receta aún no tienen peso. Edita primero la receta."
 }

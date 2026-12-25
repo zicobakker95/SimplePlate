@@ -102,6 +102,7 @@ void mockPlugins() {
     'plugins.flutter.io/firebase_core',
     'dexterous.com/flutter/local_notifications',
     'home_widget',
+    'home_widget/updates',
     'dev.britannio.in_app_review',
     'plugins.flutter.io/path_provider',
   ]) {

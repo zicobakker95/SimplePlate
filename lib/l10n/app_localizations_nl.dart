@@ -343,6 +343,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (onderhoud)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Je gewicht is al aan de lage kant, dus dit doel houdt het op peil in plaats van het te verlagen.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Je bent nog in de groei, dus dit doel geeft je wat je nodig hebt en schrapt geen calorieën.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1244,4 +1252,41 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'De voedseldatabase is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get unitServing => 'Portie';
+
+  @override
+  String get yesterday => 'Gisteren';
+
+  @override
+  String get undo => 'Ongedaan maken';
+
+  @override
+  String get chooseDay => 'Kies een dag';
+
+  @override
+  String get sameAsYesterday => 'Zelfde als gisteren';
+
+  @override
+  String get copyToToday => 'Kopieer naar vandaag';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items naar vandaag gekopieerd.',
+      one: '1 item naar vandaag gekopieerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories =>
+      'Van dit product staan geen calorieën in de database. Neem ze over van de verpakking.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'De ingrediënten van dit recept hebben nog geen gewicht. Bewerk eerst het recept.';
 }

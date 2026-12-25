@@ -345,6 +345,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tdeeMaintenance => 'TDEE (Erhaltung)';
 
   @override
+  String get tdeeNoteUnderweight =>
+      'Dein Gewicht ist schon eher niedrig. Dieses Ziel hält es deshalb stabil, statt es zu senken.';
+
+  @override
+  String get tdeeNoteMinor =>
+      'Du bist noch im Wachstum. Dieses Ziel deckt deshalb deinen Bedarf, statt Kalorien einzusparen.';
+
+  @override
   String get bmiLabel => 'BMI';
 
   @override
@@ -1246,4 +1254,41 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get foodSearchUnreachable =>
       'Die Lebensmitteldatenbank ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get unitServing => 'Portion';
+
+  @override
+  String get yesterday => 'Gestern';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get chooseDay => 'Tag auswählen';
+
+  @override
+  String get sameAsYesterday => 'Wie gestern';
+
+  @override
+  String get copyToToday => 'Auf heute kopieren';
+
+  @override
+  String copiedToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge auf heute kopiert.',
+      one: '1 Eintrag auf heute kopiert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productWithoutCalories =>
+      'Zu diesem Produkt stehen keine Kalorien in der Datenbank. Übernimm sie von der Packung.';
+
+  @override
+  String get recipeWithoutWeight =>
+      'Die Zutaten dieses Rezepts haben noch kein Gewicht. Bearbeite zuerst das Rezept.';
 }

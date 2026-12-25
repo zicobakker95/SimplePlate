@@ -6,14 +6,20 @@ enum PtToastTone { neutral, success, warning }
 
 /// Floating toast with an icon, built on SnackBar so it stacks, times out and
 /// is announced like any other snackbar.
+///
+/// [onAction] adds a button such as Undo, labelled [actionLabel]; the toast
+/// then stays a little longer, but still leaves by itself.
 void showPtToast(
   BuildContext context,
   String message, {
   IconData? icon,
   PtToastTone tone = PtToastTone.neutral,
   Widget? leading,
-  Duration duration = const Duration(seconds: 3),
+  String? actionLabel,
+  VoidCallback? onAction,
+  Duration? duration,
 }) {
+  final hasAction = actionLabel != null && onAction != null;
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   final p = context.pal;
@@ -27,7 +33,15 @@ void showPtToast(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        duration: duration,
+        duration: duration ?? Duration(seconds: hasAction ? 5 : 3),
+        persist: false,
+        action: hasAction
+            ? SnackBarAction(
+                label: actionLabel,
+                textColor: accent,
+                onPressed: onAction,
+              )
+            : null,
         content: Row(
           children: [
             if (leading != null) ...[

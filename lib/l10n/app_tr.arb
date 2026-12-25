@@ -103,6 +103,8 @@
   "yourResults": "Sonuçların",
   "bmrLabel": "BMR (bazal metabolizma hızı)",
   "tdeeMaintenance": "TDEE (koruma)",
+  "tdeeNoteUnderweight": "Kilon zaten biraz düşük, bu yüzden bu hedef onu azaltmak yerine koruyor.",
+  "tdeeNoteMinor": "Hâlâ büyüme çağındasın, bu yüzden bu hedef kaloriyi kısmak yerine ihtiyacını karşılıyor.",
   "bmiLabel": "BMI",
   "suggestedGoals": "Önerilen hedefler",
   "applyGoals": "Bu hedefleri uygula",
@@ -363,5 +365,14 @@
   "shareFailed": "Şu anda paylaşılamadı. Lütfen tekrar dene.",
   "reminderPermissionDenied": "PlateSimple için bildirimler kapalı. Hatırlatma almak için Ayarlar'dan aç.",
   "privacyPolicySubtitle": "PlateSimple verilerini nasıl işler",
-  "foodSearchUnreachable": "Gıda veritabanına ulaşılamadı. Bağlantını kontrol edip tekrar dene."
+  "foodSearchUnreachable": "Gıda veritabanına ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "unitServing": "Porsiyon",
+  "yesterday": "Dün",
+  "undo": "Geri al",
+  "chooseDay": "Gün seç",
+  "sameAsYesterday": "Dünküyle aynı",
+  "copyToToday": "Bugüne kopyala",
+  "copiedToToday": "{count, plural, =1{1 öğe bugüne kopyalandı.} other{{count} öğe bugüne kopyalandı.}}",
+  "productWithoutCalories": "Bu ürünün kalorisi veri tabanında yok. Paketin üzerinden yaz.",
+  "recipeWithoutWeight": "Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle."
 }

@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../models/activity_entry.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
+import '../utils/number_input.dart';
 
 /// Common activity presets for quick logging. [key] selects the localized
 /// label; [met] is the metabolic equivalent for the calorie estimate.
@@ -171,18 +172,25 @@ class _LogActivitySheetState extends State<_LogActivitySheet> {
   _Preset? _selectedPreset;
   bool _manualMode = false;
 
-  // Body weight used for MET-based calorie estimate (default 70 kg).
+  // Body weight used for MET-based calorie estimate (default 70 kg). The last
+  // weigh-in is newer than the calculator's profile, when there is one.
   double get _bodyWeightKg {
-    final profile = context.read<FoodStore>().userProfile;
-    return profile?.weightKg ?? 70.0;
+    final store = context.read<FoodStore>();
+    return store.latestWeight?.kg ?? store.userProfile?.weightKg ?? 70.0;
   }
 
   int _estimateCalories() {
     final preset = _selectedPreset;
     if (preset == null) return 0;
-    final mins = int.tryParse(_durationCtrl.text) ?? 30;
+    final mins = _minutes;
     // MET × weight(kg) × duration(h)
     return (preset.met * _bodyWeightKg * mins / 60).round();
+  }
+
+  /// The duration as typed; 0 when it is no number, or longer than a day.
+  int get _minutes {
+    final m = parseWhole(_durationCtrl.text) ?? 0;
+    return m > 24 * 60 ? 0 : m;
   }
 
   void _warn(String message) => showPtToast(
@@ -194,7 +202,7 @@ class _LogActivitySheetState extends State<_LogActivitySheet> {
 
   Future<void> _log() async {
     final l10n = context.l10n;
-    final duration = int.tryParse(_durationCtrl.text) ?? 0;
+    final duration = _minutes;
     if (duration <= 0) {
       _warn(l10n.enterValidDuration);
       return;
@@ -207,8 +215,8 @@ class _LogActivitySheetState extends State<_LogActivitySheet> {
       name = _nameCtrl.text.trim().isEmpty
           ? l10n.customActivity
           : _nameCtrl.text.trim();
-      burned = int.tryParse(_calCtrl.text) ?? 0;
-      if (burned <= 0) {
+      burned = parseWhole(_calCtrl.text) ?? 0;
+      if (burned <= 0 || burned > 20000) {
         _warn(l10n.enterCaloriesBurned);
         return;
       }

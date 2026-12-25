@@ -1,4 +1,5 @@
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n.dart';
+import '../models/serving_unit.dart';
 
 /// Formats an amount as grams, plus the serving equivalent when the food
 /// declares one: `100 g (2 servings)`.
@@ -18,6 +19,14 @@ String gramsWithServings(
   final servings = servingLabel(l10n, grams, servingSizeGrams);
   return servings == null ? base : '$base ($servings)';
 }
+
+/// An amount the way it was typed: `100 g`, `2 servings`, `1.5 × Cup`.
+String amountLabel(AppLocalizations l10n, FoodAmount amount) => switch (amount.unit) {
+  ServingUnit.grams => '${amount.text} g',
+  ServingUnit.serving =>
+    amount.text == '1' ? l10n.servingOne : l10n.servingMany(amount.text),
+  _ => '${amount.text} × ${amount.unit.localizedLabel(l10n)}',
+};
 
 /// "2 servings" / "1 serving", localized, or null when the food declares no
 /// serving size — which is the common case, so every caller must handle null.

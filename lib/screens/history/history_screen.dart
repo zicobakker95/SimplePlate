@@ -11,12 +11,14 @@ import '../../screens/premium/premium_screen.dart';
 import '../../services/food_store.dart';
 import '../../services/subscription_service.dart';
 import '../../ui/kit.dart';
+import '../../utils/meal_time.dart';
 import '../../widgets/edit_entry_sheet.dart';
 import '../../widgets/meal_section.dart';
 import '../../widgets/rewarded_unlock.dart';
 import '../../widgets/weight_trend_card.dart';
 import '../../services/ad_service.dart';
 import '../../services/ad_config.dart';
+import '../log/add_food_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -229,6 +231,8 @@ Color _adherenceColor(PlatePalette p, double cals, double goal) {
 ///
 /// The sheet reads its entries straight from [FoodStore], so edits and
 /// deletions made inside it refresh the list and the day totals immediately.
+/// Its list sits in a Scaffold of its own, so that a message such as "Logged"
+/// with Undo appears on the sheet and not behind it.
 void showDaySheet(BuildContext context, DateTime date) {
   showModalBottomSheet(
     context: context,
@@ -253,6 +257,7 @@ class _DaySheet extends StatelessWidget {
     final store = context.watch<FoodStore>();
     final entries = store.entriesForDay(date);
     final goals = store.goals;
+    final isToday = isSameDay(date, DateTime.now());
 
     final cals = entries.fold<double>(0, (s, e) => s + e.calories);
     final protein = entries.fold<double>(0, (s, e) => s + e.protein);
@@ -264,37 +269,101 @@ class _DaySheet extends StatelessWidget {
       minChildSize: 0.4,
       maxChildSize: 0.95,
       expand: false,
-      builder: (_, ctrl) => ListView(
-        controller: ctrl,
-        padding: const EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 32),
-        children: [
-          const PtGrabHandle(),
-          Text(
-            DateFormat.yMMMMEEEEd(locale).format(date),
-            style: PtText.title(color: p.text),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${l10n.itemsCount(entries.length)}  ·  '
-            '${cals.round()} / ${goals.dailyCalories} kcal',
-            style: PtText.small(color: p.textMuted),
-          ),
-          const SizedBox(height: 14),
-          // Day totals — recomputed on every store change.
-          NutrientRow(calories: cals, protein: protein, carbs: carbs, fat: fat),
-          const SizedBox(height: 8),
-          if (entries.isEmpty)
-            PtEmptyState(mood: SproutMood.sleepy, title: l10n.noEntriesThatDay)
-          else
-            // Grouped by meal so the day reads the same way the Today tab does.
-            for (final meal in MealType.values)
-              ..._mealBlock(
-                context,
-                meal,
-                entries.where((e) => e.meal == meal).toList(),
-              ),
-        ],
+      builder: (_, ctrl) => Scaffold(
+        backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
+        body: ListView(
+          controller: ctrl,
+          padding: const EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 32),
+          children: [
+            const PtGrabHandle(),
+            Text(
+              DateFormat.yMMMMEEEEd(locale).format(date),
+              style: PtText.title(color: p.text),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${l10n.itemsCount(entries.length)}  ·  '
+              '${cals.round()} / ${goals.dailyCalories} kcal',
+              style: PtText.small(color: p.textMuted),
+            ),
+            const SizedBox(height: 14),
+            // Day totals — recomputed on every store change.
+            NutrientRow(
+              calories: cals,
+              protein: protein,
+              carbs: carbs,
+              fat: fat,
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                PtButton(
+                  label: l10n.addFoodTitle,
+                  icon: Icons.add_rounded,
+                  tone: PtButtonTone.soft,
+                  compact: true,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => AddFoodScreen(
+                        defaultMeal: isToday
+                            ? mealForTime(DateTime.now())
+                            : firstEmptyMeal(entries),
+                        day: isToday ? null : date,
+                      ),
+                    ),
+                  ),
+                ),
+                if (!isToday && entries.isNotEmpty)
+                  PtButton(
+                    label: l10n.copyToToday,
+                    icon: Icons.copy_all_rounded,
+                    tone: PtButtonTone.outline,
+                    compact: true,
+                    onPressed: () => _copyToToday(context, entries),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (entries.isEmpty)
+              PtEmptyState(
+                mood: SproutMood.sleepy,
+                title: l10n.noEntriesThatDay,
+              )
+            else
+              // Grouped by meal so the day reads the same way the Today tab does.
+              for (final meal in MealType.values)
+                ..._mealBlock(
+                  context,
+                  meal,
+                  entries.where((e) => e.meal == meal).toList(),
+                ),
+          ],
+        ),
       ),
+    );
+  }
+
+  /// Logs [entries] again today, then closes the sheet: the toast with Undo
+  /// would sit behind it.
+  Future<void> _copyToToday(
+    BuildContext context,
+    List<FoodEntry> entries,
+  ) async {
+    final store = context.read<FoodStore>();
+    final l10n = context.l10n;
+    final copies = await store.copyEntries(entries);
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    showPtToast(
+      context,
+      l10n.copiedToToday(copies.length),
+      icon: Icons.check_circle_rounded,
+      tone: PtToastTone.success,
+      actionLabel: l10n.undo,
+      onAction: () => store.deleteEntries({for (final c in copies) c.id}),
     );
   }
 
@@ -326,6 +395,16 @@ class _DaySheet extends StatelessWidget {
               '${mealCals.round()} kcal',
               style: PtText.number(13, color: p.primary),
             ),
+            if (!isSameDay(date, DateTime.now())) ...[
+              const SizedBox(width: 6),
+              PtIconButton(
+                icon: Icons.copy_all_rounded,
+                tooltip: l10n.copyToToday,
+                size: 36,
+                iconSize: 18,
+                onPressed: () => _copyToToday(context, entries),
+              ),
+            ],
           ],
         ),
       ),
@@ -519,10 +598,12 @@ class _WeeklySummaryCard extends StatelessWidget {
     final p = context.pal;
     final locale = dateLocaleOf(context);
     final now = DateTime.now();
-    final days = List.generate(7, (i) {
-      final d = now.subtract(Duration(days: 6 - i));
-      return DateTime(d.year, d.month, d.day);
-    });
+    // Calendar days, not steps of 24 hours: those skip or repeat a day
+    // around the clock change.
+    final days = List.generate(
+      7,
+      (i) => DateTime(now.year, now.month, now.day - (6 - i)),
+    );
     final cals = days.map((d) => store.caloriesTotalsForDay(d)).toList();
     final avg = cals.reduce((a, b) => a + b) / 7;
     final goal = goals.dailyCalories.toDouble();

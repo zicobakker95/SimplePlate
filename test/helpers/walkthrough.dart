@@ -100,6 +100,8 @@ Future<void> walkMainScreens(
   await capture('06_own_food');
   await tap(find.text(l10n().saveAndLog));
   expect(find.byType(FoodDetailScreen), findsOneWidget);
+  // A food with a serving size opens at one serving.
+  await tap(on(FoodDetailScreen, find.text(l10n().unitGram)));
   await tester.enterText(
     on(FoodDetailScreen, find.byType(TextField)).first,
     '250',
