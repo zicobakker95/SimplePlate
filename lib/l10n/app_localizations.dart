@@ -603,6 +603,24 @@ abstract class AppLocalizations {
   /// **'About PlateSimple'**
   String get aboutTitle;
 
+  /// No description provided for @moreFromZiba.
+  ///
+  /// In en, this message translates to:
+  /// **'More from ZiBa'**
+  String get moreFromZiba;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @foodDataCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Food data provided by Open Food Facts (openfoodfacts.org) — open database, open data, made by everyone.'**
+  String get foodDataCredit;
+
   /// No description provided for @premiumBannerUpgradeTitle.
   ///
   /// In en, this message translates to:

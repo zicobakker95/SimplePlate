@@ -272,6 +272,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutTitle => 'PlateSimple hakkında';
 
   @override
+  String get moreFromZiba => 'ZiBa\'dan daha fazlası';
+
+  @override
+  String appVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Gıda verileri Open Food Facts\'ten (openfoodfacts.org) alınır: herkesin katkıda bulunduğu açık bir veritabanı.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Premium\'a geç';
 
   @override
@@ -835,7 +847,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get kcalAvgEmpty => '— kcal ort.';
+  String get kcalAvgEmpty => 'ort. — kcal';
 
   @override
   String get weightTrend => 'Kilo trendi';

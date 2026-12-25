@@ -295,7 +295,7 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
                               const SizedBox(width: 8),
                               _Metric(
                                 l10n.bmiLabel,
-                                r.bmi.toStringAsFixed(1),
+                                oneDecimal(r.bmi, dateLocaleOf(context)),
                                 localizedBmiCategory(l10n, r.bmi),
                                 p.proteinInk,
                               ),

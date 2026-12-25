@@ -119,7 +119,7 @@ class _TrendBody extends StatelessWidget {
               ),
               if (latest != null)
                 Text(
-                  unit.format(latest),
+                  unit.format(latest, locale: dateLocaleOf(context)),
                   style: PtText.number(16, color: p.primary),
                 ),
             ],
@@ -145,7 +145,11 @@ class _TrendBody extends StatelessWidget {
                   change == null
                       ? l10n.weightTrendNoChange
                       : l10n.weightTrendChange(
-                          unit.format(change, signed: true),
+                          unit.format(
+                            change,
+                            signed: true,
+                            locale: dateLocaleOf(context),
+                          ),
                           days,
                         ),
                   textAlign: TextAlign.end,
@@ -195,17 +199,11 @@ class _TrendBody extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  DateFormat(
-                    'MMM d',
-                    locale,
-                  ).format(trend.entries.first.loggedAt),
+                  DateFormat.MMMd(locale).format(trend.entries.first.loggedAt),
                   style: PtText.tiny(color: p.textMuted),
                 ),
                 Text(
-                  DateFormat(
-                    'MMM d',
-                    locale,
-                  ).format(trend.entries.last.loggedAt),
+                  DateFormat.MMMd(locale).format(trend.entries.last.loggedAt),
                   style: PtText.tiny(color: p.textMuted),
                 ),
               ],

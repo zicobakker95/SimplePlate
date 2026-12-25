@@ -270,6 +270,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutTitle => 'About PlateSimple';
 
   @override
+  String get moreFromZiba => 'More from ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Food data provided by Open Food Facts (openfoodfacts.org) — open database, open data, made by everyone.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Upgrade to Premium';
 
   @override
@@ -1482,6 +1494,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutTitle => '關於 PlateSimple';
+
+  @override
+  String get moreFromZiba => '更多 ZiBa App';
+
+  @override
+  String appVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      '食品資料由 Open Food Facts（openfoodfacts.org）提供，是大家共同建立的開放資料庫。';
 
   @override
   String get premiumBannerUpgradeTitle => '升級至 Premium';

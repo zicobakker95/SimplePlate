@@ -834,7 +834,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           const SizedBox(height: 28),
           MoreFromZiba(
             selfId: 'platesimple',
-            title: 'More from ZiBa',
+            title: l10n.moreFromZiba,
             textColor: p.text,
             mutedColor: p.textMuted,
             cardColor: p.surface,
@@ -859,9 +859,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     FutureBuilder<String?>(
                       future: _appVersion,
                       builder: (context, snap) => Text(
-                        '${snap.data == null ? '' : 'Version ${snap.data}\n'}'
-                        'Food data provided by Open Food Facts (openfoodfacts.org) — '
-                        'open database, open data, made by everyone.',
+                        [
+                          if (snap.data case final version?)
+                            l10n.appVersion(version),
+                          l10n.foodDataCredit,
+                        ].join('\n'),
                         style: PtText.tiny(
                           color: p.textMuted,
                         ).copyWith(height: 1.5),

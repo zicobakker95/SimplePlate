@@ -166,7 +166,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onbStayOnTrackBody =>
-      'Sta meldingen toe zodat we je kunnen herinneren om maaltijden te loggen en je reeks levend te houden.';
+      'Sta meldingen toe zodat we je eraan kunnen herinneren je maaltijden te loggen en je reeks levend te houden.';
 
   @override
   String get goalsDailyTargets => 'Dagelijkse voedingsdoelen';
@@ -214,7 +214,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get resetWaterTitle => 'Water resetten?';
 
   @override
-  String get resetWaterBody => 'De waterstand van vandaag terugzetten naar 0?';
+  String get resetWaterBody => 'De waterteller van vandaag terugzetten naar 0?';
 
   @override
   String get reminderTitle => 'Dagelijkse herinnering';
@@ -237,7 +237,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get feedbackBody =>
-      'Ik ben een soloontwikkelaar en jouw feedback helpt PlateSimple beter te maken. Kost minder dan een minuut!';
+      'Ik ben een solo-ontwikkelaar en jouw feedback helpt PlateSimple beter te maken. Kost minder dan een minuut!';
 
   @override
   String get feedbackShare => 'Feedback delen';
@@ -269,6 +269,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Over PlateSimple';
+
+  @override
+  String get moreFromZiba => 'Meer van ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Versie $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Voedingsgegevens van Open Food Facts (openfoodfacts.org): een open database, gemaakt door iedereen.';
 
   @override
   String get premiumBannerUpgradeTitle => 'Upgraden naar Premium';
@@ -864,7 +876,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'van $n doel';
+    return 'doel: $n';
   }
 
   @override
@@ -903,7 +915,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen interstitial- of beloningsadvertenties. Nooit.';
 
   @override
-  String get featSupportTitle => 'Steun een soloontwikkelaar';
+  String get featSupportTitle => 'Steun een solo-ontwikkelaar';
 
   @override
   String get featSupportSub =>

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
@@ -329,7 +328,7 @@ class _Header extends StatelessWidget {
         : now.hour < 18
         ? l10n.greetingAfternoon
         : l10n.greetingEvening;
-    final date = DateFormat('EEEE, MMM d', locale).format(now);
+    final date = weekdayAndDate(locale).format(now);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(Pt.gutter, 12, 8, 8).capped(context),

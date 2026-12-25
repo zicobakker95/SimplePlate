@@ -274,6 +274,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aboutTitle => 'Informazioni su PlateSimple';
 
   @override
+  String get moreFromZiba => 'Altre app di ZiBa';
+
+  @override
+  String appVersion(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get foodDataCredit =>
+      'Dati sugli alimenti di Open Food Facts (openfoodfacts.org): un database aperto, creato da tutti.';
+
+  @override
   String get premiumBannerUpgradeTitle => 'Passa a Premium';
 
   @override
@@ -380,7 +392,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get bmiOverweight => 'Sovrappeso';
 
   @override
-  String get bmiObese => 'Obeso';
+  String get bmiObese => 'Obesità';
 
   @override
   String get todayShareTooltip => 'Condividi la tua giornata';
@@ -868,7 +880,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String ofGoal(int n) {
-    return 'su $n obiettivo';
+    return 'obiettivo: $n';
   }
 
   @override
@@ -1172,7 +1184,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeDark => 'Scuro';
 
   @override
-  String get goalReachedToast => 'Oggi sei in pieno obiettivo. Ottimo lavoro!';
+  String get goalReachedToast =>
+      'Oggi hai centrato l\'obiettivo. Ottimo lavoro!';
 
   @override
   String get waterGoalToast => 'Obiettivo acqua raggiunto. Salute!';

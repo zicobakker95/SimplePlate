@@ -5,6 +5,7 @@ import '../models/serving_unit.dart';
 import '../models/user_profile.dart';
 import 'app_localizations.dart';
 
+export '../utils/locale_text.dart';
 export 'app_localizations.dart';
 
 /// Concise access: `context.l10n.someKey`.
