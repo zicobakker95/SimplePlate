@@ -140,7 +140,7 @@
   "weightInvalid": "Saisissez un poids valide.",
   "weightSubtitleToday": "{kg}  ·  enregistré aujourd'hui",
   "weightSubtitleDate": "{kg}  ·  enregistré le {date}",
-  "healthSync": "Sync Santé",
+  "healthSync": "Synchro Santé",
   "healthConnectApple": "Connectez Apple Santé pour importer les calories brûlées et synchroniser votre nutrition.",
   "healthConnectGoogle": "Connectez Santé Connect pour importer les calories brûlées et synchroniser votre nutrition.",
   "connectHealth": "Connecter Santé",

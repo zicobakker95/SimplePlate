@@ -280,7 +280,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get premiumBannerUpgradeTitle => 'Upgraden naar Premium';
 
   @override
-  String get premiumBannerMemberTitle => 'Je bent een Premium-lid';
+  String get premiumBannerMemberTitle => 'Je bent Premium-lid';
 
   @override
   String get premiumBannerUpgradeSub =>
