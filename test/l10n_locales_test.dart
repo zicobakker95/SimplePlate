@@ -44,11 +44,12 @@ void main() {
     }
 
     test('French says vous, never tu', () {
-      // Not \b: that takes the "tes" of "êtes" for a word.
+      // Not \b: that takes the "tes" of "êtes" for a word. The verbs in -e
+      // only with a capital: "et vérifie votre objectif" is about the app.
       final informal = RegExp(
-        r"(?<!\p{L})(tu|toi|ton|ta|tes|réessaie|vérifie|modifie|active-l(?:a|e|es)|"
-        r"ajoute|choisis|scanne|appuie|saisis)(?!\p{L})|(?<!\p{L})t'",
-        caseSensitive: false,
+        r"(?<!\p{L})([Tt]u|[Tt]oi|[Tt]on|[Tt]a|[Tt]es|[Rr]éessaie|"
+        r"[Cc]hoisis|[Ss]aisis|[Aa]ctive-l(?:a|e|es)|Vérifie|Modifie|"
+        r"Ajoute|Scanne|Appuie)(?!\p{L})|(?<!\p{L})[Tt]'",
         unicode: true,
       );
       _arb('fr').forEach((k, v) {
