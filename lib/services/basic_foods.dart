@@ -191,7 +191,7 @@ class BasicFoods {
   /// [folded] without its endings, so that a plural finds the food. A recipe
   /// in Polish also puts what is weighed in the genitive: "200 g mąki".
   static String stem(String folded, String language) => language != 'pl'
-      ? _Names._stem(folded)
+      ? _stem(folded)
       : [
           for (final word in folded.split(' '))
             if (word.length < 4)
