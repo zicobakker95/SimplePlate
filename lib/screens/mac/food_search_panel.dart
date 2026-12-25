@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../models/food_entry.dart';
 import '../../models/food_item.dart';
 import '../../models/recipe.dart';
+import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../widgets/quick_add_sheet.dart';
@@ -636,8 +637,64 @@ Future<void> quickAdd(BuildContext context, FoodFinder finder) async {
 }
 
 /// A new recipe, or changes to [recipe].
-Future<void> openRecipe(BuildContext context, [Recipe? recipe]) =>
-    pushPtPage<void>(
+Future<void> openRecipe(
+  BuildContext context,
+  FoodFinder finder, [
+  Recipe? recipe,
+]) => pushPtPage<void>(
+  context,
+  builder: (_) =>
+      CreateRecipeScreen(existing: recipe, searchService: finder.source),
+);
+
+/// Finds a food without logging it, as an ingredient of a recipe.
+Future<FoodItem?> pickFood(BuildContext context, FoodSearchService source) =>
+    pushPtPage<FoodItem>(
       context,
-      builder: (_) => CreateRecipeScreen(existing: recipe),
+      width: 520,
+      height: 640,
+      builder: (_) => _FoodPicker(source),
     );
+
+class _FoodPicker extends StatefulWidget {
+  const _FoodPicker(this.source);
+  final FoodSearchService source;
+
+  @override
+  State<_FoodPicker> createState() => _FoodPickerState();
+}
+
+class _FoodPickerState extends State<_FoodPicker> {
+  late final _finder = FoodFinder(
+    context.read<FoodStore>(),
+    source: widget.source,
+    onPick: (food) => Navigator.pop(context, food),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _finder.focusField();
+  }
+
+  @override
+  void dispose() {
+    _finder.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: ptPageBar(context, title: context.l10n.pickIngredientTitle),
+    body: Padding(
+      padding: const EdgeInsets.fromLTRB(Pt.gutter, 4, Pt.gutter, Pt.gutter),
+      child: Column(
+        children: [
+          FoodSearchField(_finder),
+          const SizedBox(height: 12),
+          Expanded(child: FoodPanel(_finder)),
+        ],
+      ),
+    ),
+  );
+}

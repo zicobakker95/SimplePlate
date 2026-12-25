@@ -123,7 +123,7 @@ class _FoodListState extends State<FoodList> {
         'new recipe',
         label: l10n.createNewRecipe,
         icon: Icons.add_rounded,
-        run: () => openRecipe(context),
+        run: () => openRecipe(context, _finder),
       ),
     );
   }
@@ -674,7 +674,7 @@ class _FoodRow extends StatelessWidget {
           l10n.edit,
           icon: Icons.edit_outlined,
           onSelected: () => recipe != null
-              ? openRecipe(context, recipe)
+              ? openRecipe(context, finder, recipe)
               : editFood(context, finder, item),
         ),
         PtMenuItem(

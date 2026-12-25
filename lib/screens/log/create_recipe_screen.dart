@@ -5,15 +5,21 @@ import 'package:uuid/uuid.dart';
 import '../../l10n/l10n.dart';
 import '../../models/food_item.dart';
 import '../../models/recipe.dart';
+import '../../platform_caps.dart';
+import '../../services/food_search_service.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
+import '../mac/food_search_panel.dart';
 import 'add_food_screen.dart';
 
 class CreateRecipeScreen extends StatefulWidget {
-  const CreateRecipeScreen({super.key, this.existing});
+  const CreateRecipeScreen({super.key, this.existing, this.searchService});
 
   final Recipe? existing;
+
+  /// Where the Mac looks for ingredients.
+  final FoodSearchService? searchService;
 
   static Route<void> route({Recipe? existing}) =>
       MaterialPageRoute(builder: (_) => CreateRecipeScreen(existing: existing));
@@ -57,7 +63,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     _descCtrl.dispose();
     _servingsCtrl.dispose();
     for (final i in _ingredients) {
-      i.gramsCtrl.dispose();
+      i.dispose();
     }
     super.dispose();
   }
@@ -78,20 +84,35 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   }
 
   Future<void> _pickIngredient() async {
-    final item = await Navigator.push<FoodItem>(
-      context,
-      MaterialPageRoute(builder: (_) => const AddFoodScreen(pickMode: true)),
-    );
+    final item = PlatformCaps.desktop
+        ? await pickFood(
+            context,
+            widget.searchService ?? FoodSearchService.instance,
+          )
+        : await Navigator.push<FoodItem>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AddFoodScreen(pickMode: true),
+            ),
+          );
     if (item == null) return;
-    setState(() {
-      _ingredients.add(
-        _EditableIngredient(
-          item: item,
-          gramsCtrl: TextEditingController(text: '100'),
-          isNew: true,
-        ),
-      );
-    });
+    final added = _EditableIngredient(
+      item: item,
+      gramsCtrl: TextEditingController(text: '100'),
+      isNew: true,
+    );
+    setState(() => _ingredients.add(added));
+    if (PlatformCaps.desktop) {
+      // The weight is next; what is typed replaces the 100.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        added.gramsField.requestFocus();
+        added.gramsCtrl.selection = const TextSelection(
+          baseOffset: 0,
+          extentOffset: 3,
+        );
+      });
+    }
   }
 
   void _warn(String message) => showPtToast(
@@ -241,7 +262,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                 onRemove: () {
                   setState(() {
                     final ing = _ingredients.removeAt(idx);
-                    ing.gramsCtrl.dispose();
+                    ing.dispose();
                   });
                 },
               ),
@@ -298,23 +319,13 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
           ],
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        left: false,
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Pt.gutter,
-            8,
-            Pt.gutter,
-            12,
-          ).capped(context),
-          child: PtButton(
-            label: l10n.save,
-            icon: Icons.check_rounded,
-            expand: true,
-            loading: _saving,
-            onPressed: _saving ? null : _save,
-          ),
+      bottomNavigationBar: PtPageFooter(
+        child: PtButton(
+          label: l10n.save,
+          icon: Icons.check_rounded,
+          expand: true,
+          loading: _saving,
+          onPressed: _saving ? null : _save,
         ),
       ),
     );
@@ -329,6 +340,12 @@ class _EditableIngredient {
   });
   final FoodItem item;
   final TextEditingController gramsCtrl;
+  final gramsField = FocusNode();
+
+  void dispose() {
+    gramsCtrl.dispose();
+    gramsField.dispose();
+  }
 
   /// The grams as typed, or null while the field holds no usable number. Both
   /// the totals on screen and what Save stores come from here.
@@ -394,6 +411,7 @@ class _IngredientRow extends StatelessWidget {
                 label: ing.item.name,
                 child: TextField(
                   controller: ing.gramsCtrl,
+                  focusNode: ing.gramsField,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),

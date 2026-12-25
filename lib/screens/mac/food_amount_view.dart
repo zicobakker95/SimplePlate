@@ -207,7 +207,7 @@ class _FoodAmountViewState extends State<FoodAmountView> {
   }
 
   Future<void> _editRecipe(Recipe recipe) async {
-    await openRecipe(context, recipe);
+    await openRecipe(context, _finder, recipe);
     if (!mounted) return;
     final saved = context.read<FoodStore>().recipes.where(
       (r) => r.id == recipe.id,
