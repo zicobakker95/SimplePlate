@@ -7,17 +7,10 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../cross_promo.dart';
 import '../l10n/l10n.dart';
 import '../services/export_service.dart';
 import '../ui/kit.dart';
-
-// Update these once the app is live in the stores.
-const _androidStoreUrl =
-    'https://play.google.com/store/apps/details?id=com.zibaentertainment.simple_plate';
-// ignore: unused_element
-const _iosStoreUrl =
-    'https://apps.apple.com/app/platesimple/id0000000000'; // replace id
-const _shareStoreUrl = _androidStoreUrl; // switch to _iosStoreUrl on iOS builds
 
 /// Renders a summary card of the day's nutrition, captures it as a PNG,
 /// and shares it via the OS share sheet.
@@ -227,7 +220,7 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
   bool _sharing = false;
 
   Future<void> _share(BuildContext buttonContext) async {
-    final shareText = context.l10n.shareText(_shareStoreUrl);
+    final shareText = context.l10n.shareText(kSelfApp.storeUrl);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final failedText = context.l10n.shareFailed;
     // iPad shows the share sheet as a popover anchored here; without an
