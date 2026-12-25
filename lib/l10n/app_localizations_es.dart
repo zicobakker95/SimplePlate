@@ -251,23 +251,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rateAppSub => 'Una reseña ayuda a otros a encontrar PlateSimple';
 
   @override
-  String get dataExportTitle => 'Exportar datos';
+  String get dataExportTitle => 'Copia de seguridad y exportación';
 
   @override
   String get dataExportSubtitle =>
-      'Exporta tu registro de comidas, peso y actividad.';
+      'Tus datos se quedan en este dispositivo. Guarda una copia en un lugar seguro.';
 
   @override
   String get exportCsv => 'Exportar como CSV';
 
   @override
   String get exportCsvSub => 'Compatible con hojas de cálculo';
-
-  @override
-  String get exportJson => 'Exportar como JSON';
-
-  @override
-  String get exportJsonSub => 'Copia de seguridad completa';
 
   @override
   String get aboutTitle => 'Acerca de PlateSimple';
@@ -1276,4 +1270,77 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'Los ingredientes de esta receta aún no tienen peso. Edita primero la receta.';
+
+  @override
+  String get backupCreate => 'Hacer copia de todo';
+
+  @override
+  String get backupCreateSub =>
+      'Un archivo con tu diario, alimentos, recetas y ajustes';
+
+  @override
+  String get backupSubject => 'Copia de PlateSimple';
+
+  @override
+  String get backupRestore => 'Restaurar una copia';
+
+  @override
+  String get backupRestoreSub => 'Elige un archivo que guardaste antes';
+
+  @override
+  String get restoreTitle => '¿Restaurar esta copia?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Creada el $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'Se añade lo nuevo. Lo que ya está en este dispositivo no cambia.';
+
+  @override
+  String get restoreDiary => 'Registros del diario';
+
+  @override
+  String get restoreHere => 'Ya está en este dispositivo';
+
+  @override
+  String get restoreSettings => 'Objetivos y ajustes';
+
+  @override
+  String get restoreSettingsSub =>
+      'Sustituye tus objetivos, unidades, recordatorio y apariencia';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos no se pueden leer y se omiten.',
+      one: '1 elemento no se puede leer y se omite.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Todo lo de esta copia ya está en este dispositivo.';
+
+  @override
+  String get restoreButton => 'Restaurar';
+
+  @override
+  String get restoreDone => 'Copia restaurada';
+
+  @override
+  String get restoreNotABackup =>
+      'Este archivo no es una copia de PlateSimple.';
+
+  @override
+  String get restoreTooNew =>
+      'Esta copia es de una versión más reciente de PlateSimple. Actualiza primero la app.';
+
+  @override
+  String get restoreFavourites => 'Favoritos';
 }

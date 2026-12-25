@@ -248,23 +248,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateAppSub => 'A review helps others find PlateSimple';
 
   @override
-  String get dataExportTitle => 'Data export';
+  String get dataExportTitle => 'Backup and export';
 
   @override
   String get dataExportSubtitle =>
-      'Export your food log, weight, and activity data.';
+      'Your data stays on this device. Keep a copy somewhere safe.';
 
   @override
   String get exportCsv => 'Export as CSV';
 
   @override
   String get exportCsvSub => 'Spreadsheet-compatible format';
-
-  @override
-  String get exportJson => 'Export as JSON';
-
-  @override
-  String get exportJsonSub => 'Full data backup';
 
   @override
   String get aboutTitle => 'About PlateSimple';
@@ -1270,4 +1264,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'The ingredients of this recipe have no weight yet. Edit the recipe first.';
+
+  @override
+  String get backupCreate => 'Back up everything';
+
+  @override
+  String get backupCreateSub =>
+      'One file with your diary, foods, recipes and settings';
+
+  @override
+  String get backupSubject => 'PlateSimple backup';
+
+  @override
+  String get backupRestore => 'Restore a backup';
+
+  @override
+  String get backupRestoreSub => 'Choose a file you saved earlier';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Made on $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'New items are added. What is already on this device stays as it is.';
+
+  @override
+  String get restoreDiary => 'Diary entries';
+
+  @override
+  String get restoreHere => 'Already on this device';
+
+  @override
+  String get restoreSettings => 'Goals and settings';
+
+  @override
+  String get restoreSettingsSub =>
+      'Replaces your goals, units, reminder and appearance';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items can\'t be read and are left out.',
+      one: '1 item can\'t be read and is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Everything in this backup is already on this device.';
+
+  @override
+  String get restoreButton => 'Restore';
+
+  @override
+  String get restoreDone => 'Backup restored';
+
+  @override
+  String get restoreNotABackup => 'This file isn\'t a PlateSimple backup.';
+
+  @override
+  String get restoreTooNew =>
+      'This backup was made by a newer version of PlateSimple. Update the app first.';
+
+  @override
+  String get restoreFavourites => 'Favourites';
 }

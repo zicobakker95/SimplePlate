@@ -312,7 +312,7 @@ void main() {
           reason: '$kind is not in the backup',
         );
       }
-    }, skip: 'comes with the full backup');
+    });
   });
 
   test('a new goal reaches the home-screen widget at once', () async {

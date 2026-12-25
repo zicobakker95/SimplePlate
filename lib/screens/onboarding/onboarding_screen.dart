@@ -8,6 +8,7 @@ import '../../models/nutrition_goals.dart';
 import '../../services/food_store.dart';
 import '../../ui/kit.dart';
 import '../../utils/number_input.dart';
+import '../../widgets/restore_sheet.dart';
 import '../home/home_shell.dart';
 
 enum _GoalMode { manual, percentages, macrosToCalories }
@@ -61,7 +62,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         fatGrams: _fat,
       ),
     );
-    await store.markOnboardingDone();
+    await _openApp();
+  }
+
+  /// Somebody who comes from another phone. With their goals back there is
+  /// nothing left to set up; an export of an older version has no goals.
+  Future<void> _restore() async {
+    final restored = await restoreBackup(context);
+    if (restored == null || !mounted) return;
+    if (restored.settings?.goals == null) {
+      _next();
+    } else {
+      await _openApp();
+    }
+  }
+
+  Future<void> _openApp() async {
+    await context.read<FoodStore>().markOnboardingDone();
     if (!mounted) return;
     Navigator.of(
       context,
@@ -81,7 +98,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
-                  _WelcomePage(onNext: _next),
+                  _WelcomePage(onNext: _next, onRestore: _restore),
                   _GoalsPage(
                     onChanged: (c, p, carbs, f) => setState(() {
                       _calories = c;
@@ -123,8 +140,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _WelcomePage extends StatelessWidget {
-  const _WelcomePage({required this.onNext});
+  const _WelcomePage({required this.onNext, required this.onRestore});
   final VoidCallback onNext;
+  final VoidCallback onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +161,7 @@ class _WelcomePage extends StatelessWidget {
               const SizedBox(height: 28),
               FadeSlideIn(
                 index: 3,
-                child: Text(
+                child: WholeWords(
                   l10n.welcomeTitle,
                   style: PtText.display(color: p.text),
                   textAlign: TextAlign.center,
@@ -167,6 +185,17 @@ class _WelcomePage extends StatelessWidget {
                   expand: true,
                   haptic: true,
                   onPressed: onNext,
+                ),
+              ),
+              const SizedBox(height: 6),
+              FadeSlideIn(
+                index: 6,
+                child: PtButton(
+                  key: const Key('onboarding_restore'),
+                  label: l10n.backupRestore,
+                  tone: PtButtonTone.ghost,
+                  expand: true,
+                  onPressed: onRestore,
                 ),
               ),
               const SizedBox(height: 16),

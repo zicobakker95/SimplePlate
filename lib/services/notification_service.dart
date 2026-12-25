@@ -4,6 +4,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/l10n.dart';
+
 /// Handles daily "time to log your meals" reminders.
 class NotificationService {
   NotificationService._();
@@ -70,6 +72,20 @@ class NotificationService {
     }
     return true;
   }
+
+  /// The daily reminder with the texts of the app, in the language of [l10n].
+  Future<void> scheduleReminder(
+    AppLocalizations l10n, {
+    required int hour,
+    required int minute,
+  }) => scheduleDaily(
+    hour: hour,
+    minute: minute,
+    title: l10n.notifTitle,
+    body: l10n.notifBody,
+    channelName: l10n.notifChannelName,
+    channelDescription: l10n.notifChannelDesc,
+  );
 
   Future<void> scheduleDaily({
     required int hour,

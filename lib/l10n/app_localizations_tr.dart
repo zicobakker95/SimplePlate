@@ -250,23 +250,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir yorum, başkalarının PlateSimple\'ı bulmasına yardımcı olur';
 
   @override
-  String get dataExportTitle => 'Veri dışa aktarma';
+  String get dataExportTitle => 'Yedekleme ve dışa aktarma';
 
   @override
   String get dataExportSubtitle =>
-      'Yemek kaydını, kilo ve aktivite verilerini dışa aktar.';
+      'Verilerin bu cihazda kalır. Güvenli bir yerde bir kopyasını sakla.';
 
   @override
   String get exportCsv => 'CSV olarak dışa aktar';
 
   @override
   String get exportCsvSub => 'Elektronik tabloyla uyumlu biçim';
-
-  @override
-  String get exportJson => 'JSON olarak dışa aktar';
-
-  @override
-  String get exportJsonSub => 'Tam veri yedeği';
 
   @override
   String get aboutTitle => 'PlateSimple hakkında';
@@ -1271,4 +1265,74 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'Bu tarifteki malzemelerin henüz ağırlığı yok. Önce tarifi düzenle.';
+
+  @override
+  String get backupCreate => 'Her şeyi yedekle';
+
+  @override
+  String get backupCreateSub =>
+      'Günlüğün, yiyeceklerin, tariflerin ve ayarların tek bir dosyada';
+
+  @override
+  String get backupSubject => 'PlateSimple yedeği';
+
+  @override
+  String get backupRestore => 'Yedeği geri yükle';
+
+  @override
+  String get backupRestoreSub => 'Daha önce kaydettiğin bir dosyayı seç';
+
+  @override
+  String get restoreTitle => 'Bu yedek geri yüklensin mi?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Oluşturulma: $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'Yeni olanlar eklenir. Bu cihazda bulunanlar olduğu gibi kalır.';
+
+  @override
+  String get restoreDiary => 'Günlük kayıtları';
+
+  @override
+  String get restoreHere => 'Zaten bu cihazda';
+
+  @override
+  String get restoreSettings => 'Hedefler ve ayarlar';
+
+  @override
+  String get restoreSettingsSub =>
+      'Hedeflerinin, birimlerin, hatırlatıcının ve görünümün yerine geçer';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe okunamıyor ve atlanacak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere => 'Bu yedekteki her şey zaten bu cihazda.';
+
+  @override
+  String get restoreButton => 'Geri yükle';
+
+  @override
+  String get restoreDone => 'Yedek geri yüklendi';
+
+  @override
+  String get restoreNotABackup => 'Bu dosya bir PlateSimple yedeği değil.';
+
+  @override
+  String get restoreTooNew =>
+      'Bu yedek, PlateSimple\'ın daha yeni bir sürümünden. Önce uygulamayı güncelle.';
+
+  @override
+  String get restoreFavourites => 'Favoriler';
 }

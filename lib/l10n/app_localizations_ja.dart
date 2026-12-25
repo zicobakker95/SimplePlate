@@ -242,22 +242,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rateAppSub => 'レビューは他の方が PlateSimple を見つける助けになります';
 
   @override
-  String get dataExportTitle => 'データのエクスポート';
+  String get dataExportTitle => 'バックアップと書き出し';
 
   @override
-  String get dataExportSubtitle => '食事ログ・体重・アクティビティをエクスポートします。';
+  String get dataExportSubtitle => 'データはこの端末の中だけにあります。安全な場所にコピーを残しておきましょう。';
 
   @override
   String get exportCsv => 'CSVでエクスポート';
 
   @override
   String get exportCsvSub => '表計算ソフト対応の形式';
-
-  @override
-  String get exportJson => 'JSONでエクスポート';
-
-  @override
-  String get exportJsonSub => '完全バックアップ';
 
   @override
   String get aboutTitle => 'PlateSimpleについて';
@@ -1225,4 +1219,71 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get recipeWithoutWeight => 'このレシピの材料にはまだ重さがありません。先にレシピを編集してください。';
+
+  @override
+  String get backupCreate => 'すべてバックアップ';
+
+  @override
+  String get backupCreateSub => '記録、食品、レシピ、設定を1つのファイルに';
+
+  @override
+  String get backupSubject => 'PlateSimpleのバックアップ';
+
+  @override
+  String get backupRestore => 'バックアップから復元';
+
+  @override
+  String get backupRestoreSub => '前に保存したファイルを選びます';
+
+  @override
+  String get restoreTitle => 'このバックアップを復元しますか？';
+
+  @override
+  String restoreMadeOn(String date) {
+    return '$dateに作成';
+  }
+
+  @override
+  String get restoreNote => '新しいものだけを追加します。この端末にあるデータはそのまま残ります。';
+
+  @override
+  String get restoreDiary => '食事の記録';
+
+  @override
+  String get restoreHere => 'この端末にあります';
+
+  @override
+  String get restoreSettings => '目標と設定';
+
+  @override
+  String get restoreSettingsSub => '目標、単位、リマインダー、外観を置き換えます';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '読み取れない$count件は復元されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere => 'このバックアップの内容は、すべてこの端末にあります。';
+
+  @override
+  String get restoreButton => '復元する';
+
+  @override
+  String get restoreDone => 'バックアップを復元しました';
+
+  @override
+  String get restoreNotABackup => 'PlateSimpleのバックアップではないファイルです。';
+
+  @override
+  String get restoreTooNew =>
+      '新しいバージョンのPlateSimpleで作られたバックアップです。先にアプリを更新してください。';
+
+  @override
+  String get restoreFavourites => 'お気に入り';
 }

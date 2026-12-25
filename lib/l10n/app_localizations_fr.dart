@@ -253,23 +253,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un avis aide d’autres personnes à trouver PlateSimple';
 
   @override
-  String get dataExportTitle => 'Export des données';
+  String get dataExportTitle => 'Sauvegarde et export';
 
   @override
   String get dataExportSubtitle =>
-      'Exportez votre journal alimentaire, votre poids et vos activités.';
+      'Vos données restent sur cet appareil. Gardez-en une copie en lieu sûr.';
 
   @override
   String get exportCsv => 'Exporter en CSV';
 
   @override
   String get exportCsvSub => 'Compatible tableur';
-
-  @override
-  String get exportJson => 'Exporter en JSON';
-
-  @override
-  String get exportJsonSub => 'Sauvegarde complète';
 
   @override
   String get aboutTitle => 'À propos de PlateSimple';
@@ -1283,4 +1277,77 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recipeWithoutWeight =>
       'Les ingrédients de cette recette n\'ont pas encore de poids. Modifiez d\'abord la recette.';
+
+  @override
+  String get backupCreate => 'Tout sauvegarder';
+
+  @override
+  String get backupCreateSub =>
+      'Un fichier avec votre journal, vos aliments, vos recettes et vos réglages';
+
+  @override
+  String get backupSubject => 'Sauvegarde PlateSimple';
+
+  @override
+  String get backupRestore => 'Restaurer une sauvegarde';
+
+  @override
+  String get backupRestoreSub => 'Choisissez un fichier enregistré auparavant';
+
+  @override
+  String get restoreTitle => 'Restaurer cette sauvegarde ?';
+
+  @override
+  String restoreMadeOn(String date) {
+    return 'Créée le $date';
+  }
+
+  @override
+  String get restoreNote =>
+      'Ce qui est nouveau est ajouté. Ce qui est déjà sur cet appareil ne change pas.';
+
+  @override
+  String get restoreDiary => 'Entrées du journal';
+
+  @override
+  String get restoreHere => 'Déjà sur cet appareil';
+
+  @override
+  String get restoreSettings => 'Objectifs et réglages';
+
+  @override
+  String get restoreSettingsSub =>
+      'Remplace vos objectifs, unités, rappel et apparence';
+
+  @override
+  String restoreUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments sont illisibles et seront ignorés.',
+      one: '1 élément est illisible et sera ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreAllHere =>
+      'Tout le contenu de cette sauvegarde est déjà sur cet appareil.';
+
+  @override
+  String get restoreButton => 'Restaurer';
+
+  @override
+  String get restoreDone => 'Sauvegarde restaurée';
+
+  @override
+  String get restoreNotABackup =>
+      'Ce fichier n\'est pas une sauvegarde PlateSimple.';
+
+  @override
+  String get restoreTooNew =>
+      'Cette sauvegarde vient d\'une version plus récente de PlateSimple. Mettez d\'abord l\'application à jour.';
+
+  @override
+  String get restoreFavourites => 'Favoris';
 }

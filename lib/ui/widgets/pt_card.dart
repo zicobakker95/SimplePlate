@@ -244,7 +244,7 @@ class PtSwitchTile extends StatelessWidget {
         titleStyle: PtText.tile(
           color: context.pal.text,
         ).copyWith(fontWeight: FontWeight.w600),
-        subtitleMaxLines: 4,
+        subtitleMaxLines: 8,
         onTap: onChanged == null ? null : () => onChanged!(!value),
         trailing: Switch(value: value, onChanged: onChanged),
       ),
