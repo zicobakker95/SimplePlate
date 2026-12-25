@@ -28,25 +28,38 @@ class AppDelegate: FlutterAppDelegate {
   @IBAction func nextDay(_ sender: Any?) { MacChannel.send("nextDay") }
 }
 
+/// The commands are grey while there is no diary to use them on: during the
+/// first start and under a dialog.
+extension AppDelegate: NSMenuItemValidation {
+  func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+    return MacChannel.takesCommands
+  }
+}
+
 /// Between the Mac window and the Flutter app: menu bar commands go in, the
 /// app's own light or dark choice comes out, so that the title bar and the
 /// Save and Open panels wear the same look.
 enum MacChannel {
   private static var channel: FlutterMethodChannel?
+  private(set) static var takesCommands = false
 
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "platesimple/mac", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "appearance" else {
+      switch call.method {
+      case "appearance":
+        switch call.arguments as? String {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+        result(nil)
+      case "takesCommands":
+        takesCommands = call.arguments as? Bool ?? false
+        result(nil)
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      switch call.arguments as? String {
-      case "light": NSApp.appearance = NSAppearance(named: .aqua)
-      case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
-      default: NSApp.appearance = nil
-      }
-      result(nil)
     }
     self.channel = channel
   }

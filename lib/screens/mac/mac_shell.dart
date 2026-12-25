@@ -63,8 +63,15 @@ class _MacShellState extends State<MacShell> with DayKeeper {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tellMenuBar('takesCommands', ModalRoute.isCurrentOf(context) ?? true);
+  }
+
+  @override
   void dispose() {
     _menuBar.setMethodCallHandler(null);
+    _tellMenuBar('takesCommands', false);
     _appearance.removeListener(_dressWindow);
     _window.dispose();
     _scope.dispose();
@@ -73,10 +80,10 @@ class _MacShellState extends State<MacShell> with DayKeeper {
   }
 
   /// The title bar and the system's own panels follow the app.
-  void _dressWindow() => unawaited(
-    _menuBar
-        .invokeMethod<void>('appearance', _appearance.value.name)
-        .catchError((Object _) {}),
+  void _dressWindow() => _tellMenuBar('appearance', _appearance.value.name);
+
+  void _tellMenuBar(String method, Object value) => unawaited(
+    _menuBar.invokeMethod<void>(method, value).catchError((Object _) {}),
   );
 
   @override
