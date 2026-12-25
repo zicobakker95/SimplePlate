@@ -8,6 +8,7 @@ import '../models/food_item.dart';
 import '../services/food_store.dart';
 import '../ui/kit.dart';
 import '../utils/meal_time.dart';
+import '../utils/number_input.dart';
 
 /// Logs a calorie figure straight into a meal, with optional macros — for
 /// the restaurant plate and the friend's cooking that no database will ever
@@ -63,7 +64,7 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
   }
 
   double _num(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0;
+      parseDecimal(c.text) ?? 0;
 
   Future<void> _log() async {
     final l10n = context.l10n;

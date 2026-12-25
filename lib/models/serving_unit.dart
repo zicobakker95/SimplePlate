@@ -1,3 +1,5 @@
+import '../utils/number_input.dart';
+
 /// Household serving units the user can log with, besides plain grams.
 ///
 /// Volume/piece units convert to grams with a fixed approximation (foods vary,
@@ -71,8 +73,8 @@ class FoodAmount {
     ServingUnit unit,
     double? servingSizeGrams,
   ) {
-    final quantity = double.tryParse(text.trim().replaceAll(',', '.'));
-    if (quantity == null || !quantity.isFinite || quantity <= 0) return null;
+    final quantity = parseDecimal(text);
+    if (quantity == null || quantity <= 0) return null;
     final amount = FoodAmount(quantity, unit);
     return amount.gramsFor(servingSizeGrams) <= maxGrams ? amount : null;
   }
