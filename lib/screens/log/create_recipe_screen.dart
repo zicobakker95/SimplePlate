@@ -65,8 +65,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
   double _sum(double Function(FoodItem) per100) => _ingredients.fold(
     0,
-    (s, i) =>
-        i.item == null ? s : s + per100(i.item!) * (i.grams ?? 0) / 100,
+    (s, i) => i.item == null ? s : s + per100(i.item!) * (i.grams ?? 0) / 100,
   );
 
   double get _totalCalories => _sum((f) => f.caloriesPer100);
@@ -210,6 +209,26 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     final l10n = context.l10n;
     final p = context.pal;
     final s = _servings.clamp(1, 99);
+    final add = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_ingredients.isNotEmpty)
+          PtIconButton(
+            icon: Icons.content_paste_rounded,
+            tooltip: l10n.pasteIngredients,
+            color: p.primary,
+            background: Colors.transparent,
+            onPressed: _pasteIngredients,
+          ),
+        PtButton(
+          label: l10n.add,
+          icon: Icons.add_rounded,
+          tone: PtButtonTone.soft,
+          compact: true,
+          onPressed: _pickIngredient,
+        ),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -286,29 +305,15 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
               ),
             ),
           ),
-          PtSectionHeader(
-            l10n.ingredients,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_ingredients.isNotEmpty)
-                  PtIconButton(
-                    icon: Icons.content_paste_rounded,
-                    tooltip: l10n.pasteIngredients,
-                    color: p.primary,
-                    background: Colors.transparent,
-                    onPressed: _pasteIngredients,
-                  ),
-                PtButton(
-                  label: l10n.add,
-                  icon: Icons.add_rounded,
-                  tone: PtButtonTone.soft,
-                  compact: true,
-                  onPressed: _pickIngredient,
-                ),
-              ],
+          if (_isLargeText(context)) ...[
+            PtSectionHeader(
+              l10n.ingredients,
+              padding: const EdgeInsets.fromLTRB(4, 20, 4, 6),
             ),
-          ),
+            Align(alignment: AlignmentDirectional.centerEnd, child: add),
+            const SizedBox(height: 10),
+          ] else
+            PtSectionHeader(l10n.ingredients, trailing: add),
           if (_ingredients.isEmpty)
             PtCard(
               child: PtEmptyState(
@@ -418,6 +423,10 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   }
 }
 
+/// Whether what stands side by side needs the whole width for itself.
+bool _isLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
 class _EditableIngredient {
   _EditableIngredient({
     required this.item,
@@ -506,9 +515,7 @@ class _IngredientRow extends StatelessWidget {
               Padding(
                 // Under the name; with large text the label needs the width.
                 padding: EdgeInsetsDirectional.only(
-                  start: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                      ? 0
-                      : 46,
+                  start: _isLargeText(context) ? 0 : 46,
                   end: 10,
                 ),
                 child: PtButton(
@@ -546,65 +553,82 @@ class _IngredientRow extends StatelessWidget {
           ),
       ],
     );
+    final food = Row(
+      children: [
+        MacroSplitRing(
+          protein: item.proteinPer100,
+          carbs: item.carbsPer100,
+          fat: item.fatPer100,
+          size: 34,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: onChoose == null
+              ? name
+              : Pressable(
+                  onTap: onChoose,
+                  semanticLabel:
+                      '${item.name}, ${line?.text}, ${l10n.chooseFood}',
+                  child: Row(
+                    children: [
+                      Expanded(child: name),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 18,
+                        color: p.textFaint,
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+    final grams = Semantics(
+      label: item.name,
+      child: TextField(
+        controller: ing.gramsCtrl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textAlign: TextAlign.end,
+        style: PtText.number(15, color: p.text),
+        decoration: const InputDecoration(
+          suffixText: 'g',
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        ),
+        onChanged: (_) => onChanged(),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: PtCard(
         padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-        child: Row(
-          children: [
-            MacroSplitRing(
-              protein: item.proteinPer100,
-              carbs: item.carbsPer100,
-              fat: item.fatPer100,
-              size: 34,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: onChoose == null
-                  ? name
-                  : Pressable(
-                      onTap: onChoose,
-                      semanticLabel:
-                          '${item.name}, ${line?.text}, ${l10n.chooseFood}',
-                      child: Row(
-                        children: [
-                          Expanded(child: name),
-                          Icon(
-                            Icons.swap_horiz_rounded,
-                            size: 18,
-                            color: p.textFaint,
-                          ),
-                        ],
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 84,
-              child: Semantics(
-                label: item.name,
-                child: TextField(
-                  controller: ing.gramsCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+        // A pasted line nobody knows the weight of.
+        borderColor: line != null && ing.grams == null ? p.honey : null,
+        child: _isLargeText(context)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: food),
+                      remove,
+                    ],
                   ),
-                  textAlign: TextAlign.end,
-                  style: PtText.number(15, color: p.text),
-                  decoration: const InputDecoration(
-                    suffixText: 'g',
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
-                    ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 10),
+                    child: SizedBox(width: 140, child: grams),
                   ),
-                  onChanged: (_) => onChanged(),
-                ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: food),
+                  const SizedBox(width: 8),
+                  SizedBox(width: 84, child: grams),
+                  remove,
+                ],
               ),
-            ),
-            remove,
-          ],
-        ),
       ),
     );
   }
