@@ -5,10 +5,13 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/food_store.dart';
+import '../../services/widget_service.dart';
 import '../../ui/kit.dart';
+import '../../utils/meal_time.dart';
 import '../../widgets/ad_banner.dart';
 import '../goals/goals_screen.dart';
 import '../history/history_screen.dart';
+import '../log/add_food_screen.dart';
 import 'today_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -30,18 +33,35 @@ class _HomeShellState extends State<HomeShell> {
   /// The same for an app that is open at midnight.
   Timer? _midnight;
 
+  /// The home screen widget's "log food" button, and the screen it opened.
+  late final StreamSubscription<Uri?> _widgetTaps;
+  Route<void>? _fromWidget;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _checkDay);
     _awaitMidnight();
+    _widgetTaps = WidgetService.instance.listen(_logFromWidget);
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
     _lifecycle.dispose();
+    _widgetTaps.cancel();
     super.dispose();
+  }
+
+  void _logFromWidget() {
+    if (!mounted) return;
+    // Still open from the last tap, maybe with a half-filled form on top.
+    if (_fromWidget?.isActive ?? false) return;
+    Navigator.of(context).push(
+      _fromWidget = MaterialPageRoute(
+        builder: (_) => AddFoodScreen(defaultMeal: mealForTime(DateTime.now())),
+      ),
+    );
   }
 
   void _checkDay() {

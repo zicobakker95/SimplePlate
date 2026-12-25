@@ -35,6 +35,9 @@ class ZibaApp {
 /// PlateSimple's App Store id, for the settings "Rate PlateSimple" row.
 const kSelfAppleId = '6781796015';
 
+/// PlateSimple's own entry, for the store link under a shared day.
+final kSelfApp = kZibaApps.firstWhere((a) => a.appleId == kSelfAppleId);
+
 /// Where the settings feedback row goes.
 final kFeedbackUri =
     Uri.parse('https://zibaentertainment.com/feedback/?app=platesimple');

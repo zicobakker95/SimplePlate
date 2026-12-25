@@ -270,8 +270,7 @@ void main() {
       expect(shared.single, contains('apps.apple.com'));
       expect(shared.single, contains('id6781796015'));
       expect(shared.single, isNot(contains('play.google.com')));
-      // Comes with the share link fix.
-    }, skip: true);
+    });
   });
 
   group('the Android widget', () {
@@ -282,7 +281,7 @@ void main() {
       // home_widget 0.7 stores a Dart double as the raw bits of a Long; a
       // getFloat on that key throws ClassCastException.
       expect(kt, isNot(contains('getFloat("calories"')));
-    }, skip: 'comes with the Android widget fix');
+    });
   });
 
   group('the backup', () {

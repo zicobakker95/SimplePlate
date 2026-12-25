@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Guarda quante calorie ti restano oggi e registra un alimento con un tocco.</string>
+    <string name="widget_eaten">kcal assunte</string>
+    <string name="widget_net">kcal nette</string>
+    <string name="widget_left">%1$d rimaste</string>
+    <string name="widget_over">%1$d in più</string>
+    <string name="widget_log">Registra alimento</string>
+</resources>

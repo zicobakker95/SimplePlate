@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget, in the app's palette (lib/ui/theme/plate_theme.dart). -->
+<resources>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_border">#E6DDCC</color>
+    <color name="widget_text">#2B2620</color>
+    <color name="widget_text_muted">#6B6357</color>
+    <color name="widget_primary">#1E7D4A</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_track">#EFE8DB</color>
+    <color name="widget_fresh">#3DB873</color>
+    <color name="widget_danger">#C2412F</color>
+</resources>

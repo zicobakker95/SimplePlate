@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">今日の残りカロリーがひと目でわかり、ワンタップで食事を記録できます。</string>
+    <string name="widget_eaten">kcal 摂取</string>
+    <string name="widget_net">正味 kcal</string>
+    <string name="widget_left">残り %1$d</string>
+    <string name="widget_over">%1$d オーバー</string>
+    <string name="widget_log">食事を記録</string>
+</resources>

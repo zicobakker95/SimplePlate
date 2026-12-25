@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">查看今天還剩多少卡路里，輕點一下就能記錄食物。</string>
+    <string name="widget_eaten">kcal 已攝取</string>
+    <string name="widget_net">淨 kcal</string>
+    <string name="widget_left">還剩 %1$d</string>
+    <string name="widget_over">超過 %1$d</string>
+    <string name="widget_log">記錄食物</string>
+</resources>
