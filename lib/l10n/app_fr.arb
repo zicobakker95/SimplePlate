@@ -420,9 +420,9 @@
   "targetWeightNew": "Nouvel objectif",
   "adaptiveGoal": "Objectif adaptatif",
   "adaptiveGoalSub": "Déduit de vos repas et de vos pesées ce que vous dépensez vraiment, et vérifie votre objectif chaque semaine.",
-  "adaptiveMeals": "{count} jours sur {needed} avec des repas",
+  "adaptiveMeals": "{count} jours sur {needed} avec tous les repas",
   "adaptiveWeighIns": "{count} pesées sur {needed}",
-  "adaptiveMeasuring": "Notez vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.",
+  "adaptiveMeasuring": "Notez tous vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.",
   "adaptiveBurns": "Vous dépensez environ {kcal} kcal par jour, sans compter le sport enregistré.",
   "adaptiveChange": "Votre poids : {change} par semaine.",
   "adaptiveNewGoal": "Nouvel objectif quotidien : {kcal} kcal",
@@ -430,5 +430,6 @@
   "notNow": "Pas maintenant",
   "adaptiveFits": "Votre objectif quotidien convient toujours.",
   "adaptiveNextCheck": "Prochaine vérification : {date}",
-  "adaptiveDueSub": "Vos quatre dernières semaines montrent que {kcal} kcal par jour vous conviennent mieux."
+  "adaptiveDueSub": "Vos dernières semaines montrent que {kcal} kcal par jour vous conviennent mieux.",
+  "adaptiveMealsMissing": "Votre journal contient moins de calories qu'il n'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra."
 }

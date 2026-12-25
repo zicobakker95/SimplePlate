@@ -706,11 +706,11 @@
   "targetWeightNew": "New target",
   "adaptiveGoal": "Adaptive goal",
   "adaptiveGoalSub": "Learns what you really burn from your meals and weigh-ins, and checks your daily goal every week.",
-  "adaptiveMeals": "{count} of {needed} days with meals",
+  "adaptiveMeals": "{count} of {needed} days with all your meals",
   "@adaptiveMeals": {"placeholders": {"count": {"type": "int"}, "needed": {"type": "int"}}},
   "adaptiveWeighIns": "{count} of {needed} weigh-ins",
   "@adaptiveWeighIns": {"placeholders": {"count": {"type": "int"}, "needed": {"type": "int"}}},
-  "adaptiveMeasuring": "Log your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.",
+  "adaptiveMeasuring": "Log all your meals and weigh yourself a few times. After two weeks PlateSimple can tell what you really burn.",
   "adaptiveBurns": "You burn about {kcal} kcal a day, not counting logged exercise.",
   "@adaptiveBurns": {"placeholders": {"kcal": {"type": "int"}}},
   "adaptiveChange": "Your weight: {change} per week.",
@@ -722,6 +722,7 @@
   "adaptiveFits": "Your daily goal still fits.",
   "adaptiveNextCheck": "Next check: {date}",
   "@adaptiveNextCheck": {"placeholders": {"date": {"type": "String"}}},
-  "adaptiveDueSub": "Your last four weeks show that {kcal} kcal a day suits you better.",
-  "@adaptiveDueSub": {"placeholders": {"kcal": {"type": "int"}}}
+  "adaptiveDueSub": "Your last weeks show that {kcal} kcal a day suits you better.",
+  "@adaptiveDueSub": {"placeholders": {"kcal": {"type": "int"}}},
+  "adaptiveMealsMissing": "Your diary adds up to less than a body needs, so some meals are probably missing. Log everything you eat and drink, and your real number will follow."
 }

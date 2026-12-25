@@ -420,9 +420,9 @@
   "targetWeightNew": "Neues Ziel",
   "adaptiveGoal": "Mitlernendes Ziel",
   "adaptiveGoalSub": "Lernt aus deinen Mahlzeiten und deinem Gewicht, was du wirklich verbrauchst, und prüft dein Tagesziel jede Woche.",
-  "adaptiveMeals": "{count} von {needed} Tagen mit Mahlzeiten",
+  "adaptiveMeals": "{count} von {needed} Tagen mit allen Mahlzeiten",
   "adaptiveWeighIns": "{count} von {needed} Mal gewogen",
-  "adaptiveMeasuring": "Protokolliere deine Mahlzeiten und wiege dich ein paar Mal. Nach zwei Wochen weiß PlateSimple, was du wirklich verbrauchst.",
+  "adaptiveMeasuring": "Protokolliere alle deine Mahlzeiten und wiege dich ein paar Mal. Nach zwei Wochen weiß PlateSimple, was du wirklich verbrauchst.",
   "adaptiveBurns": "Du verbrauchst etwa {kcal} kcal am Tag, protokollierten Sport nicht mitgezählt.",
   "adaptiveChange": "Dein Gewicht: {change} pro Woche.",
   "adaptiveNewGoal": "Neues Tagesziel: {kcal} kcal",
@@ -430,5 +430,6 @@
   "notNow": "Nicht jetzt",
   "adaptiveFits": "Dein Tagesziel passt weiterhin.",
   "adaptiveNextCheck": "Nächste Prüfung: {date}",
-  "adaptiveDueSub": "Deine letzten vier Wochen zeigen: {kcal} kcal am Tag passen besser zu dir."
+  "adaptiveDueSub": "Deine letzten Wochen zeigen: {kcal} kcal am Tag passen besser zu dir.",
+  "adaptiveMealsMissing": "Dein Tagebuch kommt auf weniger, als ein Körper braucht. Wahrscheinlich fehlen Mahlzeiten. Protokolliere alles, was du isst und trinkst, dann folgt dein echter Wert."
 }

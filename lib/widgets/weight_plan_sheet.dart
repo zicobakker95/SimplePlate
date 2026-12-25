@@ -26,7 +26,7 @@ Future<void> editWeightPlan(
   if (store.userProfile == null) {
     final profile = await TdeeCalculatorSheet.askProfile(context);
     if (profile == null) return;
-    await store.saveUserProfile(profile);
+    await store.saveAnswers(profile);
   }
   if (!context.mounted) return;
   await showPtSheet<void>(
@@ -108,17 +108,22 @@ class _PlanFormState extends State<_PlanForm> {
   late final WeightPlan? _old = widget.startOver ? null : _store.weightPlan;
 
   /// What the weight field started with. Anything else is a new weigh-in.
-  late final String _knownWeight;
+  String _knownWeight = '';
   late double _weeklyKg = _old?.weeklyKg ?? 0.5;
   bool _useGoal = true;
 
   @override
-  void initState() {
-    super.initState();
-    _knownWeight = fieldText(_unit.fromKg(_store.profileNow!.weightKg));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Once: this comes back when the language or the text size changes.
+    if (_knownWeight.isNotEmpty) return;
+    final locale = dateLocaleOf(context);
+    String typed(double kg) =>
+        withDecimalSign(fieldText(_unit.fromKg(kg)), locale);
+    _knownWeight = typed(_store.profileNow!.weightKg);
     _nowCtrl.text = _knownWeight;
     if (_old case final old?) {
-      _targetCtrl.text = fieldText(_unit.fromKg(old.targetKg));
+      _targetCtrl.text = typed(old.targetKg);
     }
   }
 

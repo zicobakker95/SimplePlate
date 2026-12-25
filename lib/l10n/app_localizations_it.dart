@@ -1434,7 +1434,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count giorni su $needed con pasti';
+    return '$count giorni su $needed con tutti i pasti';
   }
 
   @override
@@ -1444,7 +1444,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Registra i pasti e pesati qualche volta. Dopo due settimane PlateSimple saprà quanto consumi davvero.';
+      'Registra tutti i pasti e pesati qualche volta. Dopo due settimane PlateSimple saprà quanto consumi davvero.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1477,6 +1477,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Le ultime quattro settimane mostrano che $kcal kcal al giorno ti si addicono di più.';
+    return 'Le ultime settimane mostrano che $kcal kcal al giorno ti si addicono di più.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Il tuo diario arriva a meno di quanto serve a un corpo, quindi probabilmente manca qualche pasto. Registra tutto quello che mangi e bevi e arriverà il tuo valore reale.';
 }

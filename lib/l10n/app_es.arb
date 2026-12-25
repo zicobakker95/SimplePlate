@@ -420,9 +420,9 @@
   "targetWeightNew": "Nuevo objetivo",
   "adaptiveGoal": "Objetivo adaptable",
   "adaptiveGoalSub": "Aprende de tus comidas y tu peso cuánto gastas de verdad y revisa tu objetivo diario cada semana.",
-  "adaptiveMeals": "{count} de {needed} días con comidas",
+  "adaptiveMeals": "{count} de {needed} días con todas las comidas",
   "adaptiveWeighIns": "{count} de {needed} pesajes",
-  "adaptiveMeasuring": "Registra tus comidas y pésate unas cuantas veces. En dos semanas PlateSimple sabrá cuánto gastas de verdad.",
+  "adaptiveMeasuring": "Registra todas tus comidas y pésate unas cuantas veces. En dos semanas PlateSimple sabrá cuánto gastas de verdad.",
   "adaptiveBurns": "Gastas unas {kcal} kcal al día, sin contar el ejercicio registrado.",
   "adaptiveChange": "Tu peso: {change} por semana.",
   "adaptiveNewGoal": "Nuevo objetivo diario: {kcal} kcal",
@@ -430,5 +430,6 @@
   "notNow": "Ahora no",
   "adaptiveFits": "Tu objetivo diario sigue siendo adecuado.",
   "adaptiveNextCheck": "Próxima revisión: {date}",
-  "adaptiveDueSub": "Tus últimas cuatro semanas indican que te van mejor {kcal} kcal al día."
+  "adaptiveDueSub": "Tus últimas semanas indican que te van mejor {kcal} kcal al día.",
+  "adaptiveMealsMissing": "Tu diario suma menos de lo que un cuerpo necesita, así que seguramente faltan comidas. Registra todo lo que comes y bebes y aparecerá tu cifra real."
 }

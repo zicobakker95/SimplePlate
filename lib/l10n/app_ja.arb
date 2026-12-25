@@ -420,9 +420,9 @@
   "targetWeightNew": "新しい目標",
   "adaptiveGoal": "目標の自動調整",
   "adaptiveGoalSub": "食事と体重の記録から実際の消費カロリーを割り出し、毎週1日の目標を見直します。",
-  "adaptiveMeals": "食事を記録した日：{count}/{needed}日",
+  "adaptiveMeals": "すべての食事を記録した日：{count}/{needed}日",
   "adaptiveWeighIns": "体重の記録：{count}/{needed}回",
-  "adaptiveMeasuring": "食事を記録し、何度か体重を量りましょう。2週間ほどで実際の消費カロリーがわかります。",
+  "adaptiveMeasuring": "食事をすべて記録し、何度か体重を量りましょう。2週間ほどで実際の消費カロリーがわかります。",
   "adaptiveBurns": "記録した運動を除いて、1日に約{kcal} kcalを消費しています。",
   "adaptiveChange": "体重の変化：週に{change}",
   "adaptiveNewGoal": "新しい1日の目標：{kcal} kcal",
@@ -430,5 +430,6 @@
   "notNow": "今はしない",
   "adaptiveFits": "今の1日の目標のままで大丈夫です。",
   "adaptiveNextCheck": "次の見直し：{date}",
-  "adaptiveDueSub": "この4週間の記録から、1日{kcal} kcalのほうが合っています。"
+  "adaptiveDueSub": "ここ数週間の記録から、1日{kcal} kcalのほうが合っています。",
+  "adaptiveMealsMissing": "記録の合計が、体に必要なカロリーより少なくなっています。食事の記録が抜けているようです。食べたものと飲んだものをすべて記録すると、実際の数値がわかります。"
 }

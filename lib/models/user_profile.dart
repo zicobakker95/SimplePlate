@@ -86,8 +86,9 @@ class UserProfile {
       kcal = maintenance;
     } else {
       // The usual lower limits for losing weight without a doctor. For a
-      // small person the limit can lie above what they use, and "lose weight"
-      // must not suggest eating more than that.
+      // small person the limit can lie above what they should use, and "lose
+      // weight" must not suggest eating more than that. This goes by the
+      // formula: a measurement never takes anybody below the limit.
       final floor = sex == BiologicalSex.male ? 1500.0 : 1200.0;
       kcal = math.max(maintenance + change, math.min(floor, tdee));
     }

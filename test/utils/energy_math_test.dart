@@ -1,5 +1,6 @@
 // Every number here is worked out by hand in the comment next to it.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:simple_plate/models/food_entry.dart';
 import 'package:simple_plate/models/user_profile.dart';
 import 'package:simple_plate/models/weight_entry.dart';
 import 'package:simple_plate/models/weight_plan.dart';
@@ -33,9 +34,23 @@ DateTime _day(int ago, [DateTime? now]) {
 }
 
 /// [kcal] on each of the last [days] days, not today.
-Map<DateTime, double> _eating(double kcal, {int days = 28, DateTime? now}) => {
+Map<DateTime, double> _each(double kcal, {int days = 28, DateTime? now}) => {
   for (var ago = 1; ago <= days; ago++) _day(ago, now): kcal,
 };
+
+/// A day of [kcal] in three meals.
+DayMeals _meals(double kcal) => {
+  MealType.breakfast: kcal * 0.25,
+  MealType.lunch: kcal * 0.35,
+  MealType.dinner: kcal * 0.4,
+};
+
+/// The same, eaten in three meals a day.
+Map<DateTime, DayMeals> _eating(double kcal, {int days = 28, DateTime? now}) =>
+    _each(kcal, days: days, now: now).map((day, k) => MapEntry(day, _meals(k)));
+
+/// [day] without one of its meals.
+DayMeals _without(MealType meal, DayMeals day) => {...day}..remove(meal);
 
 List<WeightEntry> _weighing(Map<int, double> kgAgo, {DateTime? now}) => [
   for (final MapEntry(key: ago, value: kg) in kgAgo.entries)
@@ -53,15 +68,17 @@ List<WeightEntry> _losing({DateTime? now}) => _weighing({
 
 EnergyCheck _check(
   List<WeightEntry> weightLog,
-  Map<DateTime, double> eaten, {
+  Map<DateTime, DayMeals> eaten, {
   Map<DateTime, double> burned = const {},
   double formula = 2000,
+  double resting = 1450,
   DateTime? now,
 }) => energyCheck(
   weightLog: weightLog,
   eaten: eaten,
   burned: burned,
   formula: formula,
+  resting: resting,
   now: now ?? _now,
 );
 
@@ -215,15 +232,15 @@ void main() {
     });
 
     test('takes the exercise off that somebody logged', () {
-      final check = _check(_losing(), _eating(2000), burned: _eating(300));
+      final check = _check(_losing(), _eating(2000), burned: _each(300));
       expect(check.maintenance, closeTo(2214, 1));
     });
 
     test('leaves out today and the days with half a diary', () {
       final eaten = _eating(1700)
-        ..[_day(0)] = 400
-        ..[_day(3)] = 300
-        ..[_day(9)] = 0;
+        ..[_day(0)] = _meals(400)
+        ..[_day(3)] = _meals(300)
+        ..[_day(9)] = _meals(0);
       final check = _check(_losing(), eaten);
       expect(check.mealDays, 26);
       // 26 of 28 days: 0.856 × 26 / 28 of the 250 kcal.
@@ -246,11 +263,78 @@ void main() {
       expect(check.maintenance, closeTo(2214, 1));
     });
 
-    test('does not believe a wrong diary all the way', () {
-      // Nobody uses 500 kcal; the measurement counts as 60% of the formula.
+    group('with meals missing from the diary', () {
       final flat = _weighing({for (var ago = 0; ago <= 28; ago++) ago: 80});
-      final check = _check(flat, _eating(500));
-      expect(check.maintenance, closeTo(2000 - 0.856 * 800, 1));
+
+      test('says nothing about a day of one meal', () {
+        for (final meal in MealType.values) {
+          final check = _check(flat, {
+            for (final day in _each(900).keys) day: {meal: 900},
+          });
+          expect(check.isReady, isFalse, reason: meal.name);
+          expect(check.mealDays, 0, reason: meal.name);
+          expect(check.mealsMissing, isFalse, reason: meal.name);
+        }
+      });
+
+      test('but takes one meal that is enough for a day', () {
+        final check = _check(flat, {
+          for (final day in _each(2000).keys) day: {MealType.dinner: 2000},
+        });
+        expect(check.mealDays, 28);
+        expect(check.maintenance, closeTo(2000, 1));
+      });
+
+      test('leaves the days out on which a meal was forgotten', () {
+        // Eating 2000 and staying at 80 kg is using 2000. A forgotten dinner
+        // (800) every third day would make that 1733 on paper.
+        for (final meal in [
+          MealType.breakfast,
+          MealType.lunch,
+          MealType.dinner,
+        ]) {
+          final check = _check(flat, {
+            for (final (i, day) in _each(2000).keys.indexed)
+              day: i % 3 == 0 ? _without(meal, _meals(2000)) : _meals(2000),
+          });
+          // Without breakfast there is still 1500, but that is less than
+          // three quarters of 2000 only for lunch and dinner.
+          final breakfast = meal == MealType.breakfast;
+          expect(check.mealDays, breakfast ? 28 : 18, reason: meal.name);
+          expect(
+            check.maintenance,
+            breakfast ? inInclusiveRange(1800, 1900) : closeTo(2000, 1),
+            reason: meal.name,
+          );
+        }
+      });
+
+      test('knows that somebody never has breakfast', () {
+        final check = _check(flat, {
+          for (final day in _each(2000).keys)
+            day: {MealType.lunch: 900, MealType.dinner: 1100},
+        });
+        expect(check.mealDays, 28);
+        expect(check.maintenance, closeTo(2000, 1));
+      });
+
+      test('gives no number below what a body needs at rest', () {
+        // Full days on paper, but nobody who rests at 1450 lives on 1400.
+        final check = _check(flat, _eating(1400));
+        expect(check.isReady, isFalse);
+        expect(check.mealsMissing, isTrue);
+        expect(check.kgPerWeek, isNull);
+        expect(check.mealDays, 28);
+        expect(_check(flat, _eating(1460)).isReady, isTrue);
+        // Losing weight on it is something else.
+        expect(_check(_losing(), _eating(1400)).isReady, isTrue);
+      });
+
+      test('nor one far above it', () {
+        // 1.6 × 2000 is as far as it goes: 2000 + 0.856 × 1200.
+        final check = _check(flat, _eating(6000));
+        expect(check.maintenance, closeTo(3027, 1));
+      });
     });
 
     test('waits for ten days of meals, four weights and two weeks', () {
@@ -270,8 +354,8 @@ void main() {
       );
     });
 
-    test('only looks at the last four weeks', () {
-      final old = {for (var ago = 29; ago < 60; ago++) ago: 95.0};
+    test('only looks at the last six weeks', () {
+      final old = {for (var ago = 43; ago < 80; ago++) ago: 95.0};
       expect(_check(_weighing(old), _eating(1700)).weighDays, 0);
       final check = _check([..._losing(), ..._weighing(old)], _eating(1700));
       expect(check.maintenance, closeTo(2214, 1));
@@ -335,9 +419,10 @@ void main() {
     });
 
     test('leaves a goal that is close enough alone', () {
-      expect(advice(maintenance: 2600, goal: 2099).isDue, isFalse);
-      expect(advice(maintenance: 2600, goal: 2100).isDue, isTrue);
-      expect(advice(maintenance: 2600, goal: 2000).isDue, isTrue);
+      expect(advice(maintenance: 2600, goal: 2149).isDue, isFalse);
+      expect(advice(maintenance: 2600, goal: 2150).isDue, isTrue);
+      expect(advice(maintenance: 2600, goal: 1951).isDue, isFalse);
+      expect(advice(maintenance: 2600, goal: 1950).isDue, isTrue);
     });
 
     test('waits for enough data', () {

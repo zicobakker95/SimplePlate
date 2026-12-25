@@ -1440,7 +1440,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String adaptiveMeals(int count, int needed) {
-    return '$count jours sur $needed avec des repas';
+    return '$count jours sur $needed avec tous les repas';
   }
 
   @override
@@ -1450,7 +1450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get adaptiveMeasuring =>
-      'Notez vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.';
+      'Notez tous vos repas et pesez-vous quelques fois. Après deux semaines, PlateSimple saura ce que vous dépensez vraiment.';
 
   @override
   String adaptiveBurns(int kcal) {
@@ -1483,6 +1483,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String adaptiveDueSub(int kcal) {
-    return 'Vos quatre dernières semaines montrent que $kcal kcal par jour vous conviennent mieux.';
+    return 'Vos dernières semaines montrent que $kcal kcal par jour vous conviennent mieux.';
   }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Votre journal contient moins de calories qu\'il n\'en faut à un corps : il manque sans doute des repas. Notez tout ce que vous mangez et buvez, et votre vrai chiffre suivra.';
 }

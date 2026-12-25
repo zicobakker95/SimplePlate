@@ -628,6 +628,18 @@ class FoodStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Keeps what somebody just filled in about themselves. Another weight than
+  /// that of the last weigh-in is a weigh-in as well: [profileNow] would go on
+  /// with the old one otherwise.
+  Future<void> saveAnswers(UserProfile profile) async {
+    await saveUserProfile(profile);
+    final last = latestWeight?.kg;
+    // The field shows one decimal, so half of that is no change.
+    if (last == null || (last - profile.weightKg).abs() > 0.06) {
+      await logWeight(profile.weightKg);
+    }
+  }
+
   // --- Target weight ---
 
   /// The profile with the last weigh-in as its weight: people fill in the
@@ -670,27 +682,28 @@ class FoodStore extends ChangeNotifier {
   EnergyCheck? energyCheckAt(DateTime now) {
     final profile = profileNow;
     if (profile == null) return null;
-    final eaten = <DateTime, double>{}, burned = <DateTime, double>{};
+    final eaten = <DateTime, DayMeals>{}, burned = <DateTime, double>{};
     // Years of diary have nothing to say about the last weeks.
     final first =
         DateTime(now.year, now.month, now.day - EnergyCheck.windowDays);
-    void add(Map<DateTime, double> to, DateTime at, num kcal) {
-      if (at.isBefore(first)) return;
-      final day = DateTime(at.year, at.month, at.day);
-      to[day] = (to[day] ?? 0) + kcal;
-    }
+    DateTime dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 
     for (final e in _allEntries) {
-      add(eaten, e.loggedAt, e.calories);
+      if (e.loggedAt.isBefore(first)) continue;
+      final meals = eaten[dayOf(e.loggedAt)] ??= {};
+      meals[e.meal] = (meals[e.meal] ?? 0) + e.calories;
     }
     for (final a in _activities) {
-      add(burned, a.loggedAt, a.caloriesBurned);
+      if (a.loggedAt.isBefore(first)) continue;
+      final day = dayOf(a.loggedAt);
+      burned[day] = (burned[day] ?? 0) + a.caloriesBurned;
     }
     return energyCheck(
       weightLog: _weightLog,
       eaten: eaten,
       burned: burned,
       formula: profile.tdee,
+      resting: profile.bmr,
       now: now,
     );
   }

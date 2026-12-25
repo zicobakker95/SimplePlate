@@ -412,9 +412,9 @@
   "targetWeightNew": "Yeni hedef",
   "adaptiveGoal": "Uyarlanan hedef",
   "adaptiveGoalSub": "Öğünlerinden ve tartılarından gerçekte ne kadar yaktığını öğrenir, günlük hedefini her hafta kontrol eder.",
-  "adaptiveMeals": "Öğün girilen gün: {count}/{needed}",
+  "adaptiveMeals": "Tüm öğünlerin girildiği gün: {count}/{needed}",
   "adaptiveWeighIns": "Tartılma: {count}/{needed}",
-  "adaptiveMeasuring": "Öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.",
+  "adaptiveMeasuring": "Tüm öğünlerini kaydet ve birkaç kez tartıl. İki hafta sonra PlateSimple gerçekte ne kadar yaktığını bilir.",
   "adaptiveBurns": "Kaydettiğin egzersiz hariç günde yaklaşık {kcal} kcal yakıyorsun.",
   "adaptiveChange": "Kilon: haftada {change}.",
   "adaptiveNewGoal": "Yeni günlük hedef: {kcal} kcal",
@@ -422,5 +422,6 @@
   "notNow": "Şimdi değil",
   "adaptiveFits": "Günlük hedefin hâlâ uygun.",
   "adaptiveNextCheck": "Sonraki kontrol: {date}",
-  "adaptiveDueSub": "Son dört haftan, günde {kcal} kcal'nin sana daha uygun olduğunu gösteriyor."
+  "adaptiveDueSub": "Son haftaların, günde {kcal} kcal'nin sana daha uygun olduğunu gösteriyor.",
+  "adaptiveMealsMissing": "Günlüğündeki kalori bir vücudun ihtiyacından az, yani büyük ihtimalle bazı öğünler eksik. Yediğin ve içtiğin her şeyi kaydet, gerçek değerin ortaya çıksın."
 }

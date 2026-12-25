@@ -162,6 +162,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'the weight in the questions counts, also with an older weigh-in',
+    (tester) async {
+      await store.logWeight(90, at: day.subtract(const Duration(days: 20)));
+      await show(tester);
+      await tap(tester, find.byKey(const Key('weight_plan_start')));
+      await tester.enterText(field('Age'), '34');
+      await tester.enterText(field('Height'), '168');
+      await tester.enterText(field('Weight'), '75,5');
+      await tap(tester, find.text('Continue'));
+      expect(find.widgetWithText(TextField, '75.5'), findsOneWidget);
+      expect(store.latestWeight!.kg, 75.5);
+      await tester.enterText(field('Target weight'), '70');
+      await settle(tester);
+      await tap(tester, find.byKey(const Key('weight_plan_save')));
+      expect(store.weightPlan!.startKg, 75.5);
+      expect(store.weightLog.length, 2);
+    },
+  );
+
+  testWidgets('a decimal comma where the language writes one', (tester) async {
+    await store.saveUserProfile(_woman);
+    await store.setWeightPlan(plan(target: 68.5));
+    await store.logWeight(73.2);
+    await show(tester, locale: const Locale('de'));
+    await tap(tester, find.byKey(const Key('weight_plan_edit')));
+    expect(find.widgetWithText(TextField, '73,2'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '68,5'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('weight_plan_save')));
+    expect(store.weightLog.length, 1);
+    expect(store.weightPlan!.targetKg, 68.5);
+  });
+
   testWidgets('closing the questions changes nothing', (tester) async {
     await show(tester);
     await tap(tester, find.byKey(const Key('weight_plan_start')));
@@ -333,6 +366,28 @@ void main() {
     expect((store.weightPlan!.startKg, store.weightPlan!.targetKg), (67.8, 65));
   });
 
+  testWidgets('reaching the target: "Not now" lasts until the next weigh-in', (
+    tester,
+  ) async {
+    await store.saveUserProfile(_woman);
+    await store.setWeightPlan(plan(), calories: 1440);
+    await store.logWeight(67.8, at: day.subtract(const Duration(minutes: 5)));
+    await show(tester);
+    await tap(tester, find.text('Not now'));
+    // Still on the Goals tab, where the target can be changed or removed.
+    expect(find.text("You've reached your target weight!"), findsOneWidget);
+    expect(find.text('Not now'), findsNothing);
+    expect(store.goals.dailyCalories, 1440);
+    await tap(tester, find.byKey(const Key('weight_plan_edit')));
+    expect(find.byKey(const Key('weight_plan_remove')), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await settle(tester);
+
+    await store.logWeight(67.5);
+    await settle(tester);
+    expect(find.text('Not now'), findsOneWidget);
+  });
+
   group('the adaptive goal', () {
     testWidgets('free: the plan is all there, the tile opens Premium', (
       tester,
@@ -354,9 +409,28 @@ void main() {
       await store.setWeightPlan(plan());
       await store.logWeight(73.5);
       await show(tester);
-      expect(find.text('0 of 10 days with meals'), findsOneWidget);
+      expect(find.text('0 of 10 days with all your meals'), findsOneWidget);
       expect(find.text('1 of 4 weigh-ins'), findsOneWidget);
       await shot(tester, 'plan_measuring');
+    });
+
+    testWidgets('Premium: says so when meals are missing', (tester) async {
+      await SubscriptionService.instance.debugSetPremium(true);
+      await store.saveUserProfile(_woman);
+      await store.setWeightPlan(plan(), calories: 1900);
+      // Whole days on paper, but fewer calories than a body at rest uses.
+      for (var d = 27; d >= 0; d--) {
+        final at = DateTime(day.year, day.month, day.day - d, 1);
+        for (final meal in [MealType.lunch, MealType.dinner]) {
+          await store.logFood(_food, 550, meal, at: at, promptReview: false);
+        }
+        if (d % 3 == 0) await store.logWeight(74, at: at);
+      }
+      await show(tester);
+      expect(find.textContaining('some meals are probably'), findsOneWidget);
+      expect(find.textContaining('kcal a day'), findsNothing);
+      expect(find.text('Use this goal'), findsNothing);
+      await shot(tester, 'plan_meals_missing');
     });
 
     testWidgets('Premium: a new goal, from Today', (tester) async {

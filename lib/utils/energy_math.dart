@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../models/food_entry.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
 import '../models/weight_plan.dart';
@@ -64,14 +65,17 @@ class EnergyCheck {
     required this.weighDays,
     this.maintenance,
     this.kgPerWeek,
+    this.mealsMissing = false,
   });
 
-  static const windowDays = 28;
+  /// Six weeks: over four, the water that comes and goes still moves the
+  /// result up and down by more than a hundred calories.
+  static const windowDays = 42;
   static const neededMealDays = 10;
   static const neededWeighDays = 4;
   static const neededSpanDays = 14;
 
-  /// Days with a full diary and days with a weight, in the last four weeks.
+  /// Days with a full diary and days with a weight, in the last six weeks.
   final int mealDays, weighDays;
 
   /// Calories somebody uses a day, without the exercise they log. Null while
@@ -81,21 +85,66 @@ class EnergyCheck {
   /// Which way the weight really goes. Null together with [maintenance].
   final double? kgPerWeek;
 
+  /// Whether the diary adds up to less than a body can live on. Then meals are
+  /// missing from it, and there is no [maintenance].
+  final bool mealsMissing;
+
   bool get isReady => maintenance != null;
 }
 
-/// Works out what somebody really uses a day from the last four weeks: what
+/// The calories per meal of one day.
+typedef DayMeals = Map<MealType, double>;
+
+/// Whether each of [days] has everything in it that was eaten. A day with a
+/// dinner forgotten would make somebody look like they need less than they do,
+/// so when in doubt, it is not. [resting] is what the body uses by itself.
+List<bool> _areComplete(List<DayMeals> days, double resting) {
+  double total(DayMeals day) => day.values.fold(0, (a, b) => a + b);
+  bool has(DayMeals day, MealType meal) => (day[meal] ?? 0) > 0;
+
+  // The meals somebody has: dinner, and breakfast or lunch when it is there on
+  // enough days. Breakfast at the weekend alone is not.
+  final likely = days.where(
+    (d) => total(d) >= resting / 2 && has(d, MealType.dinner),
+  );
+  final meals = [
+    for (final m in const [MealType.breakfast, MealType.lunch])
+      if (likely.where((d) => has(d, m)).length * 3 >= likely.length) m,
+    MealType.dinner,
+  ];
+  // Dinner alone is a meal and no day.
+  bool hasAll(DayMeals day) =>
+      meals.length > 1 && meals.every((m) => has(day, m));
+  final totals = [
+    for (final day in likely)
+      if (hasAll(day)) total(day),
+  ]..sort();
+  final normal = totals.isEmpty ? 0.0 : totals[totals.length ~/ 2];
+
+  // A day without one of the meals has to make up for it.
+  return [
+    for (final day in days)
+      total(day) >=
+          (hasAll(day)
+              ? math.max(resting, normal) / 2
+              : math.max(resting, normal * 0.75)),
+  ];
+}
+
+/// Works out what somebody really uses a day from the last six weeks: what
 /// they ate, minus what went into (or came out of) their body weight.
 ///
 /// [eaten] and [burned] hold the calories per day, keyed by midnight.
-/// [formula] is what the calculator says they use. A few weigh-ins say little,
-/// because a body holds more water one day than the next, so the result stays
-/// near the formula at first and moves to the measured number as more comes in.
+/// [formula] is what the calculator says they use, and [resting] the part of it
+/// for just being alive. A few weigh-ins say little, because a body holds more
+/// water one day than the next, so the result stays near the formula at first
+/// and moves to the measured number as more comes in.
 EnergyCheck energyCheck({
   required List<WeightEntry> weightLog,
-  required Map<DateTime, double> eaten,
+  required Map<DateTime, DayMeals> eaten,
   required Map<DateTime, double> burned,
   required double formula,
+  required double resting,
   required DateTime now,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -116,24 +165,31 @@ EnergyCheck energyCheck({
       day: kgs.reduce((a, b) => a + b) / kgs.length,
   };
 
-  // Today isn't over, and a day with only a breakfast in it says nothing
-  // about how much somebody eats.
-  final logged = {
-    for (final MapEntry(key: day, value: kcal) in eaten.entries)
-      if (kcal > 0 && !day.isBefore(first) && day.isBefore(today)) day: kcal,
-  };
-  final sorted = logged.values.toList()..sort();
-  final usual = sorted.isEmpty ? 0.0 : sorted[sorted.length ~/ 2];
+  // Today isn't over.
+  final logged = [
+    for (final MapEntry(key: day, value: meals) in eaten.entries)
+      if (!day.isBefore(first) && day.isBefore(today)) (day: day, meals: meals),
+  ];
+  final complete = _areComplete([for (final d in logged) d.meals], resting);
   final full = [
-    for (final MapEntry(key: day, value: kcal) in logged.entries)
-      if (kcal >= usual / 2) (day: dayOf(day), kcal: kcal - (burned[day] ?? 0)),
+    for (final (i, (:day, :meals)) in logged.indexed)
+      if (complete[i])
+        (
+          day: dayOf(day),
+          kcal: meals.values.fold(0.0, (a, b) => a + b) - (burned[day] ?? 0),
+        ),
   ];
 
-  EnergyCheck result([double? maintenance, double? kgPerWeek]) => EnergyCheck(
+  EnergyCheck result({
+    double? maintenance,
+    double? kgPerWeek,
+    bool mealsMissing = false,
+  }) => EnergyCheck(
     mealDays: full.length,
     weighDays: weights.length,
     maintenance: maintenance,
     kgPerWeek: kgPerWeek,
+    mealsMissing: mealsMissing,
   );
 
   if (weights.length < EnergyCheck.neededWeighDays) return result();
@@ -157,10 +213,8 @@ EnergyCheck energyCheck({
   final kgPerDay = along / spread;
 
   final ate = meals.map((d) => d.kcal).reduce((a, b) => a + b) / meals.length;
-  final measured = (ate - kgPerDay * kcalPerKg).clamp(
-    formula * 0.6,
-    formula * 1.6,
-  );
+  final measured = math.min(ate - kgPerDay * kcalPerKg, formula * 1.6);
+  if (measured < resting) return result(mealsMissing: true);
 
   // How far off each of the two may be: the formula by some 250 kcal, and the
   // line by what 0.6 kg of coming and going water does to it. Days without a
@@ -173,7 +227,10 @@ EnergyCheck energyCheck({
       (formulaError * formulaError + lineError * lineError) *
       (meals.length / span).clamp(0.0, 1.0);
 
-  return result(formula + (measured - formula) * trust, kgPerDay * 7);
+  return result(
+    maintenance: formula + (measured - formula) * trust,
+    kgPerWeek: kgPerDay * 7,
+  );
 }
 
 /// What an [EnergyCheck] means for the daily goal of somebody with a plan.
@@ -197,8 +254,8 @@ class GoalAdvice {
     isDue = differs && !now.isBefore(nextCheck);
   }
 
-  /// A smaller difference than this is lost in the weighing of the food.
-  static const _worthIt = 50;
+  /// A smaller difference than this comes and goes by itself.
+  static const _worthIt = 100;
 
   final EnergyCheck check;
 
