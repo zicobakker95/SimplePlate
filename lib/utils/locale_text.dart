@@ -18,9 +18,12 @@ String weekdayLetter(DateTime day, String locale) => DateFormat.E(
 ).dateSymbols.STANDALONENARROWWEEKDAYS[day.weekday % DateTime.daysPerWeek];
 
 /// One decimal with the language's own separator: "72.5" or "72,5".
-String oneDecimal(double value, String locale) => value
-    .toStringAsFixed(1)
-    .replaceFirst(
-      '.',
-      NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
-    );
+String oneDecimal(double value, String locale) =>
+    withDecimalSign(value.toStringAsFixed(1), locale);
+
+/// [number], written with a point, with the language's own separator. The
+/// app's number fields read both.
+String withDecimalSign(String number, String locale) => number.replaceFirst(
+  '.',
+  NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
+);

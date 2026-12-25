@@ -162,6 +162,7 @@ class Backup {
       final raw = json[key];
       for (final item in raw is List ? raw : const []) {
         try {
+          if (!_makesSense(item)) throw const FormatException();
           out.add(read(item as Map<String, dynamic>));
         } catch (_) {
           unreadable++;
@@ -257,7 +258,7 @@ class BackupSettings {
 
   static T? _try<T>(Object? json, T Function(Map<String, dynamic>) read) {
     try {
-      return read(json as Map<String, dynamic>);
+      return _makesSense(json) ? read(json as Map<String, dynamic>) : null;
     } catch (_) {
       return null;
     }
@@ -265,6 +266,22 @@ class BackupSettings {
 
   static String? _oneOf(Object? value, List<String> allowed) =>
       allowed.contains(value) ? value as String : null;
+}
+
+/// Whether everything in [json] can be kept. An endless number (1e999) can
+/// be read but never written again, and a day is only a day of the diary
+/// when its year has four digits.
+bool _makesSense(Object? json) => switch (json) {
+  final num n => n.isFinite,
+  final List<dynamic> l => l.every(_makesSense),
+  final Map<String, dynamic> m =>
+    m.values.every(_makesSense) && _hasUsualYear(m['loggedAt']),
+  _ => true,
+};
+
+bool _hasUsualYear(Object? loggedAt) {
+  final at = loggedAt is String ? DateTime.tryParse(loggedAt) : null;
+  return at == null || at.year >= 1000 && at.year <= 9999;
 }
 
 Map<String, dynamic> _map(Object? json) =>

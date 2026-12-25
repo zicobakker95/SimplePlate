@@ -228,6 +228,41 @@ void main() {
       ], everyElement(isNull));
     });
 
+    test('with numbers and days that cannot be kept leaves those out', () async {
+      String item(FoodEntry e) => jsonEncode(e.toJson());
+      final endless = item(_entry('e2', _daysAgo(1), grams: 777));
+      final read = Backup.decode('''
+{
+  "food_entries": [
+    ${item(_entry('e1', _daysAgo(1)))},
+    ${endless.replaceFirst('777.0', '1e999')},
+    ${item(_entry('e3', DateTime(1, 1, 1)))},
+    ${item(_entry('e4', DateTime(12026, 1, 1)))}
+  ],
+  "recipes": [
+    {"id": "r1", "name": "Soup", "servings": 2, "ingredients": [
+      {"item": ${jsonEncode(_bread.toJson())}, "grams": 1e999}
+    ]}
+  ],
+  "weight_log": [{"id": "w1", "kg": 1e999, "loggedAt": "2026-05-01T08:00:00.000"}],
+  "settings": {
+    "profile": {"age": 30, "sex": "male", "heightCm": 1e999, "weightKg": 80,
+      "activityLevel": "light", "weightGoal": "lose"}
+  }
+}''');
+      expect(read.entries.map((e) => e.id), ['e1']);
+      expect(read.recipes, isEmpty);
+      expect(read.weightLog, isEmpty);
+      expect(read.settings!.profile, isNull);
+      expect(read.unreadable, 5);
+
+      // What is left can be kept, and written again.
+      final phone = await _phone();
+      await phone.restore(read);
+      expect(phone.streak, 1);
+      expect(Backup.decode(phone.backup().encode()).unreadable, 0);
+    });
+
     test('with a recipe of 0 servings gives one of 1', () {
       final read = Recipe.fromJson({
         'id': 'r1',

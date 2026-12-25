@@ -36,4 +36,10 @@ void main() {
     expect(WeightUnit.kg.format(72, locale: 'de'), '72 kg');
     expect(oneDecimal(22.9, 'zh_TW'), '22.9');
   });
+
+  test('a number only changes where the language writes it differently', () {
+    expect(withDecimalSign('1.25', 'fr'), '1,25');
+    expect(withDecimalSign('1.25', 'zh_Hant'), '1.25');
+    expect(withDecimalSign('100', 'de'), '100');
+  });
 }

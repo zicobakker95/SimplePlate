@@ -188,6 +188,7 @@ class NutrientRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final l10n = context.l10n;
+    final locale = dateLocaleOf(context);
     Widget tile(
       String label,
       double v,
@@ -197,7 +198,7 @@ class NutrientRow extends StatelessWidget {
       bool decimals = true,
     }) {
       String text(double x) =>
-          decimals ? x.toStringAsFixed(1) : x.round().toString();
+          decimals ? oneDecimal(x, locale) : x.round().toString();
       return Expanded(
         child: Semantics(
           label: '$label, ${text(v)} $unit',
