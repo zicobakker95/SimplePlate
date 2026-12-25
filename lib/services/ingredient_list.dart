@@ -762,7 +762,7 @@ final _aliases = {
     'feta': 'schafskäse,schafkäse',
     'cream-cheese': 'fromage frais',
     'salmon': 'zalmfilet,zalmfilets',
-    'carrots': 'bospeen,winterpeen',
+    'carrots': 'bospeen,bospenen,winterpeen',
     'beef-steak':
         'beef,stewing beef,braising steak,beef chuck,rindfleisch,rindergulasch,'
         'gulaschfleisch,rundvlees,runderlappen,sucadelappen,bœuf,ternera,'

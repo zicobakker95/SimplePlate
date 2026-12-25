@@ -129,14 +129,13 @@ void main() {
     await tap(tester, find.widgetWithText(PtButton, words.add).last);
   }
 
-  String gramsOf(WidgetTester tester, String food) {
-    final row = find.ancestor(
-      of: find.text(food),
-      matching: find.byType(PtCard),
-    );
-    final field = find.descendant(of: row, matching: find.byType(TextField));
-    return tester.widget<TextField>(field).controller!.text;
-  }
+  Finder gramsField(String food) => find.descendant(
+    of: find.ancestor(of: find.text(food), matching: find.byType(PtCard)),
+    matching: find.byType(TextField),
+  );
+
+  String gramsOf(WidgetTester tester, String food) =>
+      tester.widget<TextField>(gramsField(food)).controller!.text;
 
   Future<void> name(WidgetTester tester, String text) async {
     await tester.enterText(find.byType(TextField).first, text);
@@ -240,6 +239,18 @@ void main() {
     await reach(tester, find.text('Mascarpone'));
     await settle(tester);
     await shot(tester, 'paste_6_more');
+  });
+
+  testWidgets('grams somebody typed stay when the food changes', (
+    tester,
+  ) async {
+    await store.addCustomFood(_mascarpone);
+    await open(tester);
+    await paste(tester, '120 g butter');
+    await tester.enterText(gramsField('Butter'), '95');
+    await tap(tester, find.text('Butter'));
+    await pickMascarpone(tester);
+    expect(gramsOf(tester, 'Mascarpone'), '95');
   });
 
   for (final locale in AppLocalizations.supportedLocales) {

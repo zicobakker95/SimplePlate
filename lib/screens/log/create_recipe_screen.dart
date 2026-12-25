@@ -131,13 +131,18 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     });
   }
 
-  /// Another food for a pasted line, with the amount the line gives.
+  /// Another food for a pasted line, with the amount the line gives unless
+  /// somebody typed one.
   Future<void> _chooseFood(_EditableIngredient ing) async {
     final item = await _pickFood();
     if (item == null || !mounted || !_ingredients.contains(ing)) return;
+    String given(FoodItem? food) =>
+        _gramsText(food == null ? null : ing.line?.gramsOf(food));
     setState(() {
+      if (ing.gramsCtrl.text == given(ing.item)) {
+        ing.gramsCtrl.text = given(item);
+      }
       ing.item = item;
-      ing.gramsCtrl.text = _gramsText(ing.line?.gramsOf(item));
     });
   }
 
