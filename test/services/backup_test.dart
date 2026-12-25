@@ -9,6 +9,7 @@ import 'package:simple_plate/models/food_item.dart';
 import 'package:simple_plate/models/nutrition_goals.dart';
 import 'package:simple_plate/models/recipe.dart';
 import 'package:simple_plate/models/user_profile.dart';
+import 'package:simple_plate/models/weight_plan.dart';
 import 'package:simple_plate/services/backup.dart';
 import 'package:simple_plate/services/food_store.dart';
 import 'package:simple_plate/services/storage_service.dart';
@@ -64,6 +65,15 @@ Future<FoodStore> _oldPhone() async {
       weightGoal: WeightGoal.lose,
     ),
   );
+  await store.setWeightPlan(
+    WeightPlan(
+      targetKg: 64,
+      startKg: 70.5,
+      startedAt: _daysAgo(20),
+      weeklyKg: 0.5,
+      checkedAt: _daysAgo(6),
+    ),
+  );
   await store.setWeightUnit(WeightUnit.lb);
   await store.setWaterSettings(enabled: true, goal: 11);
   await store.setReminder(enabled: true, hour: 18, minute: 45);
@@ -110,6 +120,13 @@ void main() {
       expect(file['settings'], {
         'goals': isNotEmpty,
         'profile': containsPair('age', 34),
+        'weight_plan': {
+          'targetKg': 64.0,
+          'startKg': 70.5,
+          'startedAt': _daysAgo(20).toIso8601String(),
+          'weeklyKg': 0.5,
+          'checkedAt': _daysAgo(6).toIso8601String(),
+        },
         'weight_unit': 'lb',
         'theme_mode': 'dark',
         'water': {'enabled': true, 'goal': 11},
@@ -206,6 +223,12 @@ void main() {
           'water': {'day': 'yesterday', 'glasses': -4},
           'settings': {
             'goals': {'dailyCalories': 'many'},
+            'weight_plan': {
+              'targetKg': 6400,
+              'startKg': 70,
+              'startedAt': '2026-05-01T08:00:00.000',
+              'weeklyKg': 0.5,
+            },
             'weight_unit': 'stone',
             'theme_mode': 7,
             'water': {'enabled': true, 'goal': 900},
@@ -221,6 +244,7 @@ void main() {
       final s = read.settings!;
       expect([
         s.goals,
+        s.weightPlan,
         s.weightUnit,
         s.themeMode,
         s.water,
@@ -360,6 +384,7 @@ void main() {
       expect(phone.weightUnit, WeightUnit.kg);
       expect(phone.goals.dailyCalories, 2100);
       expect(phone.userProfile!.age, 34);
+      expect(phone.weightPlan!.targetKg, 64);
       expect(phone.waterGoal, 11);
       expect(phone.reminderHour, 18);
     });

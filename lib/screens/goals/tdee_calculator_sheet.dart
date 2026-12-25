@@ -12,7 +12,11 @@ import '../../utils/weight_math.dart';
 /// Modal bottom sheet that collects biometric info, calculates TDEE via
 /// Mifflin-St Jeor, and applies it to the user's nutrition goals.
 class TdeeCalculatorSheet extends StatefulWidget {
-  const TdeeCalculatorSheet({super.key});
+  const TdeeCalculatorSheet({super.key}) : _asking = false;
+  const TdeeCalculatorSheet._ask() : _asking = true;
+
+  /// Only the questions, for a feature that needs the answers.
+  final bool _asking;
 
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet(
@@ -20,6 +24,17 @@ class TdeeCalculatorSheet extends StatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => const TdeeCalculatorSheet(),
+    );
+  }
+
+  /// Asks about age, height, weight and activity without touching the daily
+  /// goals. Null when the sheet is closed instead.
+  static Future<UserProfile?> askProfile(BuildContext context) {
+    return showModalBottomSheet<UserProfile>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const TdeeCalculatorSheet._ask(),
     );
   }
 
@@ -121,7 +136,9 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
     super.dispose();
   }
 
-  void _calculate() {
+  /// What the fields say, or null (and a word about it) when they can't be
+  /// right.
+  UserProfile? _read() {
     final age = parseWhole(_ageCtrl.text);
     final height = _heightCm;
     final typedWeight = parseDecimal(_weightCtrl.text);
@@ -142,19 +159,29 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
         icon: Icons.error_outline_rounded,
         tone: PtToastTone.warning,
       );
+      return null;
+    }
+    return UserProfile(
+      age: age,
+      sex: _sex,
+      heightCm: height,
+      weightKg: weight,
+      activityLevel: _activityLevel,
+      weightGoal: _weightGoal,
+    );
+  }
+
+  void _calculate() {
+    final profile = _read();
+    if (profile == null) return;
+    if (widget._asking) {
+      Navigator.pop(context, profile);
       return;
     }
 
     FocusScope.of(context).unfocus();
     setState(() {
-      _result = UserProfile(
-        age: age,
-        sex: _sex,
-        heightCm: height,
-        weightKg: weight,
-        activityLevel: _activityLevel,
-        weightGoal: _weightGoal,
-      );
+      _result = profile;
       _calculatedFrom = _typed;
       _showResults = true;
     });
@@ -165,7 +192,7 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
     if (profile == null) return;
 
     final store = context.read<FoodStore>();
-    await store.saveUserProfile(profile);
+    await store.saveAnswers(profile);
     await store.saveGoals(
       NutritionGoals(
         dailyCalories: profile.suggestedCalories,
@@ -228,9 +255,15 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
         padding: EdgeInsets.fromLTRB(Pt.gutter, 0, Pt.gutter, 24 + bottomPad),
         children: [
           const PtGrabHandle(),
-          Text(l10n.tdeeTitle, style: PtText.title(color: p.text)),
+          Text(
+            widget._asking ? l10n.targetWeight : l10n.tdeeTitle,
+            style: PtText.title(color: p.text),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.tdeeSubtitle, style: PtText.small(color: p.textMuted)),
+          Text(
+            widget._asking ? l10n.targetWeightNeeds : l10n.tdeeSubtitle,
+            style: PtText.small(color: p.textMuted),
+          ),
           const SizedBox(height: 18),
 
           PtSegmented<BiologicalSex>(
@@ -321,28 +354,32 @@ class _TdeeCalculatorSheetState extends State<TdeeCalculatorSheet> {
             ),
           ),
 
-          const SizedBox(height: 8),
-          Text(
-            l10n.goalLabel.upperFor(context),
-            style: PtText.label(color: p.textMuted),
-          ),
-          const SizedBox(height: 8),
-          PtSegmented<WeightGoal>(
-            segments: [
-              for (final g in WeightGoal.values)
-                PtSegment(g, g.localizedLabel(l10n)),
-            ],
-            selected: _weightGoal,
-            onChanged: (g) => setState(() {
-              _weightGoal = g;
-              _showResults = false;
-            }),
-          ),
+          if (!widget._asking) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.goalLabel.upperFor(context),
+              style: PtText.label(color: p.textMuted),
+            ),
+            const SizedBox(height: 8),
+            PtSegmented<WeightGoal>(
+              segments: [
+                for (final g in WeightGoal.values)
+                  PtSegment(g, g.localizedLabel(l10n)),
+              ],
+              selected: _weightGoal,
+              onChanged: (g) => setState(() {
+                _weightGoal = g;
+                _showResults = false;
+              }),
+            ),
+          ],
 
           const SizedBox(height: 20),
           PtButton(
-            label: l10n.calculate,
-            icon: Icons.calculate_rounded,
+            label: widget._asking ? l10n.continueLabel : l10n.calculate,
+            icon: widget._asking
+                ? Icons.arrow_forward_rounded
+                : Icons.calculate_rounded,
             tone: _showResults ? PtButtonTone.soft : PtButtonTone.primary,
             expand: true,
             onPressed: _calculate,

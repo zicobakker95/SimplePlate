@@ -1356,4 +1356,131 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreFavourites => 'Favoritos';
+
+  @override
+  String get targetWeight => 'Peso-alvo';
+
+  @override
+  String get targetWeightSub =>
+      'Escolha o peso que quer alcançar e veja quando vai chegar lá.';
+
+  @override
+  String get targetWeightNeeds =>
+      'Para planejar com segurança, precisamos da sua idade, altura e atividade.';
+
+  @override
+  String get targetWeightNow => 'Seu peso atual';
+
+  @override
+  String get targetWeightPace => 'Mudança por semana';
+
+  @override
+  String targetWeightToGo(String weight) {
+    return 'Faltam $weight';
+  }
+
+  @override
+  String targetWeightAround(String date) {
+    return 'Por volta de $date';
+  }
+
+  @override
+  String get targetWeightSteady => 'Manter o peso';
+
+  @override
+  String kcalADay(int kcal) {
+    return '$kcal kcal por dia';
+  }
+
+  @override
+  String get targetWeightUseGoal => 'Usar como meta diária';
+
+  @override
+  String targetWeightGoalNow(int kcal) {
+    return 'Sua meta diária agora é de $kcal kcal.';
+  }
+
+  @override
+  String targetWeightTooLow(String weight) {
+    return 'Isso fica abaixo de um peso saudável para sua altura. Escolha $weight ou mais.';
+  }
+
+  @override
+  String get targetWeightMinor =>
+      'Você ainda está crescendo, então o PlateSimple não planeja perda de peso para você. Se o seu peso preocupa você, fale com um médico.';
+
+  @override
+  String get targetWeightLimited =>
+      'Comer menos que isso não é saudável, então será mais devagar do que você escolheu. Movimentar-se mais ajuda.';
+
+  @override
+  String get targetWeightRemoved => 'Peso-alvo removido';
+
+  @override
+  String get targetWeightReached => 'Você alcançou seu peso-alvo!';
+
+  @override
+  String get targetWeightKeep => 'Manter este peso';
+
+  @override
+  String get targetWeightNew => 'Nova meta';
+
+  @override
+  String get adaptiveGoal => 'Meta adaptável';
+
+  @override
+  String get adaptiveGoalSub =>
+      'Aprende com suas refeições e pesagens quanto você realmente gasta e confere sua meta diária toda semana.';
+
+  @override
+  String adaptiveMeals(int count, int needed) {
+    return '$count de $needed dias com todas as refeições';
+  }
+
+  @override
+  String adaptiveWeighIns(int count, int needed) {
+    return '$count de $needed pesagens';
+  }
+
+  @override
+  String get adaptiveMeasuring =>
+      'Registre todas as suas refeições e se pese algumas vezes. Depois de duas semanas o PlateSimple saberá quanto você realmente gasta.';
+
+  @override
+  String adaptiveBurns(int kcal) {
+    return 'Você gasta cerca de $kcal kcal por dia, sem contar o exercício registrado.';
+  }
+
+  @override
+  String adaptiveChange(String change) {
+    return 'Seu peso: $change por semana.';
+  }
+
+  @override
+  String adaptiveNewGoal(int kcal) {
+    return 'Nova meta diária: $kcal kcal';
+  }
+
+  @override
+  String get adaptiveUse => 'Usar esta meta';
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String get adaptiveFits => 'Sua meta diária continua adequada.';
+
+  @override
+  String adaptiveNextCheck(String date) {
+    return 'Próxima revisão: $date';
+  }
+
+  @override
+  String adaptiveDueSub(int kcal) {
+    return 'Suas últimas semanas mostram que $kcal kcal por dia combinam mais com você.';
+  }
+
+  @override
+  String get adaptiveMealsMissing =>
+      'Seu diário soma menos do que um corpo precisa, então devem faltar refeições. Registre tudo o que você come e bebe, e seu número real vai aparecer.';
 }

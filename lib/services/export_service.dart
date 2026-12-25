@@ -66,8 +66,9 @@ class ExportService {
         XFile(weightFile.path),
         XFile(activityFile.path),
       ],
-      subject: 'PlateSimple data export',
-      text: 'Your PlateSimple food, weight, and activity data.',
+      // The same in every language, and no text next to it, for the reason
+      // [shareBackup] gives.
+      subject: 'PlateSimple (CSV)',
       sharePositionOrigin: sharePositionOrigin,
     ));
   }

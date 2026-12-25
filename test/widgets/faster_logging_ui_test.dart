@@ -502,6 +502,9 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final store = _DayStore((await t.runAsync(StorageService.init))!);
+    // The app reads the real clock, so a "day" here is what is left of today.
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
     await pump(
       t,
       ChangeNotifierProvider<FoodStore>.value(
@@ -510,10 +513,10 @@ void main() {
       ),
     );
     expect(store.checks, 0);
-    await t.pump(const Duration(hours: 24));
+    await t.pump(midnight.difference(now));
     expect(store.checks, 1);
     // And again the night after.
-    await t.pump(const Duration(hours: 24));
+    await t.pump(midnight.difference(now));
     expect(store.checks, 2);
     // Leaving the shell stops the clock: a pending timer would fail the test.
     await t.pumpWidget(const SizedBox());

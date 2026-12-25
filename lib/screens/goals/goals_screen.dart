@@ -21,6 +21,7 @@ import '../../utils/weight_math.dart';
 import '../../widgets/health_sync_setting.dart';
 import '../../widgets/restore_sheet.dart';
 import '../../widgets/weight_card.dart';
+import '../../widgets/weight_plan_card.dart';
 import '../../services/consent_gate.dart';
 
 /// The installed version name (pubspec `version:` without the build
@@ -651,6 +652,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
           const SizedBox(height: 10),
           enter(const WeightCard()),
+          const SizedBox(height: 10),
+          enter(const WeightPlanCard()),
 
           // ── Health sync (Premium) ───────────────────────────────────────
           PtSectionHeader(

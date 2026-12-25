@@ -13,6 +13,8 @@ import '../models/recipe.dart';
 import '../models/serving_unit.dart';
 import '../models/user_profile.dart';
 import '../models/weight_entry.dart';
+import '../models/weight_plan.dart';
+import '../utils/energy_math.dart';
 import '../utils/weight_math.dart';
 import 'analytics_service.dart';
 import 'backup.dart';
@@ -33,6 +35,7 @@ class FoodStore extends ChangeNotifier {
     _activities = _storage.loadActivities();
     _recipes = _storage.loadRecipes();
     _userProfile = _storage.loadUserProfile();
+    _weightPlan = _storage.loadWeightPlan();
     _weightUnit = WeightUnit.parse(_storage.weightUnit);
     _streak = _storage.streak;
     _lastLoggedDate = _storage.lastLoggedDate;
@@ -58,6 +61,7 @@ class FoodStore extends ChangeNotifier {
   late List<Recipe> _recipes;
   late WeightUnit _weightUnit;
   UserProfile? _userProfile;
+  WeightPlan? _weightPlan;
   late int _streak;
   String? _lastLoggedDate;
   int _waterGlasses = 0;
@@ -85,6 +89,7 @@ class FoodStore extends ChangeNotifier {
   List<ActivityEntry> get activities => List.unmodifiable(_activities);
   List<Recipe> get recipes => List.unmodifiable(_recipes);
   UserProfile? get userProfile => _userProfile;
+  WeightPlan? get weightPlan => _weightPlan;
 
   /// Days in a row with something logged. Over once a whole day was missed,
   /// even before the next log says so.
@@ -623,6 +628,102 @@ class FoodStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Keeps what somebody just filled in about themselves. Another weight than
+  /// that of the last weigh-in is a weigh-in as well: [profileNow] would go on
+  /// with the old one otherwise.
+  Future<void> saveAnswers(UserProfile profile) async {
+    await saveUserProfile(profile);
+    final last = latestWeight?.kg;
+    // The field shows one decimal, so half of that is no change.
+    if (last == null || (last - profile.weightKg).abs() > 0.06) {
+      await logWeight(profile.weightKg);
+    }
+  }
+
+  // --- Target weight ---
+
+  /// The profile with the last weigh-in as its weight: people fill in the
+  /// calculator once and stand on the scale more often.
+  UserProfile? get profileNow =>
+      _userProfile?.copyWith(weightKg: latestWeight?.kg);
+
+  /// Whether the last weigh-in is at the target weight or past it.
+  bool get targetReached => switch ((_weightPlan, latestWeight)) {
+        (final plan?, final last?) => plan.isReachedAt(last.kg),
+        _ => false,
+      };
+
+  /// Starts [plan], or goes on with a changed one. With [calories] these
+  /// become the daily goal, with the macros in the same proportions as now.
+  Future<void> setWeightPlan(WeightPlan plan, {int? calories}) async {
+    _weightPlan = plan;
+    await _storage.saveWeightPlan(plan);
+    if (_userProfile case final profile?) {
+      _userProfile = profile.copyWith(weightGoal: plan.direction);
+      await _storage.saveUserProfile(_userProfile!);
+    }
+    if (calories != null) {
+      _goals = _goals.scaledTo(calories);
+      await _storage.saveGoals(_goals);
+      _pushWidgetTotals();
+    }
+    notifyListeners();
+  }
+
+  /// The daily goal stays as it is.
+  Future<void> removeWeightPlan() async {
+    _weightPlan = null;
+    await _storage.saveWeightPlan(null);
+    notifyListeners();
+  }
+
+  /// What the diary and the scale say about the calories [profileNow] uses.
+  /// Null without a profile.
+  EnergyCheck? energyCheckAt(DateTime now) {
+    final profile = profileNow;
+    if (profile == null) return null;
+    final eaten = <DateTime, DayMeals>{}, burned = <DateTime, double>{};
+    // Years of diary have nothing to say about the last weeks.
+    final first =
+        DateTime(now.year, now.month, now.day - EnergyCheck.windowDays);
+    DateTime dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
+
+    for (final e in _allEntries) {
+      if (e.loggedAt.isBefore(first)) continue;
+      final meals = eaten[dayOf(e.loggedAt)] ??= {};
+      meals[e.meal] = (meals[e.meal] ?? 0) + e.calories;
+    }
+    for (final a in _activities) {
+      if (a.loggedAt.isBefore(first)) continue;
+      final day = dayOf(a.loggedAt);
+      burned[day] = (burned[day] ?? 0) + a.caloriesBurned;
+    }
+    return energyCheck(
+      weightLog: _weightLog,
+      eaten: eaten,
+      burned: burned,
+      formula: profile.tdee,
+      resting: profile.bmr,
+      now: now,
+    );
+  }
+
+  /// What that means for the daily goal of the plan. Null without a plan or a
+  /// profile.
+  GoalAdvice? goalAdviceAt(DateTime now) {
+    final plan = _weightPlan;
+    final profile = profileNow;
+    final check = energyCheckAt(now);
+    if (plan == null || profile == null || check == null) return null;
+    return GoalAdvice(
+      plan: plan,
+      profile: profile,
+      check: check,
+      goal: _goals.dailyCalories,
+      now: now,
+    );
+  }
+
   bool get onboardingDone => _storage.onboardingDone;
   Future<void> markOnboardingDone() => _storage.setOnboardingDone(true);
 
@@ -645,6 +746,7 @@ class FoodStore extends ChangeNotifier {
         settings: BackupSettings(
           goals: _goals,
           profile: _userProfile,
+          weightPlan: _weightPlan,
           weightUnit: _weightUnit.name,
           themeMode: _storage.themeMode,
           water: (enabled: waterEnabled, goal: waterGoal),
@@ -701,6 +803,10 @@ class FoodStore extends ChangeNotifier {
     if (s.profile case final profile?) {
       _userProfile = profile;
       await _storage.saveUserProfile(profile);
+    }
+    if (s.weightPlan case final plan?) {
+      _weightPlan = plan;
+      await _storage.saveWeightPlan(plan);
     }
     if (s.weightUnit case final unit?) {
       _weightUnit = WeightUnit.parse(unit);
