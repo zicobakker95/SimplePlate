@@ -31,7 +31,7 @@ class WaterCard extends StatelessWidget {
               IconBadge(Icons.water_drop_rounded, color: p.water, size: 36),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: OneLine(
                   l10n.water,
                   style: PtText.headline(color: p.text).copyWith(fontSize: 16),
                 ),
