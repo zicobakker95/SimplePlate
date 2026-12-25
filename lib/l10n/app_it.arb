@@ -494,5 +494,20 @@
   "fastNotifBody": "Obiettivo raggiunto. Mangia quando vuoi e termina il digiuno nell'app.",
   "fastDeleted": "Digiuno eliminato",
   "sectionBasicFoods": "Alimenti comuni",
-  "basicFoodsHint": "Valori medi, anche offline"
+  "basicFoodsHint": "Valori medi, anche offline",
+  "reportTitle": "Riepilogo",
+  "reportSub": "Medie, pasti, giorni della settimana e gli alimenti che registri di più, su 30 giorni, 3 mesi o un anno.",
+  "reportMonths": "{n, plural, =1{1 mese} other{{n} mesi}}",
+  "reportPerDay": "Media al giorno",
+  "reportMore": "{kcal} kcal in più rispetto al periodo precedente",
+  "reportLess": "{kcal} kcal in meno rispetto al periodo precedente",
+  "reportSame": "Più o meno come nel periodo precedente",
+  "reportLoggedDays": "Giorni registrati",
+  "reportOnGoal": "Giorni vicini al tuo obiettivo di {goal} kcal",
+  "reportByMeal": "Per pasto",
+  "reportByWeekday": "Per giorno della settimana",
+  "reportFoods": "Cosa registri di più",
+  "reportNote": "Oggi non è ancora finito, quindi non conta. I giorni senza alimenti registrati restano fuori.",
+  "reportEmptyTitle": "Ancora troppo pochi giorni",
+  "reportEmptyBody": "Un riepilogo richiede almeno 3 giorni con alimenti registrati, oggi escluso."
 }

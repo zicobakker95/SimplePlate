@@ -494,5 +494,20 @@
   "fastNotifBody": "Doel gehaald. Eet wanneer je wilt en stop het vasten in de app.",
   "fastDeleted": "Vastenperiode verwijderd",
   "sectionBasicFoods": "Alledaagse producten",
-  "basicFoodsHint": "Gemiddelde waarden, ook offline"
+  "basicFoodsHint": "Gemiddelde waarden, ook offline",
+  "reportTitle": "Rapport",
+  "reportSub": "Gemiddelden, maaltijden, weekdagen en wat je het vaakst logt, over 30 dagen, 3 maanden of een jaar.",
+  "reportMonths": "{n, plural, =1{1 maand} other{{n} maanden}}",
+  "reportPerDay": "Gemiddeld per dag",
+  "reportMore": "{kcal} kcal meer dan in de periode ervoor",
+  "reportLess": "{kcal} kcal minder dan in de periode ervoor",
+  "reportSame": "Ongeveer evenveel als in de periode ervoor",
+  "reportLoggedDays": "Gelogde dagen",
+  "reportOnGoal": "Dagen rond je doel van {goal} kcal",
+  "reportByMeal": "Per maaltijd",
+  "reportByWeekday": "Per weekdag",
+  "reportFoods": "Wat je het vaakst logt",
+  "reportNote": "Vandaag is nog niet voorbij en telt dus niet mee. Dagen zonder eten in je dagboek blijven buiten beschouwing.",
+  "reportEmptyTitle": "Nog te weinig dagen",
+  "reportEmptyBody": "Een rapport heeft minstens 3 dagen met eten in je dagboek nodig, vandaag niet meegeteld."
 }

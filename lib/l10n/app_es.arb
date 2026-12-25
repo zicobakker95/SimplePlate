@@ -494,5 +494,20 @@
   "fastNotifBody": "Objetivo cumplido. Come cuando quieras y termina el ayuno en la app.",
   "fastDeleted": "Ayuno eliminado",
   "sectionBasicFoods": "Alimentos comunes",
-  "basicFoodsHint": "Valores medios, también sin conexión"
+  "basicFoodsHint": "Valores medios, también sin conexión",
+  "reportTitle": "Informe",
+  "reportSub": "Medias, comidas, días de la semana y los alimentos que más registras en 30 días, 3 meses o un año.",
+  "reportMonths": "{n, plural, =1{1 mes} other{{n} meses}}",
+  "reportPerDay": "Media diaria",
+  "reportMore": "{kcal} kcal más que en el periodo anterior",
+  "reportLess": "{kcal} kcal menos que en el periodo anterior",
+  "reportSame": "Más o menos igual que en el periodo anterior",
+  "reportLoggedDays": "Días con registros",
+  "reportOnGoal": "Días cerca de tu objetivo de {goal} kcal",
+  "reportByMeal": "Por comida",
+  "reportByWeekday": "Por día de la semana",
+  "reportFoods": "Lo que más registras",
+  "reportNote": "Hoy aún no ha terminado, así que no cuenta. Los días sin registros se dejan fuera.",
+  "reportEmptyTitle": "Aún faltan días",
+  "reportEmptyBody": "Un informe necesita al menos 3 días con alimentos registrados, sin contar hoy."
 }

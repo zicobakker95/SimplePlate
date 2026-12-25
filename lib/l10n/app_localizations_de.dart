@@ -1719,4 +1719,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Durchschnittswerte, auch offline';
+
+  @override
+  String get reportTitle => 'Bericht';
+
+  @override
+  String get reportSub =>
+      'Durchschnitte, Mahlzeiten, Wochentage und deine häufigsten Lebensmittel über 30 Tage, 3 Monate oder ein Jahr.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Monate',
+      one: '1 Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Durchschnitt pro Tag';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal mehr als im Zeitraum davor';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal weniger als im Zeitraum davor';
+  }
+
+  @override
+  String get reportSame => 'Etwa so viel wie im Zeitraum davor';
+
+  @override
+  String get reportLoggedDays => 'Tage mit Einträgen';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Tage nahe an deinem Ziel von $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'Nach Mahlzeit';
+
+  @override
+  String get reportByWeekday => 'Nach Wochentag';
+
+  @override
+  String get reportFoods => 'Am häufigsten eingetragen';
+
+  @override
+  String get reportNote =>
+      'Heute ist noch nicht vorbei und zählt deshalb nicht mit. Tage ohne Einträge bleiben außen vor.';
+
+  @override
+  String get reportEmptyTitle => 'Noch zu wenige Tage';
+
+  @override
+  String get reportEmptyBody =>
+      'Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt.';
 }

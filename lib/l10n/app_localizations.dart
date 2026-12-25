@@ -3038,6 +3038,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average values, also offline'**
   String get basicFoodsHint;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportTitle;
+
+  /// No description provided for @reportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Averages, meals, weekdays and the foods you log most, over 30 days, 3 months or a year.'**
+  String get reportSub;
+
+  /// No description provided for @reportMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 month} other{{n} months}}'**
+  String reportMonths(int n);
+
+  /// No description provided for @reportPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per day'**
+  String get reportPerDay;
+
+  /// No description provided for @reportMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal more than in the period before'**
+  String reportMore(String kcal);
+
+  /// No description provided for @reportLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal less than in the period before'**
+  String reportLess(String kcal);
+
+  /// No description provided for @reportSame.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as in the period before'**
+  String get reportSame;
+
+  /// No description provided for @reportLoggedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with food logged'**
+  String get reportLoggedDays;
+
+  /// No description provided for @reportOnGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Days around your goal of {goal} kcal'**
+  String reportOnGoal(String goal);
+
+  /// No description provided for @reportByMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'By meal'**
+  String get reportByMeal;
+
+  /// No description provided for @reportByWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'By weekday'**
+  String get reportByWeekday;
+
+  /// No description provided for @reportFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'What you log most'**
+  String get reportFoods;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Today isn\'t over yet, so it doesn\'t count. Days without food in your diary are left out.'**
+  String get reportNote;
+
+  /// No description provided for @reportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough days yet'**
+  String get reportEmptyTitle;
+
+  /// No description provided for @reportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A report needs at least 3 days with food in your diary, not counting today.'**
+  String get reportEmptyBody;
 }
 
 class _AppLocalizationsDelegate

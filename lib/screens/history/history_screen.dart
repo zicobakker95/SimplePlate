@@ -12,6 +12,7 @@ import '../../services/food_store.dart';
 import '../../services/subscription_service.dart';
 import '../../ui/kit.dart';
 import '../../utils/meal_time.dart';
+import '../../widgets/adherence.dart';
 import '../../widgets/edit_entry_sheet.dart';
 import '../../widgets/meal_section.dart';
 import '../../widgets/nutrient_facts.dart';
@@ -20,6 +21,7 @@ import '../../widgets/weight_trend_card.dart';
 import '../../services/ad_service.dart';
 import '../../services/ad_config.dart';
 import '../log/add_food_screen.dart';
+import 'report_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -105,6 +107,8 @@ class HistoryScreen extends StatelessWidget {
                     child: _CalendarHeatmap(store: store, goals: goals),
                   ),
                   const SizedBox(height: 14),
+                  const FadeSlideIn(index: 3, child: ReportTile()),
+                  const SizedBox(height: 14),
                 ],
               ),
             ),
@@ -130,7 +134,7 @@ class HistoryScreen extends StatelessWidget {
                 separatorBuilder: (context, index) =>
                     const SizedBox(height: 10),
                 itemBuilder: (_, i) => FadeSlideIn(
-                  index: 3 + min(i, 6),
+                  index: 4 + min(i, 6),
                   child: _DayCard(date: dates[i], store: store, goals: goals),
                 ),
               ),
@@ -164,7 +168,7 @@ class _DayCard extends StatelessWidget {
     final goal = goals.dailyCalories.toDouble();
     final pct = goal > 0 ? cals / goal : 0.0;
     final isToday = DateUtils.isSameDay(date, DateTime.now());
-    final color = _adherenceColor(p, cals, goal);
+    final color = adherenceColor(p, cals, goal);
 
     return PtCard(
       onTap: () => showDaySheet(context, date),
@@ -220,15 +224,6 @@ class _DayCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Green when the day landed in the target window, a lighter green when
-/// under, tomato when over — the same rule everywhere in History.
-Color _adherenceColor(PlatePalette p, double cals, double goal) {
-  if (cals <= 0) return p.sunken;
-  if (cals > goal * 1.1) return p.fat;
-  if (cals >= goal * 0.85) return p.fresh;
-  return p.fresh.withValues(alpha: 0.45);
 }
 
 /// Opens the editable day sheet for [date].
@@ -654,7 +649,7 @@ class _WeeklySummaryCard extends StatelessWidget {
                   right: 0,
                   // Bars stand on a 24 px label row.
                   top: chartH + 6 - chartH * goal / top,
-                  child: _DashedLine(color: p.textFaint),
+                  child: DashedLine(color: p.textFaint),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -675,7 +670,7 @@ class _WeeklySummaryCard extends StatelessWidget {
                               height: v.clamp(0.0, chartH + 4),
                               margin: const EdgeInsets.symmetric(horizontal: 5),
                               decoration: BoxDecoration(
-                                color: _adherenceColor(p, cals[i], goal),
+                                color: adherenceColor(p, cals[i], goal),
                                 borderRadius: BorderRadius.circular(7),
                                 border: isToday
                                     ? Border.all(color: p.primary, width: 2)
@@ -709,38 +704,6 @@ class _WeeklySummaryCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashedLine extends StatelessWidget {
-  const _DashedLine({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(double.infinity, 1.5),
-      painter: _DashPainter(color),
-    );
-  }
-}
-
-class _DashPainter extends CustomPainter {
-  _DashPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-    for (double x = 0; x < size.width; x += 9) {
-      canvas.drawLine(Offset(x, 0), Offset(min(x + 4, size.width), 0), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) => old.color != color;
 }
 
 /// Monthly calendar grid colour-coded by calorie adherence.
@@ -777,7 +740,9 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
     final p = context.pal;
     final locale = dateLocaleOf(context);
     final daysInMonth = DateUtils.getDaysInMonth(_month.year, _month.month);
-    final startWeekday = _month.weekday % 7; // 0=Sun, 1=Mon…
+    // 0 is Sunday, 1 Monday.
+    final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final startWeekday = (_month.weekday - firstDay) % 7;
     final goal = widget.goals.dailyCalories.toDouble();
     final now = DateTime.now();
     final canGoForward = !DateTime(_month.year, _month.month + 1).isAfter(now);
@@ -792,11 +757,11 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
       }
     }
 
-    // Localised one-letter weekday headers, Sunday first like the grid.
-    final sunday = DateTime(2024, 1, 7);
+    // Localised one-letter weekday headers, in the order of the grid. 7 January
+    // 2024 was a Sunday.
     final headers = [
       for (var i = 0; i < 7; i++)
-        weekdayLetter(sunday.add(Duration(days: i)), locale),
+        weekdayLetter(DateTime(2024, 1, 7 + firstDay + i), locale),
     ];
 
     final grid = GridView.builder(
@@ -825,7 +790,7 @@ class _CalendarHeatmapState extends State<_CalendarHeatmap> {
         } else if (cals == 0) {
           cellColor = p.sunken;
         } else {
-          cellColor = _adherenceColor(p, cals, goal);
+          cellColor = adherenceColor(p, cals, goal);
         }
 
         // Any non-future day opens its editable day sheet.

@@ -486,5 +486,20 @@
   "fastNotifBody": "Cel osiągnięty. Jedz, kiedy chcesz, i zakończ post w aplikacji.",
   "fastDeleted": "Post usunięty",
   "sectionBasicFoods": "Popularne produkty",
-  "basicFoodsHint": "Wartości średnie, także offline"
+  "basicFoodsHint": "Wartości średnie, także offline",
+  "reportTitle": "Raport",
+  "reportSub": "Średnie, posiłki, dni tygodnia i najczęściej zapisywane produkty z 30 dni, 3 miesięcy lub roku.",
+  "reportMonths": "{n, plural, =1{1 miesiąc} few{{n} miesiące} many{{n} miesięcy} other{{n} miesiąca}}",
+  "reportPerDay": "Średnio dziennie",
+  "reportMore": "{kcal} kcal więcej niż w poprzednim okresie",
+  "reportLess": "{kcal} kcal mniej niż w poprzednim okresie",
+  "reportSame": "Mniej więcej tyle samo co w poprzednim okresie",
+  "reportLoggedDays": "Zapisane dni",
+  "reportOnGoal": "Dni blisko celu {goal} kcal",
+  "reportByMeal": "Według posiłków",
+  "reportByWeekday": "Według dni tygodnia",
+  "reportFoods": "Najczęściej zapisywane",
+  "reportNote": "Dzisiejszy dzień jeszcze trwa, więc się nie liczy. Dni bez wpisów są pominięte.",
+  "reportEmptyTitle": "Jeszcze za mało dni",
+  "reportEmptyBody": "Raport wymaga co najmniej 3 dni z wpisami w dzienniku, nie licząc dzisiaj."
 }

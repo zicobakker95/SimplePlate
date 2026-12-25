@@ -494,5 +494,20 @@
   "fastNotifBody": "Ziel erreicht. Iss, wann du magst, und beende das Fasten in der App.",
   "fastDeleted": "Fastenphase gelöscht",
   "sectionBasicFoods": "Häufige Lebensmittel",
-  "basicFoodsHint": "Durchschnittswerte, auch offline"
+  "basicFoodsHint": "Durchschnittswerte, auch offline",
+  "reportTitle": "Bericht",
+  "reportSub": "Durchschnitte, Mahlzeiten, Wochentage und deine häufigsten Lebensmittel über 30 Tage, 3 Monate oder ein Jahr.",
+  "reportMonths": "{n, plural, =1{1 Monat} other{{n} Monate}}",
+  "reportPerDay": "Durchschnitt pro Tag",
+  "reportMore": "{kcal} kcal mehr als im Zeitraum davor",
+  "reportLess": "{kcal} kcal weniger als im Zeitraum davor",
+  "reportSame": "Etwa so viel wie im Zeitraum davor",
+  "reportLoggedDays": "Tage mit Einträgen",
+  "reportOnGoal": "Tage nahe an deinem Ziel von {goal} kcal",
+  "reportByMeal": "Nach Mahlzeit",
+  "reportByWeekday": "Nach Wochentag",
+  "reportFoods": "Am häufigsten eingetragen",
+  "reportNote": "Heute ist noch nicht vorbei und zählt deshalb nicht mit. Tage ohne Einträge bleiben außen vor.",
+  "reportEmptyTitle": "Noch zu wenige Tage",
+  "reportEmptyBody": "Ein Bericht braucht mindestens 3 Tage mit Einträgen im Tagebuch, heute nicht mitgezählt."
 }

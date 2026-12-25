@@ -151,18 +151,41 @@ class DayNutrientsCard extends StatelessWidget {
             if (!known) ...[
               const SizedBox(height: 6),
               Text(l10n.nutrientsNoneKnown, style: small),
-            ] else ...[
-              for (final n in Nutrient.values)
-                _Total(nutrient: n, total: totals[n]!, reference: adult),
-              if (adult) ...[
-                const SizedBox(height: 14),
-                Text(l10n.nutrientsReference, style: small),
-              ],
-            ],
+            ] else
+              NutrientTotals(totals: totals, reference: adult),
           ],
         ),
       );
     },
+  );
+}
+
+/// All nutrients of a day, with the usual amounts next to them when
+/// [reference] is on.
+class NutrientTotals extends StatelessWidget {
+  const NutrientTotals({
+    super.key,
+    required this.totals,
+    required this.reference,
+  });
+
+  final Map<Nutrient, NutrientTotal> totals;
+  final bool reference;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final n in Nutrient.values)
+        _Total(nutrient: n, total: totals[n]!, reference: reference),
+      if (reference) ...[
+        const SizedBox(height: 14),
+        Text(
+          context.l10n.nutrientsReference,
+          style: PtText.small(color: context.pal.textMuted),
+        ),
+      ],
+    ],
   );
 }
 

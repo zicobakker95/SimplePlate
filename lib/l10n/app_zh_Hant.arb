@@ -486,5 +486,20 @@
   "fastNotifBody": "目標達成。想吃就吃，並在 App 中結束斷食。",
   "fastDeleted": "已刪除斷食記錄",
   "sectionBasicFoods": "常見食物",
-  "basicFoodsHint": "平均數值，離線也能用"
+  "basicFoodsHint": "平均數值，離線也能用",
+  "reportTitle": "報告",
+  "reportSub": "30 天、3 個月或一年的平均值、各餐與各星期的熱量，以及你最常記錄的食物。",
+  "reportMonths": "{n} 個月",
+  "reportPerDay": "每日平均",
+  "reportMore": "比前一段期間多 {kcal} kcal",
+  "reportLess": "比前一段期間少 {kcal} kcal",
+  "reportSame": "與前一段期間差不多",
+  "reportLoggedDays": "有紀錄的日子",
+  "reportOnGoal": "接近 {goal} kcal 目標的日子",
+  "reportByMeal": "依餐別",
+  "reportByWeekday": "依星期",
+  "reportFoods": "最常記錄的食物",
+  "reportNote": "今天還沒結束，所以不列入計算。沒有記錄食物的日子也不計入。",
+  "reportEmptyTitle": "天數還不夠",
+  "reportEmptyBody": "報告至少需要 3 天的食物紀錄，今天不算在內。"
 }

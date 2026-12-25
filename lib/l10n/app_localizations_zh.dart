@@ -1705,6 +1705,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Average values, also offline';
+
+  @override
+  String get reportTitle => 'Report';
+
+  @override
+  String get reportSub =>
+      'Averages, meals, weekdays and the foods you log most, over 30 days, 3 months or a year.';
+
+  @override
+  String reportMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportPerDay => 'Average per day';
+
+  @override
+  String reportMore(String kcal) {
+    return '$kcal kcal more than in the period before';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '$kcal kcal less than in the period before';
+  }
+
+  @override
+  String get reportSame => 'About the same as in the period before';
+
+  @override
+  String get reportLoggedDays => 'Days with food logged';
+
+  @override
+  String reportOnGoal(String goal) {
+    return 'Days around your goal of $goal kcal';
+  }
+
+  @override
+  String get reportByMeal => 'By meal';
+
+  @override
+  String get reportByWeekday => 'By weekday';
+
+  @override
+  String get reportFoods => 'What you log most';
+
+  @override
+  String get reportNote =>
+      'Today isn\'t over yet, so it doesn\'t count. Days without food in your diary are left out.';
+
+  @override
+  String get reportEmptyTitle => 'Not enough days yet';
+
+  @override
+  String get reportEmptyBody =>
+      'A report needs at least 3 days with food in your diary, not counting today.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3337,4 +3399,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get basicFoodsHint => '平均數值，離線也能用';
+
+  @override
+  String get reportTitle => '報告';
+
+  @override
+  String get reportSub => '30 天、3 個月或一年的平均值、各餐與各星期的熱量，以及你最常記錄的食物。';
+
+  @override
+  String reportMonths(int n) {
+    return '$n 個月';
+  }
+
+  @override
+  String get reportPerDay => '每日平均';
+
+  @override
+  String reportMore(String kcal) {
+    return '比前一段期間多 $kcal kcal';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return '比前一段期間少 $kcal kcal';
+  }
+
+  @override
+  String get reportSame => '與前一段期間差不多';
+
+  @override
+  String get reportLoggedDays => '有紀錄的日子';
+
+  @override
+  String reportOnGoal(String goal) {
+    return '接近 $goal kcal 目標的日子';
+  }
+
+  @override
+  String get reportByMeal => '依餐別';
+
+  @override
+  String get reportByWeekday => '依星期';
+
+  @override
+  String get reportFoods => '最常記錄的食物';
+
+  @override
+  String get reportNote => '今天還沒結束，所以不列入計算。沒有記錄食物的日子也不計入。';
+
+  @override
+  String get reportEmptyTitle => '天數還不夠';
+
+  @override
+  String get reportEmptyBody => '報告至少需要 3 天的食物紀錄，今天不算在內。';
 }

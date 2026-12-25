@@ -1704,4 +1704,60 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get basicFoodsHint => 'Ortalama değerler, çevrimdışı da çalışır';
+
+  @override
+  String get reportTitle => 'Rapor';
+
+  @override
+  String get reportSub =>
+      '30 gün, 3 ay veya bir yıl için ortalamalar, öğünler, haftanın günleri ve en sık kaydettiğin yiyecekler.';
+
+  @override
+  String reportMonths(int n) {
+    return '$n ay';
+  }
+
+  @override
+  String get reportPerDay => 'Günlük ortalama';
+
+  @override
+  String reportMore(String kcal) {
+    return 'Önceki döneme göre $kcal kcal fazla';
+  }
+
+  @override
+  String reportLess(String kcal) {
+    return 'Önceki döneme göre $kcal kcal az';
+  }
+
+  @override
+  String get reportSame => 'Önceki dönemle hemen hemen aynı';
+
+  @override
+  String get reportLoggedDays => 'Kayıtlı günler';
+
+  @override
+  String reportOnGoal(String goal) {
+    return '$goal kcal hedefine yakın günler';
+  }
+
+  @override
+  String get reportByMeal => 'Öğünlere göre';
+
+  @override
+  String get reportByWeekday => 'Haftanın günlerine göre';
+
+  @override
+  String get reportFoods => 'En sık kaydettiklerin';
+
+  @override
+  String get reportNote =>
+      'Bugün henüz bitmediği için sayılmaz. Kayıt olmayan günler dışarıda bırakılır.';
+
+  @override
+  String get reportEmptyTitle => 'Henüz yeterli gün yok';
+
+  @override
+  String get reportEmptyBody =>
+      'Rapor için, bugün hariç en az 3 gün yiyecek kaydı gerekir.';
 }

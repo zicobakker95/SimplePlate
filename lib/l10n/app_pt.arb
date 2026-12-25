@@ -494,5 +494,20 @@
   "fastNotifBody": "Meta atingida. Coma quando quiser e encerre o jejum no app.",
   "fastDeleted": "Jejum excluído",
   "sectionBasicFoods": "Alimentos comuns",
-  "basicFoodsHint": "Valores médios, também off-line"
+  "basicFoodsHint": "Valores médios, também off-line",
+  "reportTitle": "Relatório",
+  "reportSub": "Médias, refeições, dias da semana e os alimentos que você mais registra em 30 dias, 3 meses ou um ano.",
+  "reportMonths": "{n, plural, =1{1 mês} other{{n} meses}}",
+  "reportPerDay": "Média por dia",
+  "reportMore": "{kcal} kcal a mais que no período anterior",
+  "reportLess": "{kcal} kcal a menos que no período anterior",
+  "reportSame": "Mais ou menos igual ao período anterior",
+  "reportLoggedDays": "Dias registrados",
+  "reportOnGoal": "Dias perto da sua meta de {goal} kcal",
+  "reportByMeal": "Por refeição",
+  "reportByWeekday": "Por dia da semana",
+  "reportFoods": "O que você mais registra",
+  "reportNote": "Hoje ainda não acabou, então não conta. Dias sem registros ficam de fora.",
+  "reportEmptyTitle": "Ainda faltam dias",
+  "reportEmptyBody": "Um relatório precisa de pelo menos 3 dias com alimentos registrados, sem contar hoje."
 }
