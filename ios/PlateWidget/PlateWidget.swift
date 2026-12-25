@@ -36,10 +36,10 @@ struct DayProvider: TimelineProvider {
     let saved = WidgetDay.load()
     guard case .day(let day) = saved else {
       // The app reloads the widget when it writes a day. Nobody tells it that
-      // the phone has been unlocked, so it looks again soon.
-      var minutes = 15.0
-      if case .locked = saved { minutes = 1 }
-      let again = now.addingTimeInterval(minutes * 60)
+      // the phone has been unlocked, so it looks again. Not more often: after a
+      // nightly iOS update a phone stays locked for hours, and the refreshes of
+      // a whole day would be gone by breakfast.
+      let again = now.addingTimeInterval(15 * 60)
       completion(Timeline(entries: [DayEntry(date: now, saved: saved)], policy: .after(again)))
       return
     }
