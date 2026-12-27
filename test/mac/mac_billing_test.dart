@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart' show InAppPurchase;
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
@@ -18,6 +19,9 @@ class _FakeAppStore extends InAppPurchasePlatform
   bool available = true;
   bool offline = false;
   int restores = 0;
+
+  /// The device hears of the purchase only at this restore.
+  int knownFrom = 1;
 
   @override
   Future<bool> isAvailable() async => available;
@@ -43,6 +47,7 @@ class _FakeAppStore extends InAppPurchasePlatform
   Future<void> restorePurchases({String? applicationUserName}) async {
     restores++;
     if (offline) throw PlatformException(code: 'storekit2_restore_failed');
+    if (restores < knownFrom) return;
     for (final purchase in owned) {
       await SubscriptionService.instance.debugHandlePurchases([purchase]);
     }
@@ -181,28 +186,116 @@ void main() {
     });
   });
 
-  group('Premium stays', () {
-    setUp(() {
-      SharedPreferences.setMockInitialValues({'sp.premium.active': true});
-    });
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    group('a subscriber on ${platform.name}', () {
+      setUp(() {
+        debugDefaultTargetPlatformOverride = platform;
+        SharedPreferences.setMockInitialValues({'sp.premium.active': true});
+        trialAnswer(false);
+        store.products = [_plan(monthly, 3.99), _plan(yearly, 24.99)];
+        svc.debugAskAgainAfter = Duration.zero;
+        svc.debugIsOnline = () async => true;
+      });
 
-    test('when the store cannot be reached', () async {
-      store.offline = true;
-      await svc.initialize();
-      expect(svc.isPremium, isTrue);
-    });
+      test('keeps Premium while the subscription runs', () async {
+        store.owned = [_fromTheIPhone(yearly)];
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+        expect(store.restores, 1);
+      });
 
-    test('when purchases are not allowed on this Mac', () async {
-      store.available = false;
-      await svc.initialize();
-      expect(svc.isPremium, isTrue);
-    });
+      test('loses Premium when it has ended', () async {
+        await svc.initialize();
+        expect(svc.isPremium, isFalse);
+        expect(store.restores, 2, reason: 'never on one empty answer');
+        expect(account.syncs, 0, reason: 'a sync can ask for the password');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('sp.premium.active'), isFalse);
+      });
 
-    test('when the store answers with nothing', () async {
-      await svc.initialize();
-      expect(svc.isPremium, isTrue);
+      test('keeps it when the renewal is only known a moment later', () async {
+        store
+          ..owned = [_fromTheIPhone(yearly)]
+          ..knownFrom = 2;
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps it when the store cannot be reached', () async {
+        store.offline = true;
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps it when the store names no products', () async {
+        store.products = const [];
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps it offline, whatever the store remembers', () async {
+        svc.debugIsOnline = () async => false;
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps it when a grant comes in at the last moment', () async {
+        svc.debugIsOnline = () async {
+          await svc.debugHandlePurchases([_fromTheIPhone(yearly)]);
+          return true;
+        };
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps it when purchases are not allowed', () async {
+        store.available = false;
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('keeps what the debug menu switched on', () async {
+        SharedPreferences.setMockInitialValues({
+          'sp.premium.active': true,
+          'sp.premium.debugOverride': true,
+        });
+        await svc.initialize();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('gets it back with a new subscription', () async {
+        await svc.initialize();
+        expect(svc.isPremium, isFalse);
+        store.owned = [_fromTheIPhone(monthly)];
+        await svc.lookForPurchase();
+        expect(svc.isPremium, isTrue);
+      });
+
+      test('is looked at again when the app comes back after a day', () async {
+        store.owned = [_fromTheIPhone(yearly)];
+        await svc.initialize();
+        store.owned = const [];
+        Future<void> comeBack() async {
+          for (final state in [
+            AppLifecycleState.inactive,
+            AppLifecycleState.resumed,
+          ]) {
+            TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
+              state,
+            );
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+
+        await comeBack();
+        expect(store.restores, 1, reason: 'asked only just now');
+        expect(svc.isPremium, isTrue);
+        svc.debugAgeReconcile(const Duration(days: 1));
+        await comeBack();
+        expect(svc.isPremium, isFalse);
+      });
     });
-  });
+  }
 
   group('opening the Premium screen', () {
     test('finds what was bought on the iPhone in the meantime', () async {
