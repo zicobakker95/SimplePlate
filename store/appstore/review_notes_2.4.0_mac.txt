@@ -1,0 +1,21 @@
+PlateSimple for Mac is the Mac App Store edition of PlateSimple for iPhone and iPad (same app record, universal purchase). It is a food diary: it counts calories, protein, carbs and fat, and tracks weight, water and activities.
+
+NO ACCOUNT
+There is no sign-in, so no demo account is needed. The diary, weight and settings are stored only on the Mac and are not synced; a backup file moves them between devices. The first start asks a few questions to estimate a daily goal; any answer works.
+
+WHERE TO FIND THINGS
+- Search and barcodes: the search field at the top right of Today (Command-F). Type a food, or type a barcode such as 3017620422003, or use a USB barcode scanner. The Mac version does not use the camera.
+- Product data comes from Open Food Facts, a public database that is credited in the app. This is the only network connection the app makes itself. 370 common foods also work offline.
+- Goals, target weight, water and the optional fasting timer (off by default, for adults, with a health notice): Goals in the sidebar (Command-3).
+- Reminders, appearance, export, backup and restore: Settings in the sidebar (Command-comma).
+
+IN-APP PURCHASES (shared with iPhone, already approved, none new in this version)
+PlateSimple Premium, a monthly or yearly auto-renewing subscription. Open it with "Premium" in the sidebar or with the card in Settings. "Restore purchases", the Privacy Policy and the Terms of Use are on the same screen. A subscription bought on iPhone or iPad also unlocks the Mac.
+
+NOTIFICATIONS
+Meal reminders are local notifications. Permission is asked only when the user turns a reminder on.
+
+ENTITLEMENTS
+App Sandbox; outgoing connections for Open Food Facts and the App Store; user-selected files for export, backup and restore through the Save and Open panels.
+
+There are no ads, no analytics and no tracking in the Mac version. The calorie goal is an estimate for general wellness. The app does not diagnose or treat any condition and gives no medical advice.
